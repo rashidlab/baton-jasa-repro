@@ -1,0 +1,6 @@
+Philosophy,Weights,Objective
+H0-Optimal,"w_N = 0, w_0 = 1, w_1 = 0",Minimize E0[N]
+H1-Optimal,"w_N = 0, w_0 = 0, w_1 = 1",Minimize E1[N]
+Minimax,w_N = 1,Minimize N_max
+Admissible,"w_N in (0,1), w_0 = 1, w_1 = 0",Balance E0[N] and N_max
+Fleming-style balanced,"w_N = 0, w_0 = w_1 = 0.5",Minimize (E0[N] + E1[N])/2

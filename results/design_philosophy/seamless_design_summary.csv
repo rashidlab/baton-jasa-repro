@@ -1,0 +1,6 @@
+philosophy,philosophy_label,scenario_id,objective_family,nmax_sa,n_add_ba,max_N,EN_null,EN_alt,power,type1,type1_between,P_convert_null,P_convert_alt,feasible
+H0_optimal,H₀-Optimal,cohortB_hybrid_H0_bidir,H0_optimal,47,27.1451764578142,150,79.9582,92.4324,0.8283,0.0841,0.0818,0.0439,0.606,TRUE
+minimax,Minimax,cohortB_hybrid_minimax_bidir,minimax,48,5.00387523546303,108,87.5776,94.1538,0.8158,0.0779,0.0738,0.0376,0.6036,TRUE
+balanced_EN,Balanced-EN,cohortB_hybrid_balanced_bidir,balanced_EN,48,25.967094278574,148,85.5918,91.9632,0.8117,0.0818,0.053,0.0355,0.5635,TRUE
+H1_optimal,H₁-Optimal,cohortB_hybrid_H1_bidir,H1_optimal,51,36.0485801619277,176,80.2602,87.1794,0.819,0.0846,0.0621,0.0385,0.5671,TRUE
+admissible_50_50,Admissible (50/50),cohortB_hybrid_admissible,H0_optimal,48,5.00387523546303,108,87.5776,94.1538,0.8158,0.0779,0.0738,0.0376,0.6036,TRUE

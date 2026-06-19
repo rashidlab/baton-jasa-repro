@@ -1,0 +1,17 @@
+\begin{table}[H]
+\centering
+\begin{tabular}{l>{\raggedright\arraybackslash}p{9cm}c}
+\toprule
+Symbol & Description & Bounds\\
+\midrule
+$p_E$ & Posterior-probability threshold for efficacy stopping & $[0.85, 0.99]$\\
+$p_F$ & Posterior-probability threshold for futility stopping & $[0.03, 0.65]$\\
+$N_{\max}$ & Maximum sample size per arm & $[20, 250]$\\
+$e_{\min}$ & Minimum events prior to first interim analysis & $[3, 50]$\\
+$\delta$ & Futility margin above historical control median (months) & $[0.0, 1.0]$\\
+$\Delta t$ & Calendar time gap between interims (months) & $[1.0, 16.0]$\\
+$\psi$ & Gamma prior concentration for interval-specific hazards & $[0.15, 0.60]$\\
+$K$ & Number of piecewise exponential intervals & $[3, 10]$\\
+\bottomrule
+\end{tabular}
+\end{table}

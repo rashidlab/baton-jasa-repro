@@ -1,0 +1,11 @@
+scenario_id,trial_type,n_max,EN_null,EN_alt,power,type1,PET_null,PET_eff_alt,PET_eff_null,philosophy,admissible_variant,objective_family
+cohortA_H0_fut,single_arm,47,11.6616,42.044,0.863,0.0013,0.9987,0,0,optimal,NA,H0_optimal
+cohortA_minimax_fut,single_arm,30,22.8188,29.6366,0.9375,0.0214,0.9783,0,0,minimax,NA,minimax
+cohortA_admissible_fut,single_arm,31,11.9017,27.7487,0.8359,0.0216,0.9755,0,0,admissible,balanced,admissible
+cohortA_admissible_N_fut,single_arm,31,11.9017,27.7487,0.8359,0.0216,0.9755,0,0,admissible_N,favor_N,admissible
+cohortA_admissible_EN_fut,single_arm,32,13.2438,28.5784,0.8107,0.0073,0.9907,0,0,admissible_EN,favor_EN,admissible
+doublet_triplet_H0_fut,multi_arm,124,64.9229,110.1576,0.8185,0.0805,0.8649,0,0,optimal,NA,H0_optimal
+doublet_triplet_minimax_fut,multi_arm,99,81.9761,93.29,0.8088,0.0935,0.8305,0,0,minimax,NA,minimax
+doublet_triplet_admissible_fut,multi_arm,104,73.1258,97.5401,0.8138,0.0871,0.7067,0,0,admissible,balanced,admissible
+doublet_triplet_admissible_EN_fut,multi_arm,116,65.968,104.4176,0.8094,0.0794,0.8023,0,0,admissible_EN,favor_EN,admissible
+doublet_triplet_admissible_N_fut,multi_arm,98,77.1411,91.4507,0.8043,0.0838,0.9075,0,0,admissible_N,favor_N,admissible

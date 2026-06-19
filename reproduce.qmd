@@ -1,0 +1,764 @@
+---
+title: "Reproduction Notebook: Constrained Bayesian Optimization for Calibration of Bayesian Adaptive Clinical Trials"
+subtitle: "Tier-1 reproduction (precomputed results; no BATON / evolveTrial / HPC required)"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    embed-resources: true
+    code-fold: true
+    df-print: paged
+execute:
+  warning: false
+  message: false
+---
+
+```{r setup}
+#| include: false
+
+# =============================================================================
+# Reproduction notebook for the JASA manuscript Tier-1 outputs.
+#
+# This notebook is author-free and self-contained. It reads the precomputed
+# result CSVs shipped in results/ plus the centralized configuration in
+# globals.yml, and reproduces every MAIN-text table (Tables 1-5), the key
+# web (supplement) tables, the manuscript figures (by sourcing the existing
+# figure scripts), and the inline statistics reported in the prose.
+#
+# It does NOT require the BATON or evolveTrial packages, nor any HPC job:
+# all numbers are recomputed from the stored Monte Carlo summaries.
+#
+# Paths are repo-root-relative (this notebook renders from the repo root).
+# The source manuscripts render from manuscript/, so their R chunks use
+# "../results/..." and "../globals.yml"; here the equivalents drop the "../".
+# =============================================================================
+
+suppressPackageStartupMessages({
+  if (requireNamespace("tidyverse", quietly = TRUE)) {
+    library(tidyverse)
+  } else {
+    library(dplyr); library(ggplot2); library(tibble); library(tidyr)
+    library(readr); library(purrr); library(stringr); library(forcats)
+  }
+})
+library(knitr)
+library(kableExtra)
+
+# Output directory for reproduced tables (numeric CSV + rendered LaTeX).
+dir.create("tables", showWarnings = FALSE, recursive = TRUE)
+
+# Helper: write a data.frame both as a values CSV and as a LaTeX table.
+# `df_values` is the plain (numeric/text) frame written to tables/<stem>.csv.
+# `kbl_obj`  is the rendered kableExtra/knitr_kable object written to .tex.
+write_table_outputs <- function(df_values, kbl_obj, stem) {
+  readr::write_csv(df_values, file.path("tables", paste0(stem, ".csv")))
+  writeLines(as.character(kbl_obj), file.path("tables", paste0(stem, ".tex")))
+  invisible(TRUE)
+}
+```
+
+```{r load-data}
+#| include: false
+
+# =============================================================================
+# LOAD ALL RESULTS DATA  (ported from the manuscript "LOAD ALL RESULTS DATA"
+# setup chunk + the supplement loader; ../ paths rewritten to repo-root paths)
+# =============================================================================
+
+# --- Configuration (globals.yml is the single source of truth) ---------------
+globals      <- yaml::read_yaml("globals.yml")
+fidelity_low <- globals$fidelity$levels$low
+fidelity_med <- globals$fidelity$levels$med
+fidelity_high<- globals$fidelity$levels$high
+verify_fidelity <- fidelity_high
+R_verify     <- fidelity_high
+
+cohA <- globals$cohorts$cohortA
+cohB <- globals$cohorts$cohortB
+
+# MCSE for a proportion estimated from R replications: sqrt(p(1-p)/R)
+mcse_prop <- function(p, R) sqrt(p * (1 - p) / R)
+fmt_mcse <- function(value, mcse, digits_val = 3, digits_mcse = 3) {
+  paste0(formatC(value, digits = digits_val, format = "f"),
+         " (", formatC(mcse, digits = digits_mcse, format = "f"), ")")
+}
+fmt <- function(x, digits = 1) formatC(x, digits = digits, format = "f")
+fmt_pct <- function(x, digits = 1) paste0(formatC(x * 100, digits = digits, format = "f"), "%")
+
+# --- Main-text philosophy comparison (heritage-faithful framing) --------------
+philosophy_df <- read_csv("results/design_philosophy/philosophy_comparison_heritage.csv",
+                          show_col_types = FALSE)
+
+singlearm_results <- philosophy_df %>%
+  filter(trial_type == "single_arm", paper_section == "main",
+         grepl("^cohortA", scenario_id),
+         philosophy %in% c("optimal", "admissible", "minimax")) %>%
+  arrange(EN_null)
+
+multiarm_results <- philosophy_df %>%
+  filter(trial_type == "multi_arm", paper_section == "main",
+         philosophy %in% c("optimal", "admissible", "minimax")) %>%
+  arrange(EN_null)
+
+# --- Constraint coverage (power/type I correlation) ---------------------------
+coverage_corr_df <- read_csv("results/constraint_coverage_analysis.csv", show_col_types = FALSE)
+power_type1_pearson  <- cor(coverage_corr_df$power, coverage_corr_df$type1, use = "complete.obs")
+power_type1_spearman <- cor(coverage_corr_df$power, coverage_corr_df$type1,
+                            method = "spearman", use = "complete.obs")
+
+# --- Reproducibility, Simon benchmark, ablation, random search ----------------
+reproducibility_df    <- read_csv("results/validation/reproducibility_10runs.csv", show_col_types = FALSE)
+simon_summary         <- read_csv("results/validation/multiscenario_simon_summary.csv", show_col_types = FALSE)
+ablation_df           <- read_csv("results/ablation/ablation_summary.csv", show_col_types = FALSE)
+pareto_n_feasible     <- nrow(read_csv("results/validation/simon_all_feasible.csv", show_col_types = FALSE))
+random_search_summary <- read_csv("results/validation/random_search_summary.csv", show_col_types = FALSE)
+random_search_raw     <- read_csv("results/validation/random_search_2000.csv", show_col_types = FALSE)
+
+# --- Stopping-structure comparison (bidirectional vs futility-only) -----------
+ss_comparison   <- read_csv("results/design_philosophy/stopping_structure_comparison.csv", show_col_types = FALSE)
+ss_mean_pct_en0 <- abs(mean(ss_comparison$pct_EN_null))
+ss_mean_pct_en1 <- abs(mean(ss_comparison$pct_EN_alt))
+ss_mean_pct_nmax<- mean(ss_comparison$pct_Nmax)
+
+# --- Seamless SA->BA design results -------------------------------------------
+seamless_summary <- read_csv("results/design_philosophy/seamless_design_summary.csv", show_col_types = FALSE)
+
+seamless_postfix_ucb <- read_csv("results/diagnostics/multiseed_postfix_seamless_summary.csv",
+                                 show_col_types = FALSE) %>%
+  dplyr::filter(scenario_id %in% seamless_summary$scenario_id)
+seamless_ucb_max <- max(seamless_postfix_ucb$type1_mean +
+  2 * sqrt(seamless_postfix_ucb$type1_mean * (1 - seamless_postfix_ucb$type1_mean) /
+           (10000 * seamless_postfix_ucb$n_seeds)))
+
+ma_ucb_max <- read_csv("results/diagnostics/multiseed_headline_multiarm_summary.csv",
+                       show_col_types = FALSE) %>%
+  mutate(ucb = type1_mean + 2 * sqrt(type1_mean * (1 - type1_mean) / (10000 * n_seeds))) %>%
+  pull(ucb) %>% max()
+
+# Per-philosophy var_type1_between, merged onto the seamless summary.
+.seamless_phil_dirs <- list(
+  "H0_optimal"       = "cohortB_hybrid_H0_bidir",
+  "minimax"          = "cohortB_hybrid_minimax_bidir",
+  "admissible_50_50" = "cohortB_hybrid_admissible",
+  "balanced_EN"      = "cohortB_hybrid_balanced_bidir",
+  "H1_optimal"       = "cohortB_hybrid_H1_bidir"
+)
+seamless_var_lookup <- purrr::map_dfr(names(.seamless_phil_dirs), function(phil) {
+  d <- .seamless_phil_dirs[[phil]]
+  bd <- tryCatch(
+    read_csv(file.path("results", "pipeline_v04_nosnap", "cohortB_hybrid", d,
+                       paste0(d, "_best_design.csv")),
+             show_col_types = FALSE),
+    error = function(e) NULL)
+  if (is.null(bd)) return(tibble(philosophy = phil, var_type1_between = NA_real_))
+  v <- bd %>% filter(parameter == "var_type1_between") %>% pull(value)
+  tibble(philosophy = phil,
+         var_type1_between = if (length(v) == 1) as.numeric(v) else NA_real_)
+})
+seamless_summary <- seamless_summary %>% left_join(seamless_var_lookup, by = "philosophy")
+
+# --- Supplement-only data sources --------------------------------------------
+philosophy_df_latest <- read_csv("results/design_philosophy/philosophy_comparison_latest.csv",
+                                 show_col_types = FALSE)
+simon_scenarios      <- simon_summary   # alias used by supplement
+```
+
+# Overview
+
+This notebook reproduces the **Tier-1** outputs of the manuscript directly from
+the precomputed Monte Carlo summary CSVs, with no dependence on the `BATON` or
+`evolveTrial` packages or any HPC calibration run. It
+
+1. loads `globals.yml` and the consumed result CSVs;
+2. reproduces each **main-text table** (Tables 1--5), writing `tables/tableN.csv`
+   (values) and `tables/tableN.tex` (rendered LaTeX);
+3. reproduces the key **supplement web tables** computed from the keep-set;
+4. regenerates the **figures** by sourcing the existing figure scripts; and
+5. prints the **inline statistics** reported in the manuscript prose.
+
+The fidelity configuration is read from `globals.yml`:
+$R_{\text{low}}/R_{\text{med}}/R_{\text{high}} =$
+`r format(fidelity_low, big.mark=",")` /
+`r format(fidelity_med, big.mark=",")` /
+`r format(fidelity_high, big.mark=",")`, with high-fidelity verification at
+$R = $ `r format(R_verify, big.mark=",")`.
+
+# Main-Text Tables
+
+## Table 1 --- Calibration inputs
+
+```{r table1}
+tbl1_values <- tibble::tribble(
+  ~Symbol,    ~Description,                                                ~Bounds,
+  "p_E",      "Posterior-probability threshold for efficacy stopping",     "[0.85, 0.99]",
+  "p_F",      "Posterior-probability threshold for futility stopping",     "[0.03, 0.65]",
+  "N_max",    "Maximum sample size per arm",                               "[20, 250]",
+  "e_min",    "Minimum events prior to first interim analysis",            "[3, 50]",
+  "delta",    "Futility margin above historical control median (months)",  "[0.0, 1.0]",
+  "delta_t",  "Calendar time gap between interims (months)",               "[1.0, 16.0]",
+  "psi",      "Gamma prior concentration for interval-specific hazards",   "[0.15, 0.60]",
+  "K",        "Number of piecewise exponential intervals",                 "[3, 10]"
+)
+
+tbl1_latex <- tibble::tribble(
+  ~Symbol,       ~Description,                                                ~Bounds,
+  "$p_E$",       "Posterior-probability threshold for efficacy stopping",     "$[0.85, 0.99]$",
+  "$p_F$",       "Posterior-probability threshold for futility stopping",     "$[0.03, 0.65]$",
+  "$N_{\\max}$", "Maximum sample size per arm",                               "$[20, 250]$",
+  "$e_{\\min}$", "Minimum events prior to first interim analysis",            "$[3, 50]$",
+  "$\\delta$",   "Futility margin above historical control median (months)",  "$[0.0, 1.0]$",
+  "$\\Delta t$", "Calendar time gap between interims (months)",               "$[1.0, 16.0]$",
+  "$\\psi$",     "Gamma prior concentration for interval-specific hazards",   "$[0.15, 0.60]$",
+  "$K$",         "Number of piecewise exponential intervals",                 "$[3, 10]$"
+) %>%
+  kable(format = "latex", booktabs = TRUE, linesep = "",
+        col.names = c("Symbol", "Description", "Bounds"),
+        align = c("l", "l", "c"), escape = FALSE) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position") %>%
+  kableExtra::column_spec(2, width = "9cm")
+
+write_table_outputs(tbl1_values, tbl1_latex, "table1")
+
+tbl1_values %>%
+  kable(caption = "Table 1: EVOLVE calibration inputs for a single-arm subtrial.",
+        col.names = c("Symbol", "Description", "Bounds")) %>%
+  kable_styling(full_width = FALSE)
+```
+
+Feasibility targets (from `globals.yml`): one-sided type I error
+$\leq$ `r sprintf("%.2f", globals$constraints$single_arm$type1_max)`,
+power $\geq$ `r sprintf("%.2f", globals$constraints$single_arm$power_min)`.
+
+## Table 2 --- Design philosophy weights
+
+```{r table2}
+tbl2_values <- tibble::tribble(
+  ~Philosophy,              ~Weights,                          ~Objective,
+  "H0-Optimal",             "w_N = 0, w_0 = 1, w_1 = 0",       "Minimize E0[N]",
+  "H1-Optimal",             "w_N = 0, w_0 = 0, w_1 = 1",       "Minimize E1[N]",
+  "Minimax",                "w_N = 1",                          "Minimize N_max",
+  "Admissible",             "w_N in (0,1), w_0 = 1, w_1 = 0",  "Balance E0[N] and N_max",
+  "Fleming-style balanced", "w_N = 0, w_0 = w_1 = 0.5",         "Minimize (E0[N] + E1[N])/2"
+)
+
+tbl2_latex <- tibble::tribble(
+  ~Philosophy,              ~Weights,                                  ~Objective,
+  "$H_0$-Optimal",          "$w_N = 0,\\ w_0 = 1,\\ w_1 = 0$",         "Minimize $E_0[N]$",
+  "$H_1$-Optimal",          "$w_N = 0,\\ w_0 = 0,\\ w_1 = 1$",         "Minimize $E_1[N]$",
+  "Minimax",                "$w_N = 1$",                               "Minimize $N_{\\max}$",
+  "Admissible",             "$w_N \\in (0,1),\\ w_0 = 1,\\ w_1 = 0$",  "Balance $E_0[N]$ and $N_{\\max}$",
+  "Fleming-style balanced", "$w_N = 0,\\ w_0 = w_1 = 0.5$",            "Minimize $(E_0[N] + E_1[N])/2$"
+) %>%
+  kable(format = "latex", booktabs = TRUE, linesep = "",
+        col.names = c("Philosophy", "Weights", "Objective"),
+        align = c("l", "l", "l"), escape = FALSE) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position")
+
+write_table_outputs(tbl2_values, tbl2_latex, "table2")
+
+tbl2_values %>%
+  kable(caption = "Table 2: Design philosophy weight configurations.") %>%
+  kable_styling(full_width = FALSE)
+```
+
+## Table 3 --- Single-arm operating characteristics (Scenario A)
+
+```{r table3}
+singlearm_results <- singlearm_results %>% mutate(efficiency = 1 - (EN_null / n_max))
+
+singlearm_display <- singlearm_results %>%
+  mutate(
+    efficiency = 1 - (EN_null / n_max),
+    philosophy = str_to_title(philosophy),
+    philosophy = case_when(
+      philosophy == "Alt_optimal" ~ "$H_1$-Optimal",
+      philosophy == "Optimal" ~ "$H_0$-Optimal",
+      TRUE ~ philosophy),
+    philosophy = factor(philosophy, levels = c("$H_0$-Optimal", "Admissible", "Minimax")),
+    Power_display = fmt_mcse(power, mcse_prop(power, R_verify)),
+    Type1_display = fmt_mcse(type1, mcse_prop(type1, R_verify))
+  ) %>%
+  select(philosophy, n_max, EN_null, EN_alt, Power_display, Type1_display, efficiency) %>%
+  arrange(philosophy)
+
+# Plain values frame (numbers, not MCSE strings) for tables/table3.csv
+tbl3_values <- singlearm_results %>%
+  mutate(philosophy = case_when(
+           philosophy == "optimal" ~ "H0-Optimal",
+           philosophy == "admissible" ~ "Admissible",
+           philosophy == "minimax" ~ "Minimax",
+           TRUE ~ philosophy)) %>%
+  transmute(Philosophy = philosophy, N_max = n_max, EN_null = EN_null, EN_alt = EN_alt,
+            power = power, type1 = type1, efficiency = efficiency,
+            power_mcse = mcse_prop(power, R_verify),
+            type1_mcse = mcse_prop(type1, R_verify))
+
+tbl3_latex <- singlearm_display %>%
+  kable(format = "latex", booktabs = TRUE,
+        col.names = c("Design Philosophy", "$N_{\\max}$", "$E_0[N]$", "$E_1[N]$",
+                       "Power (MCSE)", "Type I (MCSE)", "Efficiency"),
+        digits = c(0, 0, 1, 1, 0, 0, 2),
+        align = c("l", "c", "c", "c", "c", "c", "c"), escape = FALSE) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position")
+
+write_table_outputs(tbl3_values, tbl3_latex, "table3")
+
+singlearm_display %>%
+  kable(col.names = c("Design Philosophy", "N_max", "E0[N]", "E1[N]",
+                      "Power (MCSE)", "Type I (MCSE)", "Efficiency"),
+        digits = c(0, 0, 1, 1, 0, 0, 2),
+        caption = "Table 3: Single-arm OCs for Scenario A (TNBC).") %>%
+  kable_styling(full_width = FALSE)
+```
+
+## Table 4 --- Between-arm operating characteristics (Scenario B)
+
+```{r table4}
+multiarm_display <- multiarm_results %>%
+  mutate(
+    n_max_total = n_max, EN_null_total = EN_null, EN_alt_total = EN_alt,
+    efficiency = 1 - (EN_null / n_max),
+    philosophy = str_to_title(philosophy),
+    philosophy = case_when(
+      philosophy == "Alt_optimal" ~ "$H_1$-Optimal",
+      philosophy == "Optimal" ~ "$H_0$-Optimal",
+      TRUE ~ philosophy),
+    philosophy = factor(philosophy, levels = c("$H_0$-Optimal", "Admissible", "Minimax")),
+    Power_display = fmt_mcse(power, mcse_prop(power, R_verify)),
+    Type1_display = fmt_mcse(type1, mcse_prop(type1, R_verify))
+  ) %>%
+  select(philosophy, n_max_total, EN_null_total, EN_alt_total, Power_display, Type1_display, efficiency) %>%
+  arrange(philosophy)
+
+tbl4_values <- multiarm_results %>%
+  mutate(efficiency = 1 - (EN_null / n_max),
+         philosophy = case_when(
+           philosophy == "optimal" ~ "H0-Optimal",
+           philosophy == "admissible" ~ "Admissible",
+           philosophy == "minimax" ~ "Minimax",
+           TRUE ~ philosophy)) %>%
+  transmute(Philosophy = philosophy, N_max = n_max, EN_null = EN_null, EN_alt = EN_alt,
+            power = power, type1 = type1, efficiency = efficiency,
+            power_mcse = mcse_prop(power, R_verify),
+            type1_mcse = mcse_prop(type1, R_verify))
+
+tbl4_latex <- multiarm_display %>%
+  kable(format = "latex", booktabs = TRUE,
+        col.names = c("Design Philosophy", "$N_{\\max}$", "$E_0[N]$", "$E_1[N]$",
+                       "Power (MCSE)", "Type I (MCSE)", "Efficiency"),
+        digits = c(0, 0, 1, 1, 0, 0, 2),
+        align = c("l", "c", "c", "c", "c", "c", "c"), escape = FALSE) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position")
+
+write_table_outputs(tbl4_values, tbl4_latex, "table4")
+
+multiarm_display %>%
+  kable(col.names = c("Design Philosophy", "N_max", "E0[N]", "E1[N]",
+                      "Power (MCSE)", "Type I (MCSE)", "Efficiency"),
+        digits = c(0, 0, 1, 1, 0, 0, 2),
+        caption = "Table 4: Between-arm OCs for Scenario B (Doublet vs Triplet).") %>%
+  kable_styling(full_width = FALSE)
+```
+
+## Table 5 --- Seamless SA->BA design calibration (Scenario B)
+
+```{r table5}
+seamless_df <- seamless_summary
+seamless_feasible <- seamless_df %>% filter(feasible == TRUE)
+
+fmt_stack <- function(v, s, dv = 3, ds = 3) {
+  paste0(formatC(v, digits = dv, format = "f"), "\n(",
+         formatC(s, digits = ds, format = "f"), ")")
+}
+
+seamless_keep <- seamless_feasible %>%
+  filter(philosophy %in% c("H0_optimal", "balanced_EN", "H1_optimal", "minimax")) %>%
+  mutate(
+    phil_display = case_when(
+      philosophy == "minimax" ~ "Minimax $\\equiv$ Admissible",
+      philosophy == "balanced_EN" ~ "Fleming-style balanced",
+      philosophy == "H0_optimal" ~ "$H_0$-Optimal",
+      philosophy == "H1_optimal" ~ "$H_1$-Optimal"),
+    phil_order = case_when(
+      philosophy == "minimax" ~ 1, philosophy == "balanced_EN" ~ 2,
+      philosophy == "H0_optimal" ~ 3, philosophy == "H1_optimal" ~ 4)
+  ) %>%
+  arrange(phil_order)
+
+# Plain values frame for tables/table5.csv
+tbl5_values <- seamless_keep %>%
+  transmute(Philosophy = gsub("\\$|\\\\equiv|\\\\", "", phil_display),
+            N_max = max_N, EN_null = EN_null, EN_alt = EN_alt,
+            power = power, type1 = type1, type1_between = type1_between,
+            P_convert_null = P_convert_null, P_convert_alt = P_convert_alt,
+            power_mcse = mcse_prop(power, R_verify),
+            type1_mcse = mcse_prop(type1, R_verify),
+            type1_between_se = sqrt(var_type1_between))
+
+seamless_table <- seamless_keep %>%
+  mutate(
+    Power_display   = fmt_stack(power, mcse_prop(power, R_verify)),
+    Type1_display   = fmt_stack(type1, mcse_prop(type1, R_verify)),
+    Type1BA_display = fmt_stack(type1_between, sqrt(var_type1_between)),
+    Pconv0_display  = fmt_stack(P_convert_null, mcse_prop(P_convert_null, R_verify)),
+    Pconv1_display  = fmt_stack(P_convert_alt, mcse_prop(P_convert_alt, R_verify))
+  ) %>%
+  select(Philosophy = phil_display, `$N_{\\max}$` = max_N, `$E_0[N]$` = EN_null,
+         `$E_1[N]$` = EN_alt, Power_display, Type1_display, Type1BA_display,
+         Pconv0_display, Pconv1_display) %>%
+  mutate(across(c(Power_display, Type1_display, Type1BA_display,
+                  Pconv0_display, Pconv1_display),
+                ~ kableExtra::linebreak(.x, align = "c")))
+
+tbl5_latex <- kable(seamless_table, format = "latex", booktabs = TRUE,
+      col.names = c("Philosophy", "$N_{\\max}$", "$E_0[N]$", "$E_1[N]$",
+                     "Power", "Type I", "Type I BA",
+                     "$\\Pr(\\text{conv}\\mid H_0)$", "$\\Pr(\\text{conv}\\mid H_1)$"),
+      digits = c(0, 0, 1, 1, 0, 0, 0, 0, 0),
+      align = c("l", "c", "c", "c", "c", "c", "c", "c", "c"), escape = FALSE) %>%
+  kableExtra::kable_styling(latex_options = c("HOLD_position", "scale_down"))
+
+write_table_outputs(tbl5_values, tbl5_latex, "table5")
+
+tbl5_values %>%
+  kable(digits = c(0, 0, 1, 1, 3, 3, 3, 3, 3, 3, 3, 3),
+        caption = "Table 5: Seamless SA->BA design calibration (Scenario B). Minimax and Admissible coincide.") %>%
+  kable_styling(full_width = FALSE)
+```
+
+# Supplement Web Tables
+
+## Web Table --- Multi-seed robustness verification (F.6)
+
+```{r web-multiseed}
+.ms_single <- "results/diagnostics/multiseed_headline_singlearm_summary.csv"
+.ms_multi  <- "results/diagnostics/multiseed_headline_multiarm_summary.csv"
+.ms_seam   <- "results/diagnostics/multiseed_postfix_seamless_summary.csv"
+.ms_seamb  <- "results/diagnostics/multiseed_postfix_balanced_h1_summary.csv"
+.ms_keys <- tibble::tribble(
+  ~file,       ~scenario_id,                     ~DesignType,           ~Philosophy,
+  .ms_single,  "cohortA_H0_fut",                 "Single-arm (Sc. A)",  "$H_0$-Optimal",
+  .ms_single,  "cohortA_admissible_fut",         "Single-arm (Sc. A)",  "Admissible",
+  .ms_single,  "cohortA_minimax_fut",            "Single-arm (Sc. A)",  "Minimax",
+  .ms_multi,   "doublet_triplet_H0_fut",         "Between-arm (Sc. B)", "$H_0$-Optimal",
+  .ms_multi,   "doublet_triplet_admissible_fut", "Between-arm (Sc. B)", "Admissible",
+  .ms_multi,   "doublet_triplet_minimax_fut",    "Between-arm (Sc. B)", "Minimax",
+  .ms_seam,    "cohortB_hybrid_H0_bidir",        "Seamless (Sc. B)",    "$H_0$-Optimal",
+  .ms_seam,    "cohortB_hybrid_admissible",      "Seamless (Sc. B)",    "Admissible ($=$ Minimax)",
+  .ms_seamb,   "cohortB_hybrid_H1_bidir",        "Seamless (Sc. B)",    "$H_1$-Optimal",
+  .ms_seamb,   "cohortB_hybrid_balanced_bidir",  "Seamless (Sc. B)",    "Fleming-style balanced"
+)
+.ms_data <- purrr::map_dfr(unique(.ms_keys$file), function(f) {
+  readr::read_csv(f, show_col_types = FALSE) %>% dplyr::mutate(file = f)
+})
+multiseed_main <- .ms_keys %>% dplyr::left_join(.ms_data, by = c("file", "scenario_id"))
+.missing <- multiseed_main %>% dplyr::filter(is.na(power_mean))
+if (nrow(.missing) > 0)
+  warning("multiseed: headline keys not found: ", paste(.missing$scenario_id, collapse=", "))
+
+multiseed_values <- multiseed_main %>%
+  transmute(DesignType, Philosophy = gsub("\\$|\\\\", "", Philosophy),
+            power_mean, power_sd, type1_mean, type1_sd,
+            type1_ucb = type1_mean + 2 * sqrt(type1_mean * (1 - type1_mean) / 50000),
+            EN_null_mean, EN_null_sd,
+            strict_feas = sprintf("%d/5", round(strict_feas_pct / 20)))
+
+multiseed_disp <- multiseed_main %>%
+  dplyr::mutate(
+    Power_disp = sprintf("%.3f (%.3f)", power_mean, power_sd),
+    Type1_disp = sprintf("%.3f (%.3f)", type1_mean, type1_sd),
+    Type1_ucb  = sprintf("%.3f", type1_mean + 2 * sqrt(type1_mean * (1 - type1_mean) / 50000)),
+    EN_disp    = sprintf("%.1f (%.1f)", EN_null_mean, EN_null_sd),
+    Strict     = sprintf("%d/5", round(strict_feas_pct / 20))
+  ) %>%
+  dplyr::select(DesignType, Philosophy, Power_disp, Type1_disp, Type1_ucb, EN_disp, Strict)
+
+ms_latex <- knitr::kable(multiseed_disp, format = "latex", booktabs = TRUE,
+  col.names = c("Design type", "Philosophy", "Power (SD)", "Type I (SD)",
+                "Type I UCB", "$E_0[N]$ (SD)", "Strict feas."),
+  align = c("l", "l", "c", "c", "c", "c", "c"), escape = FALSE)
+
+write_table_outputs(multiseed_values, ms_latex, "web_multiseed_verification")
+
+knitr::kable(multiseed_disp,
+  col.names = c("Design type", "Philosophy", "Power (SD)", "Type I (SD)",
+                "Type I UCB", "E0[N] (SD)", "Strict feas."),
+  caption = "Web Table F.6: Multi-seed robustness verification (R=50,000 pooled UCB).") %>%
+  kable_styling(full_width = FALSE)
+```
+
+## Web Table --- Cross-philosophy robustness, Scenario A (F.4)
+
+```{r web-crossphil}
+# Use philosophy_comparison_latest.csv (the supplement source), all single-arm
+# variants (5 main-text futility-only philosophies).
+crossphil_sa <- philosophy_df_latest %>%
+  filter(trial_type == "single_arm") %>%
+  arrange(n_max, EN_null) %>%
+  mutate(
+    Philosophy = case_when(
+      philosophy == "alt_optimal" ~ "$H_1$-Optimal",
+      philosophy == "admissible" ~ "Admissible (w_N=0.50)",
+      philosophy == "admissible_EN" ~ "Admissible-EN (w_N=0.25)",
+      philosophy == "admissible_N" ~ "Admissible-N (w_N=0.75)",
+      TRUE ~ str_to_title(philosophy)),
+    Feasible = ifelse(power >= 0.80 & type1 <= 0.10, "Yes", "No"))
+
+crossphil_values <- crossphil_sa %>%
+  transmute(Philosophy = gsub("\\$|\\\\", "", Philosophy),
+            N_max = n_max, EN_null = EN_null, power = power, type1 = type1,
+            power_mcse = mcse_prop(power, R_verify),
+            type1_mcse = mcse_prop(type1, R_verify), Feasible)
+
+crossphil_disp <- crossphil_sa %>%
+  transmute(Philosophy, `N_max` = n_max, `E0[N]` = fmt(EN_null, 1),
+            Power = fmt_mcse(power, mcse_prop(power, R_verify)),
+            `Type I` = fmt_mcse(type1, mcse_prop(type1, R_verify)), Feasible)
+
+cp_latex <- knitr::kable(crossphil_disp, format = "latex", booktabs = TRUE,
+  align = c("l", "c", "c", "c", "c", "c"), escape = FALSE)
+write_table_outputs(crossphil_values, cp_latex, "web_cross_philosophy_scenarioA")
+
+knitr::kable(crossphil_disp,
+  caption = "Web Table F.4: Cross-philosophy robustness, Scenario A single-arm.") %>%
+  kable_styling(full_width = FALSE)
+```
+
+## Web Table --- Simon benchmark comparison (F.1)
+
+```{r web-simon}
+simon_stats <- simon_summary %>%
+  summarise(mean_ratio = mean(EN_ratio), sd_ratio = sd(EN_ratio),
+            n_matches_simon = sum(matches_simon), n_scenarios = n(),
+            max_ratio = max(EN_ratio))
+
+simon_tbl <- simon_scenarios %>%
+  mutate(ID = as.character(scenario_id),
+         `Simon Design` = simon_design,
+         `Simon E0[N]` = fmt(simon_EN_null, 2),
+         `BATON n1` = as.character(baton_n1),
+         `BATON n_max` = as.character(baton_n_max),
+         `BATON E0[N]` = fmt(baton_EN_null, 2),
+         Ratio = fmt(EN_ratio, 3),
+         Matches = ifelse(matches_simon, "Yes", "No")) %>%
+  select(ID, `Simon Design`, `Simon E0[N]`, `BATON n1`, `BATON n_max`,
+         `BATON E0[N]`, Ratio, Matches)
+
+mean_row <- tibble(ID = "Mean", `Simon Design` = "n/a", `Simon E0[N]` = "n/a",
+                   `BATON n1` = "n/a", `BATON n_max` = "n/a", `BATON E0[N]` = "n/a",
+                   Ratio = fmt(simon_stats$mean_ratio, 3),
+                   Matches = paste0(simon_stats$n_matches_simon, "/", simon_stats$n_scenarios))
+
+simon_values <- bind_rows(simon_tbl, mean_row)
+
+simon_latex <- knitr::kable(simon_values, format = "latex", booktabs = TRUE,
+  align = c("c","c","c","c","c","c","c","c"), escape = FALSE)
+write_table_outputs(simon_values, simon_latex, "web_simon_benchmark")
+
+knitr::kable(simon_values,
+  caption = "Web Table F.1: BATON vs Simon optimal across 12 benchmark scenarios.") %>%
+  kable_styling(full_width = FALSE)
+```
+
+## Web Table --- Random-search feasibility (C.1)
+
+```{r web-random}
+pow_ok <- random_search_raw$power >= 0.80
+t1_ok  <- random_search_raw$type1 <= 0.10
+rs_cross <- data.frame(
+  ` ` = c("Power >= 0.80", "Power < 0.80", "Total"),
+  `Type I <= 0.10` = c(
+    sprintf("%d (%.1f%%)", sum(pow_ok & t1_ok), 100*mean(pow_ok & t1_ok)),
+    sprintf("%d (%.1f%%)", sum(!pow_ok & t1_ok), 100*mean(!pow_ok & t1_ok)),
+    sprintf("%d (%.1f%%)", sum(t1_ok), 100*mean(t1_ok))),
+  `Type I > 0.10` = c(
+    sprintf("%d (%.1f%%)", sum(pow_ok & !t1_ok), 100*mean(pow_ok & !t1_ok)),
+    sprintf("%d (%.1f%%)", sum(!pow_ok & !t1_ok), 100*mean(!pow_ok & !t1_ok)),
+    sprintf("%d (%.1f%%)", sum(!t1_ok), 100*mean(!t1_ok))),
+  Total = c(
+    sprintf("%d (%.1f%%)", sum(pow_ok), 100*mean(pow_ok)),
+    sprintf("%d (%.1f%%)", sum(!pow_ok), 100*mean(!pow_ok)),
+    sprintf("%d", nrow(random_search_raw))),
+  check.names = FALSE)
+
+rs_latex <- knitr::kable(rs_cross, format = "latex", booktabs = TRUE,
+  escape = FALSE, align = c("l", "r", "r", "r"))
+write_table_outputs(rs_cross, rs_latex, "web_random_search_feasibility")
+
+knitr::kable(rs_cross, align = c("l", "r", "r", "r"),
+  caption = sprintf("Web Table C.1: Joint feasibility of %s random configurations.",
+                    format(nrow(random_search_raw), big.mark=","))) %>%
+  kable_styling(full_width = FALSE)
+```
+
+::: {.callout-note}
+Other supplement web tables (e.g., hybrid stage/route decompositions, the
+rule-variant cross-comparison) depend on per-design best-design CSVs that are in
+the keep-set, but those tables are extensive and not part of the Tier-1 headline
+set; they are reproduced in full only by rendering the source supplement. The
+four web tables above cover the supplement tables computed purely from the
+shared validation/diagnostics summaries.
+:::
+
+# Figures
+
+Figures are regenerated by sourcing the existing figure scripts, which read the
+same precomputed CSVs. Each is wrapped in `tryCatch`; the status is reported
+below.
+
+```{r figures}
+#| results: asis
+fig_scripts <- c(
+  "scripts/create_fig1_fig2_v4_split.R",
+  "scripts/create_fig3_v4_convergence.R",
+  "scripts/create_fig_combined_convergence_oc.R",
+  "scripts/update_manuscript_figures.R",
+  "scripts/create_fig5_seamless_design.R"
+)
+fig_status <- sapply(fig_scripts, function(s) {
+  env <- new.env(parent = globalenv())
+  res <- tryCatch({
+    # Run each script in a fresh environment to isolate side effects.
+    sys.source(s, envir = env)
+    "OK"
+  }, error = function(e) paste("ERROR:", conditionMessage(e)))
+  # update_manuscript_figures.R builds the manuscript's Figure 4
+  # (figures/fig4_combined.pdf) from panels A and B, but stops earlier when the
+  # patient-impact / timeline panels C-D need an MA reference design CSV that is
+  # not in the Tier-1 keep-set. Panels A and B (and their grobs p4a/p4b) are
+  # built before that stop, so we rebuild the A+B combined figure here from the
+  # captured panel objects. The C-D panels are not part of the manuscript's
+  # Figure 4, so the combined artifact is fully reproduced.
+  if (grepl("update_manuscript_figures", s) && startsWith(res, "ERROR") &&
+      exists("p4a", envir = env) && exists("p4b", envir = env)) {
+    rebuilt <- tryCatch({
+      suppressPackageStartupMessages(library(patchwork))
+      p4a <- get("p4a", envir = env); p4b <- get("p4b", envir = env)
+      g <- ggplot2::ggplotGrob(p4a)
+      top_legend <- g$grobs[[which(sapply(g$grobs, function(x) x$name) == "guide-box")]]
+      p4a <- p4a + ggplot2::theme(legend.position = "none") + ggplot2::labs(tag = "A")
+      p4b <- p4b + ggplot2::theme(legend.position = "none") + ggplot2::labs(tag = "B")
+      fig4_combined <- (p4a | p4b) / patchwork::wrap_elements(top_legend) +
+        patchwork::plot_layout(heights = c(1, .2))
+      ggplot2::ggsave("figures/fig4_combined.pdf", fig4_combined, width = 14, height = 6)
+      ggplot2::ggsave("figures/fig4_combined.png", fig4_combined, width = 14, height = 6, dpi = 300)
+      TRUE
+    }, error = function(e) FALSE)
+    if (isTRUE(rebuilt))
+      res <- paste0(res,
+        " [panels A+B OK; fig4_combined.pdf rebuilt from A+B; panels C/D skipped (keep-set gap: doublet_triplet_admissible_fut)]")
+  }
+  res
+})
+cat("| Figure script | Status |\n|---|---|\n")
+for (i in seq_along(fig_scripts))
+  cat(sprintf("| `%s` | %s |\n", basename(fig_scripts[i]), fig_status[i]))
+cat("\n")
+```
+
+```{r figure-listing}
+#| results: asis
+pdfs <- sort(list.files("figures", pattern = "\\.pdf$", full.names = TRUE))
+cat("Regenerated figure PDFs:\n\n")
+for (p in pdfs) cat(sprintf("- `%s`\n", p))
+```
+
+# Reported Inline Numbers
+
+```{r inline-derived}
+#| include: false
+# Recompute the derived quantities the manuscript prose reports.
+sa_optimal    <- singlearm_results %>% filter(philosophy == "optimal")
+sa_minimax    <- singlearm_results %>% filter(philosophy == "minimax")
+sa_admissible <- singlearm_results %>% filter(philosophy == "admissible")
+ma_optimal    <- multiarm_results  %>% filter(philosophy == "optimal")
+ma_minimax    <- multiarm_results  %>% filter(philosophy == "minimax")
+ma_admissible <- multiarm_results  %>% filter(philosophy == "admissible")
+
+repro_stats <- reproducibility_df %>%
+  summarise(mean_EN = mean(EN_null), sd_EN = sd(EN_null),
+            cv_EN = sd(EN_null)/mean(EN_null)*100,
+            mean_power = mean(power), mean_type1 = mean(type1),
+            cv_type1 = sd(type1)/mean(type1)*100, n_feasible = sum(feasible))
+
+random_n_configs   <- random_search_summary$n_total_configs[1]
+random_n_feasible  <- random_search_summary$n_feasible[1]
+random_pct_feasible<- random_search_summary$pct_feasible[1]
+
+seamless_adm <- seamless_summary %>% filter(philosophy == "admissible_50_50")
+seamless_opt <- seamless_summary %>% filter(philosophy == "H0_optimal")
+seamless_min <- seamless_summary %>% filter(philosophy == "minimax")
+seamless_adm_intro <- seamless_summary %>% filter(philosophy == "admissible_50_50", feasible == TRUE)
+seamless_screening_pct  <- round((1 - seamless_adm_intro$P_convert_null[1]) * 100)
+seamless_sensitivity_pct<- round(seamless_adm_intro$P_convert_alt[1] * 100)
+seamless_feasible <- seamless_summary %>% filter(feasible == TRUE)
+
+efficiency_gain_pct <- (sa_minimax$EN_null[1] - sa_optimal$EN_null[1]) / sa_minimax$EN_null[1] * 100
+```
+
+```{r inline-print}
+#| results: asis
+line <- function(label, val) cat(sprintf("- **%s:** %s\n", label, val))
+
+cat("### Random search (Section 3.3 / Web Appendix C.1)\n\n")
+line("Configurations evaluated", format(random_n_configs, big.mark=","))
+line("Feasible configurations", random_n_feasible)
+line("Percent feasible", paste0(fmt(random_pct_feasible, 1), "%"))
+
+cat("\n### Power / type I correlation (Section 3.3)\n\n")
+line("Pearson correlation (power, type I)", fmt(power_type1_pearson, 3))
+line("Spearman correlation (power, type I)", fmt(power_type1_spearman, 3))
+
+cat("\n### Simon benchmark (Section 4.3)\n\n")
+line("Mean E0[N] ratio (BATON/Simon)", fmt(simon_stats$mean_ratio, 3))
+line("SD of ratio", fmt(simon_stats$sd_ratio, 3))
+line("Worst-case ratio", fmt(simon_stats$max_ratio, 3))
+line("Scenarios matching Simon exactly",
+     paste0(simon_stats$n_matches_simon, " of ", simon_stats$n_scenarios))
+
+cat("\n### Reproducibility (Web Appendix F.2)\n\n")
+line("Mean E0[N] across 10 runs", fmt(repro_stats$mean_EN, 2))
+line("CV of E0[N]", paste0(fmt(repro_stats$cv_EN, 2), "%"))
+line("Feasible runs", paste0(repro_stats$n_feasible, " of 10"))
+
+cat("\n### Single-arm calibrated designs, Scenario A (Table 3)\n\n")
+line("H0-Optimal: N_max / E0[N] / power",
+     sprintf("%d / %s / %s", sa_optimal$n_max, fmt(sa_optimal$EN_null,1), fmt(sa_optimal$power,3)))
+line("Admissible: N_max / E0[N] / power",
+     sprintf("%d / %s / %s", sa_admissible$n_max, fmt(sa_admissible$EN_null,1), fmt(sa_admissible$power,3)))
+line("Minimax: N_max / E0[N] / power",
+     sprintf("%d / %s / %s", sa_minimax$n_max, fmt(sa_minimax$EN_null,1), fmt(sa_minimax$power,3)))
+line("Efficiency gain (E0[N] H0-Optimal vs Minimax)", paste0(fmt(efficiency_gain_pct, 1), "%"))
+
+cat("\n### Between-arm calibrated designs, Scenario B (Table 4)\n\n")
+line("H0-Optimal: N_max / E0[N]",
+     sprintf("%d / %s", ma_optimal$n_max, fmt(ma_optimal$EN_null,1)))
+line("Admissible: N_max / E0[N]",
+     sprintf("%d / %s", ma_admissible$n_max, fmt(ma_admissible$EN_null,1)))
+line("Minimax: N_max / E0[N]",
+     sprintf("%d / %s", ma_minimax$n_max, fmt(ma_minimax$EN_null,1)))
+line("Between-arm 5-seed type I UCB (R=50,000)", fmt(ma_ucb_max, 3))
+
+cat("\n### Seamless SA->BA design, Scenario B (Table 5)\n\n")
+line("Minimax = Admissible: N_max / E0[N]",
+     sprintf("%d / %s", seamless_min$max_N, fmt(seamless_min$EN_null,1)))
+line("H0-Optimal: N_max / E0[N]",
+     sprintf("%d / %s", seamless_opt$max_N, fmt(seamless_opt$EN_null,1)))
+line("Screening efficiency (% stopped before randomization under H0)",
+     paste0(seamless_screening_pct, "%"))
+line("Sensitivity (% effective treatments converting, P(convert|H1))",
+     paste0(seamless_sensitivity_pct, "%"))
+line("Seamless 5-seed type I UCB (R=50,000)", fmt(seamless_ucb_max, 3))
+
+cat("\n### Bidirectional vs futility-only (Section 3.2 / Web Appendix G)\n\n")
+line("Mean E0[N] reduction (bidirectional vs futility-only)", paste0(round(ss_mean_pct_en0), "%"))
+line("Mean E1[N] reduction", paste0(round(ss_mean_pct_en1), "%"))
+line("Mean N_max increase (capacity cost)", paste0(round(ss_mean_pct_nmax), "%"))
+```
+
+# Session Info
+
+```{r session}
+sessionInfo()
+```

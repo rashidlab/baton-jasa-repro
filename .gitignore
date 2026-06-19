@@ -1,0 +1,19 @@
+# R / session
+.Rproj.user/
+.Rhistory
+.RData
+.Rapp.history
+# targets pipeline cache (Tier 3 regenerates it)
+_targets/
+# transient build artifacts
+*.tmp
+tables/*.aux
+tables/*.log
+tables/*.tex.bak
+# keep results/ and figures/ tracked: they are the Tier-1 precomputed inputs
+
+# quarto render artifacts (regenerable)
+reproduce.html
+reproduce_files/
+*_files/
+.quarto/

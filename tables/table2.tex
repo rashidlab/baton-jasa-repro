@@ -1,0 +1,14 @@
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+Philosophy & Weights & Objective\\
+\midrule
+$H_0$-Optimal & $w_N = 0,\ w_0 = 1,\ w_1 = 0$ & Minimize $E_0[N]$\\
+$H_1$-Optimal & $w_N = 0,\ w_0 = 0,\ w_1 = 1$ & Minimize $E_1[N]$\\
+Minimax & $w_N = 1$ & Minimize $N_{\max}$\\
+Admissible & $w_N \in (0,1),\ w_0 = 1,\ w_1 = 0$ & Balance $E_0[N]$ and $N_{\max}$\\
+Fleming-style balanced & $w_N = 0,\ w_0 = w_1 = 0.5$ & Minimize $(E_0[N] + E_1[N])/2$\\
+\bottomrule
+\end{tabular}
+\end{table}
