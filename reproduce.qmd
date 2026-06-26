@@ -124,15 +124,30 @@ ss_mean_pct_nmax<- mean(ss_comparison$pct_Nmax)
 # --- Seamless SA->BA design results -------------------------------------------
 seamless_summary <- read_csv("results/design_philosophy/seamless_design_summary.csv", show_col_types = FALSE)
 
-seamless_postfix_ucb <- read_csv("results/diagnostics/multiseed_postfix_seamless_summary.csv",
-                                 show_col_types = FALSE) %>%
+# The five Table-5 seamless designs are split across two summary files: the
+# H0/Admissible/Minimax designs in the seamless summary and the Fleming-balanced/
+# H1-Optimal designs in the balanced_h1 summary; both must be read so the max
+# covers every design in Table 5.
+seamless_postfix_ucb <- dplyr::bind_rows(
+    read_csv("results/diagnostics/multiseed_postfix_seamless_summary.csv",
+             show_col_types = FALSE),
+    read_csv("results/diagnostics/multiseed_postfix_balanced_h1_summary.csv",
+             show_col_types = FALSE)
+  ) %>%
   dplyr::filter(scenario_id %in% seamless_summary$scenario_id)
 seamless_ucb_max <- max(seamless_postfix_ucb$type1_mean +
   2 * sqrt(seamless_postfix_ucb$type1_mean * (1 - seamless_postfix_ucb$type1_mean) /
            (10000 * seamless_postfix_ucb$n_seeds)))
 
+# Filter to exactly the three Table-4 / Web-Table-12 headline designs; the summary
+# file also contains cohortA multi-arm and bidirectional sensitivity rows that are
+# NOT in Table 4, which would otherwise drive the max off a non-headline design.
+.ma_headline_ids <- c("doublet_triplet_H0_fut",
+                      "doublet_triplet_admissible_fut",
+                      "doublet_triplet_minimax_fut")
 ma_ucb_max <- read_csv("results/diagnostics/multiseed_headline_multiarm_summary.csv",
                        show_col_types = FALSE) %>%
+  dplyr::filter(scenario_id %in% .ma_headline_ids) %>%
   mutate(ucb = type1_mean + 2 * sqrt(type1_mean * (1 - type1_mean) / (10000 * n_seeds))) %>%
   pull(ucb) %>% max()
 

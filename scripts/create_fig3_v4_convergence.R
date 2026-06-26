@@ -130,7 +130,7 @@ p_main <- ggplot() +
 dir.create("figures", showWarnings = FALSE)
 
 ggsave("figures/fig3_v4_convergence.pdf", p_main,
-       width = 7, height = 5, device = cairo_pdf)
+       width = 7, height = 5, device = if (isTRUE(capabilities("cairo"))) cairo_pdf else pdf)
 ggsave("figures/fig3_v4_convergence.png", p_main,
        width = 7, height = 5, dpi = 300)
 

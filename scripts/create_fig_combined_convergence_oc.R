@@ -192,7 +192,7 @@ combined <- (panel_a | panel_b) +
   plot_layout(widths = c(1.1, 1))
 
 ggsave("figures/fig_combined_convergence_oc.pdf", combined,
-       width = 13, height = 5.5, device = cairo_pdf)
+       width = 13, height = 5.5, device = if (isTRUE(capabilities("cairo"))) cairo_pdf else pdf)
 ggsave("figures/fig_combined_convergence_oc.png", combined,
        width = 13, height = 5.5, dpi = 300)
 

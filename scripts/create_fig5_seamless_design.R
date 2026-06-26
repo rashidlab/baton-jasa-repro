@@ -269,7 +269,7 @@ fig5a <- ggplot(plot_data, aes(x = EN_null, y = max_N)) +
     panel.grid.minor = element_blank()
   )
 
-ggsave("figures/fig5a_seamless_pareto.pdf", fig5a, width = 6, height = 5, device = cairo_pdf)
+ggsave("figures/fig5a_seamless_pareto.pdf", fig5a, width = 6, height = 5, device = if (isTRUE(capabilities("cairo"))) cairo_pdf else pdf)
 ggsave("figures/fig5a_seamless_pareto.png", fig5a, width = 6, height = 5, dpi = 300)
 cat("  Saved: figures/fig5a_seamless_pareto.pdf\n")
 
@@ -436,7 +436,7 @@ fig5b <- ggplot(flow_data, aes(x = Decision, y = Probability, fill = Hypothesis)
   )
 
 if (!has_diagrammer) {
-  ggsave("figures/fig5b_seamless_flow.pdf", fig5b, width = 6, height = 5, device = cairo_pdf)
+  ggsave("figures/fig5b_seamless_flow.pdf", fig5b, width = 6, height = 5, device = if (isTRUE(capabilities("cairo"))) cairo_pdf else pdf)
   ggsave("figures/fig5b_seamless_flow.png", fig5b, width = 6, height = 5, dpi = 300)
   cat("  Saved: figures/fig5b_seamless_flow.pdf\n")
 }
@@ -496,7 +496,7 @@ fig5b = fig5b + theme(legend.position = "none") + labs(tag = "B")
 fig5_combined = fig5a + labs(tag = "A") | (fig5b / legend) +
   plot_layout(heights = c(1, .005))
 
-ggsave("figures/fig5_combined.pdf", fig5_combined, width = 14, height = 6, device = cairo_pdf)
+ggsave("figures/fig5_combined.pdf", fig5_combined, width = 14, height = 6, device = if (isTRUE(capabilities("cairo"))) cairo_pdf else pdf)
 ggsave("figures/fig5_combined.png", fig5_combined, width = 14, height = 6, dpi = 300)
 
 

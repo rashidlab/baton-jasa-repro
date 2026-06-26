@@ -21,8 +21,7 @@ find_globals_path <- function() {
   search_paths <- c(
     "globals.yml",
     "../globals.yml",
-    file.path(Sys.getenv("PROJECT_ROOT", "."), "globals.yml"),
-    "~/Downloads/adaptive-trial-bo-paper/globals.yml"
+    file.path(Sys.getenv("PROJECT_ROOT", "."), "globals.yml")
   )
 
   for (path in search_paths) {

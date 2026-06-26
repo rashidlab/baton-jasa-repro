@@ -9,7 +9,8 @@ suppressPackageStartupMessages({
   library(readr)
 })
 
-setwd("/home/naimrashid/Downloads/adaptive-trial-bo-paper")
+# Relative paths below assume the working directory is the repository root;
+# run this script from the repo root (e.g. `Rscript scripts/regenerate_coverage_analysis.R`).
 
 PHIL_PATH    <- "results/design_philosophy/philosophy_comparison_heritage.csv"
 SEAMLESS_PATH <- "results/design_philosophy/seamless_design_summary.csv"

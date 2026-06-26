@@ -162,7 +162,7 @@ fig1 <- ggplot(plot_data, aes(x = effect_size, y = EN_ratio_plot)) +
   guides(color = guide_legend(nrow = 1), shape = guide_legend(nrow = 1))
 
 ggsave("figures/fig1_v4_en_ratio_simple.pdf", fig1,
-       width = 6.5, height = 5, device = cairo_pdf)
+       width = 6.5, height = 5, device = if (isTRUE(capabilities("cairo"))) cairo_pdf else pdf)
 ggsave("figures/fig1_v4_en_ratio_simple.png", fig1,
        width = 6.5, height = 5, dpi = 300)
 
@@ -278,7 +278,7 @@ fig2 <- ggplot() +
   )
 
 ggsave("figures/fig2_v4_oc_equivalence.pdf", fig2,
-       width = 6, height = 5.5, device = cairo_pdf)
+       width = 6, height = 5.5, device = if (isTRUE(capabilities("cairo"))) cairo_pdf else pdf)
 ggsave("figures/fig2_v4_oc_equivalence.png", fig2,
        width = 6, height = 5.5, dpi = 300)
 
