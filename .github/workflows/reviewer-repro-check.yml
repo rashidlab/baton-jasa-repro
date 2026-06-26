@@ -1,0 +1,134 @@
+# Reviewer reproducibility check across Mac, Linux, and Windows.
+#
+# Simulates an arbitrary reviewer pulling, installing, and running the
+# reproducibility materials on a clean machine of each OS. Two independent jobs:
+#
+#   tier1     - the realistic reviewer path: reproduce every figure/table and
+#               render reproduce.qmd from the SHIPPED precomputed results, using
+#               only CRAN deps + Quarto (no BATON/evolveTrial, no HPC). This is
+#               the gate: it must pass on all three OSes.
+#   companions- the harder path: install the BATON + evolveTrial packages from
+#               the anonymized 4open archives and load them (exercises the
+#               C++/LAPACK/BLAS toolchain per OS). Informational
+#               (continue-on-error) because it depends on the reviewer's
+#               compiler/toolchain and on the 4open archive install path.
+#
+# Manual trigger only (consumes Actions minutes on 3 OSes). By default it tests
+# the `anonymous` branch (the reviewer-facing content); pass ref=main to test the
+# de-anonymized public content instead.
+
+name: reviewer-repro-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch/ref to test (reviewer content)"
+        default: anonymous
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  tier1:
+    name: "Tier-1 reproduction (${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.5.0"
+          use-public-rspm: true
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Install Tier-1 CRAN dependencies (no BATON/evolveTrial)
+        shell: Rscript {0}
+        run: |
+          pkgs <- c(
+            "tidyverse", "knitr", "kableExtra", "rmarkdown", "stringr", "forcats",
+            "ggplot2", "dplyr", "readr", "purrr", "tibble", "tidyr",
+            "patchwork", "scales", "ggrepel", "gridExtra", "data.table",
+            "jsonlite", "yaml", "clinfun", "DiagrammeR", "DiagrammeRsvg",
+            "rsvg", "htmlwidgets"
+          )
+          install.packages(pkgs)
+          ok <- vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)
+          if (any(!ok)) stop("Failed to install: ", paste(pkgs[!ok], collapse = ", "))
+
+      - name: Run Tier-1 (Rscript run_all.R) from repo root
+        run: Rscript run_all.R
+
+      - name: Assert reproduced outputs
+        shell: Rscript {0}
+        run: |
+          stopifnot(file.exists("reproduce.html"))
+          csvs <- list.files("tables", pattern = "[.]csv$", full.names = TRUE)
+          if (length(csvs) == 0) stop("No reproduced tables written to tables/")
+          # End-to-end content check: the corrected five-seed Type I UCB ledger
+          # must read 0.088 (seamless) and 0.095 (between-arm).
+          srcs <- c("reproduce.html",
+                    list.files("tables", pattern = "[.](csv|tex)$", full.names = TRUE))
+          txt <- paste(unlist(lapply(srcs[file.exists(srcs)],
+                                     function(f) readLines(f, warn = FALSE))),
+                       collapse = "\n")
+          ok088 <- grepl("0.088", txt, fixed = TRUE)
+          ok095 <- grepl("0.095", txt, fixed = TRUE)
+          cat(sprintf("UCB ledger present: 0.088=%s  0.095=%s\n", ok088, ok095))
+          if (!ok088 || !ok095)
+            stop("Corrected UCB ledger values (0.088 / 0.095) not found in output")
+          cat("Tier-1 reproduction OK on ", R.version$platform, "\n")
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tier1-${{ matrix.os }}
+          path: |
+            reproduce.html
+            tables/
+            figures/
+          if-no-files-found: warn
+
+  companions:
+    name: "Companion-package install (${{ matrix.os }})"
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      # Anonymized 4open archives (the reviewer install source). The repo-zip
+      # download endpoint; update if the archive URL scheme changes.
+      ANON_BATON_ZIP: "https://anonymous.4open.science/api/repo/BATON-5F70/zip"
+      ANON_EVOLVE_ZIP: "https://anonymous.4open.science/api/repo/evolveTrial-1997/zip"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.5.0"
+          use-public-rspm: true
+
+      - name: Install BATON + evolveTrial from the anonymized archives, then load
+        shell: Rscript {0}
+        run: |
+          install.packages("remotes")
+          # evolveTrial first (BATON depends on it). Source install -> needs a
+          # C++17 / LAPACK / BLAS toolchain (Rtools on Windows; gfortran on macOS).
+          remotes::install_url(Sys.getenv("ANON_EVOLVE_ZIP"))
+          remotes::install_url(Sys.getenv("ANON_BATON_ZIP"))
+          suppressMessages({ library(evolveTrial); library(BATON) })
+          cat("OK: BATON", as.character(packageVersion("BATON")),
+              "+ evolveTrial", as.character(packageVersion("evolveTrial")),
+              "installed and loaded on", R.version$platform, "\n")
