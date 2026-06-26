@@ -12,12 +12,23 @@ results, and reproduction workflow needed to regenerate the paper's outputs.
 ## Setup
 
 ```bash
-Rscript setup.R     # installs BATON, evolveTrial (pinned tags), and CRAN deps
+Rscript setup.R     # installs CRAN deps; attempts BATON + evolveTrial (optional)
 ```
 
 Requires R (>= 4.2), Quarto (>= 1.4), and pandoc. Run every command below from
 the repository root. Tier 1 needs no LaTeX (the notebook renders to HTML) and no
 HPC.
+
+**Companion packages are optional.** Tier 1 (the default reproduction) uses only
+the precomputed results and CRAN packages — it does **not** need `BATON` or
+`evolveTrial`. `setup.R` attempts to install those two but does not fail if it
+cannot (e.g., no C/C++/Fortran toolchain, or a restricted network); `run_all.R`
+still reproduces every figure and table. They are required only for Tier 2/3
+(re-running the calibration). To install them manually, download each package's
+source archive (the repository links in `DESCRIPTION` `Remotes`; use the ZIP /
+"Download repository" option) and `remotes::install_local("<unzipped-dir>")` —
+`evolveTrial` first, then `BATON` — on a machine with a C++17 / LAPACK / BLAS
+toolchain (Rtools on Windows; gfortran on macOS).
 
 The `VAR=1 Rscript ...` environment-variable prefix used below is bash/zsh syntax
 (Linux/macOS). On Windows, set the variable first:
