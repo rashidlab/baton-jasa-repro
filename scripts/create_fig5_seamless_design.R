@@ -1,4 +1,7 @@
 #!/usr/bin/env Rscript
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 # create_fig5_seamless_design.R
 #
 # Creates Figure 5: Seamless Two-Stage (SA->BA) Design Calibration

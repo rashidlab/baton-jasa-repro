@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 # Helper wrappers for sim_fun_evolveTrial
 # Source this file before using the simulator in BO calibration
 

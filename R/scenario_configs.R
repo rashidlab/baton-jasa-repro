@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' scenario_configs.R
 #' Centralized bounds, constraints, and adaptive transition logic for warmstart scenarios
 #'

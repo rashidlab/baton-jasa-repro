@@ -1,4 +1,7 @@
 #!/usr/bin/env Rscript
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' run_multiscenario_simon_validation.R
 #'
 #' Multi-Scenario Simon Benchmark Validation for BATON

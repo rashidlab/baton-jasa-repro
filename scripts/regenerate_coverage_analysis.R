@@ -1,4 +1,7 @@
 #!/usr/bin/env Rscript
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 # Aggregate verification-fidelity operating characteristics across all calibrated
 # designs (single-arm, between-arm, seamless) into a single coverage CSV that
 # Web Appendix E can analyze. Replaces the prior 6-row constraint_coverage_analysis.csv

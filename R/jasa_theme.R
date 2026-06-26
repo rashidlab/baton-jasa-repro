@@ -1,3 +1,6 @@
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 # jasa_theme.R
 # JASA publication styling constants and theme functions
 # For "Constrained Bayesian Optimization for Calibration of Bayesian Adaptive Clinical Trials"

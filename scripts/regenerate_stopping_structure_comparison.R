@@ -1,4 +1,7 @@
 #!/usr/bin/env Rscript
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' regenerate_stopping_structure_comparison.R
 #'
 #' Regenerates results/design_philosophy/stopping_structure_comparison.csv

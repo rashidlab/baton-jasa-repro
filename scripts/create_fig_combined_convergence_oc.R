@@ -1,4 +1,7 @@
 #!/usr/bin/env Rscript
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 # create_fig_combined_convergence_oc.R
 #
 # Combines convergence (A, left) and OC equivalence (B, right) into one figure

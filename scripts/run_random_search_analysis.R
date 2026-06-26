@@ -1,4 +1,7 @@
 #!/usr/bin/env Rscript
+# Copyright (c) 2026. For not-for-profit research and educational use only; all
+# other rights reserved. See the LICENSE file for full terms.
+
 #' run_random_search_analysis.R
 #'
 #' Runs comprehensive random search analysis for manuscript claims:
