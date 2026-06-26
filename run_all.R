@@ -27,8 +27,13 @@
 quick_mode <- Sys.getenv("QUICK_MODE", "0") == "1"
 full_mode  <- Sys.getenv("FULL", "0") == "1"
 
-# Always run from the repo root (this script's directory).
-this_file <- tryCatch(normalizePath(sys.frame(1)$ofile), error = function(e) NA)
+# Always run from the repo root (this script's directory). Under `Rscript`,
+# sys.frame(1)$ofile is NULL, so resolve the path from the --file= argument and
+# fall back to getwd() (which requires the user to run from the repo root).
+.args <- commandArgs(trailingOnly = FALSE)
+.file_arg <- sub("^--file=", "", .args[grep("^--file=", .args)])
+this_file <- if (length(.file_arg) == 1) tryCatch(normalizePath(.file_arg), error = function(e) NA) else
+             tryCatch(normalizePath(sys.frame(1)$ofile), error = function(e) NA)
 repo_root <- if (!is.na(this_file)) dirname(this_file) else getwd()
 setwd(repo_root)
 message("Repo root: ", getwd())
@@ -51,6 +56,10 @@ run_tier1 <- function() {
   }
 
   message("\nRendering reproduce.qmd ...")
+  if (Sys.which("quarto") == "") {
+    stop("`quarto` was not found on PATH. Install Quarto (>= 1.4) from ",
+         "https://quarto.org and ensure it is on PATH, then re-run.")
+  }
   status <- system2("quarto", c("render", "reproduce.qmd"))
   if (status != 0) stop("quarto render failed (exit ", status, ")")
   message("\nTier 1 complete. See reproduce.html, tables/, and figures/.")
@@ -72,7 +81,11 @@ run_tier2 <- function() {
   }
 
   Sys.setenv(QUICK_MODE = "1")
-  message("QUICK_MODE set. Invoking targets::tar_make() at reduced fidelity ...")
+  # Force local (sequential/crew-local) execution. _targets.R defaults to the
+  # Slurm controller; without TAR_LOCAL a laptop user (Tier 2 is billed
+  # "laptop-only") would be routed onto the HPC path.
+  Sys.setenv(TAR_LOCAL = "1")
+  message("QUICK_MODE + TAR_LOCAL set. Invoking targets::tar_make() locally at reduced fidelity ...")
   targets::tar_make()
   message("\nTier 2 regeneration complete. Now rendering the notebook on the")
   message("regenerated results:")

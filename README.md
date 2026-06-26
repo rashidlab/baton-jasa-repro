@@ -15,15 +15,34 @@ results, and reproduction workflow needed to regenerate the paper's outputs.
 Rscript setup.R     # installs BATON, evolveTrial (pinned tags), and CRAN deps
 ```
 
-Requires R (>= 4.2), Quarto (>= 1.4), and pandoc.
+Requires R (>= 4.2), Quarto (>= 1.4), and pandoc. Run every command below from
+the repository root. Tier 1 needs no LaTeX (the notebook renders to HTML) and no
+HPC.
+
+The `VAR=1 Rscript ...` environment-variable prefix used below is bash/zsh syntax
+(Linux/macOS). On Windows, set the variable first:
+
+```powershell
+# PowerShell
+$env:QUICK_MODE = "1"; Rscript run_all.R
+```
+
+```bat
+REM cmd.exe
+set QUICK_MODE=1 && Rscript run_all.R
+```
+
+For byte-stable CRAN dependency versions, install from a dated snapshot before
+running `setup.R`, e.g. set
+`options(repos = "https://packagemanager.posit.co/cran/2026-06-01")`.
 
 ## Three reproduction tiers
 
 | Tier | Command | Time | What it does |
 |------|---------|------|--------------|
-| 1. Rebuild from precomputed results | `Rscript run_all.R` | ~15 min | Regenerates every figure and table from the shipped result CSVs. No HPC. |
-| 2. QUICK_MODE | `QUICK_MODE=1 Rscript run_all.R` | minutes–hours | Regenerates low-fidelity approximations of the calibration results, then rebuilds figures/tables. Laptop-only. |
-| 3. Full calibration | `FULL=1 Rscript run_all.R` | ~11–12 h | Full high-fidelity calibration via the targets pipeline (HPC/Slurm recommended), then Tier-1 rebuild. |
+| 1. Rebuild from precomputed results | `Rscript run_all.R` | ~15 min | Regenerates every figure and table from the shipped result CSVs. No HPC, no LaTeX. |
+| 2. QUICK_MODE | `QUICK_MODE=1 Rscript run_all.R` | minutes–hours | Re-runs the calibration locally at REDUCED fidelity (automatically sets `TAR_LOCAL=1` so it never dispatches to Slurm), then rebuilds figures/tables. Requires `BATON` and `evolveTrial`. Laptop-only. |
+| 3. Full calibration (documented) | `FULL=1 Rscript run_all.R` | n/a | PRINTS the full high-fidelity calibration recipe (targets pipeline, HPC/Slurm). It does **not** launch the campaign; follow the printed instructions and run `Rscript -e 'targets::tar_make()'` on an HPC node. |
 
 ## Layout
 
@@ -55,3 +74,9 @@ unmodified). The JASA `code/ data/ output/` convention maps as:
   diagram).
 - No patient-level data are used; all results derive from simulation under the
   scenarios in `scenarios/` and the configuration in `globals.yml`.
+
+## License
+
+Copyright (c) 2026, The University of North Carolina at Chapel Hill. For
+not-for-profit research and educational use only; all other rights reserved.
+See LICENSE. For commercial licensing, contact otc@unc.edu.

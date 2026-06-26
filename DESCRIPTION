@@ -5,6 +5,7 @@ Description: Code, data, and workflow to reproduce all tables and figures in the
     manuscript and supplement on constrained Bayesian optimization for
     calibrating Bayesian adaptive clinical trials. Not a redistributable package;
     this DESCRIPTION exists to pin and install dependencies.
+License: file LICENSE
 Encoding: UTF-8
 Remotes:
     rashidlab/BATON@v0.4.0,
@@ -18,19 +19,25 @@ Imports:
     DiagrammeR,
     DiagrammeRsvg,
     dplyr,
+    forcats,
     ggplot2,
     ggrepel,
     gridExtra,
     htmlwidgets,
     jsonlite,
+    kableExtra,
+    knitr,
     patchwork,
     purrr,
     readr,
+    rmarkdown,
     rsvg,
     scales,
+    stringr,
     tarchetypes,
     targets,
     tibble,
     tidyr,
+    tidyverse,
     yaml
 SystemRequirements: Quarto (>= 1.4), pandoc
