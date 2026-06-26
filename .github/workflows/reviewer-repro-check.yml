@@ -1,17 +1,17 @@
 # Reviewer reproducibility check across Mac, Linux, and Windows.
 #
-# Simulates an arbitrary reviewer pulling, installing, and running the
-# reproducibility materials on a clean machine of each OS. Two independent jobs:
+# Simulates an arbitrary reviewer pulling and running the Tier-1 reproduction on
+# a clean machine of each OS: reproduce every figure/table and render
+# reproduce.qmd from the SHIPPED precomputed results, using only CRAN deps +
+# Quarto (no BATON/evolveTrial, no HPC). This is the realistic reviewer path and
+# the gate -- it must pass on all three OSes.
 #
-#   tier1     - the realistic reviewer path: reproduce every figure/table and
-#               render reproduce.qmd from the SHIPPED precomputed results, using
-#               only CRAN deps + Quarto (no BATON/evolveTrial, no HPC). This is
-#               the gate: it must pass on all three OSes.
-#   companions- the harder path: install the BATON + evolveTrial packages from
-#               the anonymized 4open archives and load them (exercises the
-#               C++/LAPACK/BLAS toolchain per OS). Informational
-#               (continue-on-error) because it depends on the reviewer's
-#               compiler/toolchain and on the 4open archive install path.
+# It does NOT test installing the BATON/evolveTrial packages: that is the job of
+# each package's own R-CMD-check workflow (rashidlab/BATON, rashidlab/evolveTrial),
+# which checks out the package source directly and is the authoritative cross-OS
+# build test. (A previous companion-install job here failed not on the packages
+# but because the anonymous.4open.science download endpoint returns HTTP 403 to
+# datacenter/CI IPs -- a normal reviewer machine downloads the ZIPs fine.)
 #
 # Manual trigger only (consumes Actions minutes on 3 OSes). By default it tests
 # the `anonymous` branch (the reviewer-facing content); pass ref=main to test the
@@ -96,62 +96,3 @@ jobs:
             tables/
             figures/
           if-no-files-found: warn
-
-  companions:
-    name: "Companion-package install (${{ matrix.os }})"
-    runs-on: ${{ matrix.os }}
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    env:
-      # Anonymized 4open archives (the reviewer install source). The repo-zip
-      # download endpoint; update if the archive URL scheme changes.
-      ANON_BATON_ZIP: "https://anonymous.4open.science/api/repo/BATON-5F70/zip"
-      ANON_EVOLVE_ZIP: "https://anonymous.4open.science/api/repo/evolveTrial-1997/zip"
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.ref }}
-
-      - uses: r-lib/actions/setup-r@v2
-        with:
-          r-version: "4.5.0"
-          use-public-rspm: true
-
-      - name: Install evolveTrial + BATON from the anonymized archives, then load
-        shell: Rscript {0}
-        run: |
-          install.packages("remotes")
-          # The reviewer install path: download the 4open repo ZIP (the package
-          # sits at the archive root), unzip, and install_local. We use system
-          # curl with retries (more robust than download.file's default method
-          # against the 4open/Cloudflare edge), then install. Compilation needs a
-          # C++17 / LAPACK / BLAS toolchain (Rtools on Windows; gfortran on macOS).
-          get_pkg <- function(url, zip, dir) {
-            download.file(url, zip, method = "curl",
-                          extra = "-fL --retry 5 --retry-all-errors", mode = "wb")
-            unzip(zip, exdir = dir)
-            dir
-          }
-          # evolveTrial first (BATON depends on it). Report each repo separately.
-          ev <- tryCatch({
-            remotes::install_local(get_pkg(Sys.getenv("ANON_EVOLVE_ZIP"), "evolve.zip", "evolve_src"),
-                                   dependencies = TRUE, upgrade = "never"); "OK"
-          }, error = function(e) paste("FAIL:", conditionMessage(e)))
-          cat("RESULT evolveTrial:", ev, "\n")
-          ba <- tryCatch({
-            remotes::install_local(get_pkg(Sys.getenv("ANON_BATON_ZIP"), "baton.zip", "baton_src"),
-                                   dependencies = TRUE, upgrade = "never"); "OK"
-          }, error = function(e) paste("FAIL:", conditionMessage(e)))
-          cat("RESULT BATON:", ba, "\n")
-          load_ok <- "not attempted"
-          if (ev == "OK" && ba == "OK") {
-            load_ok <- tryCatch({ suppressMessages({ library(evolveTrial); library(BATON) }); "OK" },
-                                error = function(e) paste("FAIL:", conditionMessage(e)))
-          }
-          cat("RESULT load:", load_ok, "\n")
-          cat(sprintf("SUMMARY on %s -> evolveTrial=%s | BATON=%s | load=%s\n",
-                      R.version$platform, ev, ba, load_ok))
-          if (!(ev == "OK" && ba == "OK" && load_ok == "OK")) quit(status = 1L)
