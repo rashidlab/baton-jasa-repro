@@ -120,15 +120,38 @@ jobs:
           r-version: "4.5.0"
           use-public-rspm: true
 
-      - name: Install BATON + evolveTrial from the anonymized archives, then load
+      - name: Install evolveTrial + BATON from the anonymized archives, then load
         shell: Rscript {0}
         run: |
           install.packages("remotes")
-          # evolveTrial first (BATON depends on it). Source install -> needs a
+          # The reviewer install path: download the 4open repo ZIP (the package
+          # sits at the archive root), unzip, and install_local. We use system
+          # curl with retries (more robust than download.file's default method
+          # against the 4open/Cloudflare edge), then install. Compilation needs a
           # C++17 / LAPACK / BLAS toolchain (Rtools on Windows; gfortran on macOS).
-          remotes::install_url(Sys.getenv("ANON_EVOLVE_ZIP"))
-          remotes::install_url(Sys.getenv("ANON_BATON_ZIP"))
-          suppressMessages({ library(evolveTrial); library(BATON) })
-          cat("OK: BATON", as.character(packageVersion("BATON")),
-              "+ evolveTrial", as.character(packageVersion("evolveTrial")),
-              "installed and loaded on", R.version$platform, "\n")
+          get_pkg <- function(url, zip, dir) {
+            download.file(url, zip, method = "curl",
+                          extra = "-fL --retry 5 --retry-all-errors", mode = "wb")
+            unzip(zip, exdir = dir)
+            dir
+          }
+          # evolveTrial first (BATON depends on it). Report each repo separately.
+          ev <- tryCatch({
+            remotes::install_local(get_pkg(Sys.getenv("ANON_EVOLVE_ZIP"), "evolve.zip", "evolve_src"),
+                                   dependencies = TRUE, upgrade = "never"); "OK"
+          }, error = function(e) paste("FAIL:", conditionMessage(e)))
+          cat("RESULT evolveTrial:", ev, "\n")
+          ba <- tryCatch({
+            remotes::install_local(get_pkg(Sys.getenv("ANON_BATON_ZIP"), "baton.zip", "baton_src"),
+                                   dependencies = TRUE, upgrade = "never"); "OK"
+          }, error = function(e) paste("FAIL:", conditionMessage(e)))
+          cat("RESULT BATON:", ba, "\n")
+          load_ok <- "not attempted"
+          if (ev == "OK" && ba == "OK") {
+            load_ok <- tryCatch({ suppressMessages({ library(evolveTrial); library(BATON) }); "OK" },
+                                error = function(e) paste("FAIL:", conditionMessage(e)))
+          }
+          cat("RESULT load:", load_ok, "\n")
+          cat(sprintf("SUMMARY on %s -> evolveTrial=%s | BATON=%s | load=%s\n",
+                      R.version$platform, ev, ba, load_ok))
+          if (!(ev == "OK" && ba == "OK" && load_ok == "OK")) quit(status = 1L)
