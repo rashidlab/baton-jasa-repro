@@ -1,0 +1,2 @@
+record_id,arm,unit,run_id,workers,wall_s,alloc_core_h,cgroup_core_h,status,cap_core_h,start_epoch,end_epoch,reason,rep_search,rep_selection,rep_certification,rep_tuning_offset,rep_report,rep_total_workflow
+pilot_PB-sa-1002_6369895,pair,2,PB-sa-1002,16,8612.506,38.277804444,27.483529963,complete,250.40,1792791086.118332309,1792799698.624511896,"ended under cap",846000,100000,0,0,0,946000

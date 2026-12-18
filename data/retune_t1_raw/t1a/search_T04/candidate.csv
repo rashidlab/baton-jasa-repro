@@ -1,0 +1,2 @@
+"task","design","scenario_id","seed","status","baton_version","theta_json","N_max","power","type1","EN_null","EN_alt","weighted_EN_N","best_objective"
+"T04","R01p","cohortA_H0_fut",1060001,"gate_success","0.4.0","{""total_n"":32,""eff"":0.893541169485304,""fut"":0.345920625284874,""ev"":3,""beat"":1.28536033253331,""margin"":0.727348333922098,""prior_strength"":0.216731522964884,""n_intervals"":8}",32,0.8188,0.0143,11.3594,28.1843,11.3551393333333,11.3551393333333

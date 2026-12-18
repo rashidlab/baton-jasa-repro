@@ -1,0 +1,5 @@
+libcheck 2026-10-24T11:35:28-04:00: E2u /proj/LAB/USER/e2_ll/R_libs_verify_m4 vs E2 /proj/LAB/USER/pilot_ll/R_libs_frozen
+package sets equal (177 packages)
+evolveTrial: Version: 0.0.0.9001 P6RecertEvolveTrialSHA: 7565a17c625573d2a697d0d4a85efb2fa6c58ad9 VerifyM4PatchMD5: 83de2c8b2de1902630eddf00c334b508 Built: R 4.5.0; x86_64-pc-linux-gnu; 2026-10-21 16:14:57 UTC; unix 
+<environment: namespace:evolveTrial>
+formals random_dropout/looks_stop_at_final, BATON 0.4.0, both from the E2u library, GA/globpso resolvable: TRUE 

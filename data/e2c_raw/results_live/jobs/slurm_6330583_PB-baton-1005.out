@@ -1,0 +1,3 @@
+2026-10-23T10:38:09-04:00 [6330583 run PB-baton-1005] driver args: phase=search_select method=baton problem=P-B seed=1005 run_id=PB-baton-1005 workers=16 cert=none
+2026-10-23T13:29:45-04:00 [6330583 run PB-baton-1005] record PB-baton-1005 status=complete alloc_core_h=45.726440000 reason=ended under cap
+2026-10-23T13:29:45-04:00 [6330583 run PB-baton-1005] done

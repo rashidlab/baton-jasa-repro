@@ -1,0 +1,242 @@
+2026-10-21T19:26:59-04:00 job 6110969 host c130501 cpus 16 port 14469 search/T10 tag t1a out /proj/LAB/USER/e2_ll/harness_retune/out/t1a/search_T10 libs /proj/LAB/USER/e2_ll/R_libs_verify_m4 coerce_theta 1 BATON 0.4.0 from /proj/LAB/USER/e2_ll/R_libs_verify_m4
+<environment: namespace:evolveTrial>
+Initialising BATON calibration with seed = 1180001
+Fidelity selection method: 'adaptive'
+  Init stopping enabled: check every 60 points, min 90
+  Eval 001 (iter 00, low fidelity): weighted_EN_N = 68.6044
+  Eval 002 (iter 00, low fidelity): weighted_EN_N = 68.5837
+  Eval 003 (iter 00, low fidelity): weighted_EN_N = 66.3193
+  Eval 004 (iter 00, low fidelity): weighted_EN_N = 67.1019
+  Eval 005 (iter 00, low fidelity): weighted_EN_N = 93.0767 [feasible]
+  Eval 006 (iter 00, low fidelity): weighted_EN_N = 71.0384
+  Eval 007 (iter 00, low fidelity): weighted_EN_N = 92.5021 [feasible]
+  Eval 008 (iter 00, low fidelity): weighted_EN_N = 85.7653
+  Eval 009 (iter 00, low fidelity): weighted_EN_N = 78.1297
+  Eval 010 (iter 00, low fidelity): weighted_EN_N = 62.2333
+  Eval 011 (iter 00, low fidelity): weighted_EN_N = 76.3688
+  Eval 012 (iter 00, low fidelity): weighted_EN_N = 72.1838
+  Eval 013 (iter 00, low fidelity): weighted_EN_N = 99.5402 [feasible]
+  Eval 014 (iter 00, low fidelity): weighted_EN_N = 75.5339
+  Eval 015 (iter 00, low fidelity): weighted_EN_N = 99.1419 [feasible]
+  Eval 016 (iter 00, low fidelity): weighted_EN_N = 76.2429
+  Eval 017 (iter 00, low fidelity): weighted_EN_N = 79.5312 [feasible]
+  Eval 018 (iter 00, low fidelity): weighted_EN_N = 64.6365
+  Eval 019 (iter 00, low fidelity): weighted_EN_N = 72.4259
+  Eval 020 (iter 00, low fidelity): weighted_EN_N = 69.1883
+  Eval 021 (iter 00, low fidelity): weighted_EN_N = 86.9175 [feasible]
+  Eval 022 (iter 00, low fidelity): weighted_EN_N = 73.6312
+  Eval 023 (iter 00, low fidelity): weighted_EN_N = 99.6779 [feasible]
+  Eval 024 (iter 00, low fidelity): weighted_EN_N = 84.8353
+  Eval 025 (iter 00, low fidelity): weighted_EN_N = 64.3128
+  Eval 026 (iter 00, low fidelity): weighted_EN_N = 58.5203
+  Eval 027 (iter 00, low fidelity): weighted_EN_N = 84.5589 [feasible]
+  Eval 028 (iter 00, low fidelity): weighted_EN_N = 68.9518
+  Eval 029 (iter 00, low fidelity): weighted_EN_N = 76.4683
+  Eval 030 (iter 00, low fidelity): weighted_EN_N = 77.6782 [feasible]
+  Eval 031 (iter 00, low fidelity): weighted_EN_N = 103.9660 [feasible]
+  Eval 032 (iter 00, low fidelity): weighted_EN_N = 77.5568
+  Eval 033 (iter 00, low fidelity): weighted_EN_N = 50.0831
+  Eval 034 (iter 00, low fidelity): weighted_EN_N = 52.1114
+  Eval 035 (iter 00, low fidelity): weighted_EN_N = 83.2602
+  Eval 036 (iter 00, low fidelity): weighted_EN_N = 58.5075
+  Eval 037 (iter 00, low fidelity): weighted_EN_N = 66.1432
+  Eval 038 (iter 00, low fidelity): weighted_EN_N = 82.2861 [feasible]
+  Eval 039 (iter 00, low fidelity): weighted_EN_N = 62.4770
+  Eval 040 (iter 00, low fidelity): weighted_EN_N = 64.4610
+  Eval 041 (iter 00, low fidelity): weighted_EN_N = 48.6590
+  Eval 042 (iter 00, low fidelity): weighted_EN_N = 89.5036 [feasible]
+  Eval 043 (iter 00, low fidelity): weighted_EN_N = 60.6281
+  Eval 044 (iter 00, low fidelity): weighted_EN_N = 62.9795
+  Eval 045 (iter 00, low fidelity): weighted_EN_N = 51.3201
+  Eval 046 (iter 00, low fidelity): weighted_EN_N = 62.9632
+  Eval 047 (iter 00, low fidelity): weighted_EN_N = 95.1181 [feasible]
+  Eval 048 (iter 00, low fidelity): weighted_EN_N = 95.2967
+  Eval 049 (iter 00, low fidelity): weighted_EN_N = 59.5319
+  Eval 050 (iter 00, low fidelity): weighted_EN_N = 69.3894
+  Eval 051 (iter 00, low fidelity): weighted_EN_N = 87.5908
+  Eval 052 (iter 00, low fidelity): weighted_EN_N = 57.4208
+  Eval 053 (iter 00, low fidelity): weighted_EN_N = 92.1940 [feasible]
+  Eval 054 (iter 00, low fidelity): weighted_EN_N = 63.5039
+  Eval 055 (iter 00, low fidelity): weighted_EN_N = 90.7246
+  Eval 056 (iter 00, low fidelity): weighted_EN_N = 82.8004
+  Eval 057 (iter 00, low fidelity): weighted_EN_N = 74.5211
+  Eval 058 (iter 00, low fidelity): weighted_EN_N = 85.5896
+  Eval 059 (iter 00, low fidelity): weighted_EN_N = 73.0378
+  Eval 060 (iter 00, low fidelity): weighted_EN_N = 80.1228 [feasible]
+  Eval 061 (iter 00, low fidelity): weighted_EN_N = 68.9450 [feasible]
+  Eval 062 (iter 00, low fidelity): weighted_EN_N = 42.7598
+  Eval 063 (iter 00, low fidelity): weighted_EN_N = 72.3153
+  Eval 064 (iter 00, low fidelity): weighted_EN_N = 69.1796
+  Eval 065 (iter 00, low fidelity): weighted_EN_N = 70.5357
+  Eval 066 (iter 00, low fidelity): weighted_EN_N = 76.6765 [feasible]
+  Eval 067 (iter 00, low fidelity): weighted_EN_N = 58.2588
+  Eval 068 (iter 00, low fidelity): weighted_EN_N = 59.1729
+  Eval 069 (iter 00, low fidelity): weighted_EN_N = 92.4219 [feasible]
+  Eval 070 (iter 00, low fidelity): weighted_EN_N = 91.1989 [feasible]
+  Eval 071 (iter 00, low fidelity): weighted_EN_N = 70.5737
+  Eval 072 (iter 00, low fidelity): weighted_EN_N = 96.3756 [feasible]
+  Eval 073 (iter 00, low fidelity): weighted_EN_N = 86.3250
+  Eval 074 (iter 00, low fidelity): weighted_EN_N = 75.6614
+  Eval 075 (iter 00, low fidelity): weighted_EN_N = 81.2781
+  Eval 076 (iter 00, low fidelity): weighted_EN_N = 66.1418
+  Eval 077 (iter 00, low fidelity): weighted_EN_N = 115.5641
+  Eval 078 (iter 00, low fidelity): weighted_EN_N = 79.0303
+  Eval 079 (iter 00, low fidelity): weighted_EN_N = 75.5999
+  Eval 080 (iter 00, low fidelity): weighted_EN_N = 64.7694
+  Eval 081 (iter 00, low fidelity): weighted_EN_N = 105.9532 [feasible]
+  Eval 082 (iter 00, low fidelity): weighted_EN_N = 95.8040 [feasible]
+  Eval 083 (iter 00, low fidelity): weighted_EN_N = 61.1396
+  Eval 084 (iter 00, low fidelity): weighted_EN_N = 94.7098 [feasible]
+  Eval 085 (iter 00, low fidelity): weighted_EN_N = 107.5455 [feasible]
+  Eval 086 (iter 00, low fidelity): weighted_EN_N = 52.3592
+  Eval 087 (iter 00, low fidelity): weighted_EN_N = 75.9914
+  Eval 088 (iter 00, low fidelity): weighted_EN_N = 59.6434
+  Eval 089 (iter 00, low fidelity): weighted_EN_N = 105.1148 [feasible]
+  Eval 090 (iter 00, low fidelity): weighted_EN_N = 120.3537 [feasible]
+Iteration 1: fitting surrogates on 90 evaluations.
+  [surrogate] Using homoskedastic GP for 'weighted_EN_N' (no variance estimates provided). Attach attr(result, 'variance') to enable hetGP.
+  -> max acquisition score: 3.951
+  Eval 091 (iter 01, low fidelity): weighted_EN_N = 60.7454
+  Eval 092 (iter 01, low fidelity): weighted_EN_N = 57.1265
+  -> best observed feasible: 68.945 (change: 0.000)
+  Eval 093 (iter 01, low fidelity): weighted_EN_N = 63.6184
+  -> best observed feasible: 68.945 (change: 0.000)
+Iteration 2: fitting surrogates on 93 evaluations.
+  -> max acquisition score: 4.563
+  Eval 094 (iter 02, low fidelity): weighted_EN_N = 63.1164 [feasible]
+  -> best observed feasible: 63.116 (change: -5.829)
+  Eval 095 (iter 02, low fidelity): weighted_EN_N = 62.8602 [feasible]
+  -> best observed feasible: 62.860 (change: -0.256)
+  Eval 096 (iter 02, low fidelity): weighted_EN_N = 66.2179 [feasible]
+  -> best observed feasible: 62.860 (change: 0.000)
+Iteration 3: fitting surrogates on 96 evaluations.
+  -> max acquisition score: 1.214
+  Eval 097 (iter 03, low fidelity): weighted_EN_N = 58.5208
+  -> best observed feasible: 62.860 (change: 0.000)
+  Eval 098 (iter 03, low fidelity): weighted_EN_N = 62.1390
+  -> best observed feasible: 62.860 (change: 0.000)
+  Eval 099 (iter 03, low fidelity): weighted_EN_N = 66.5246 [feasible]
+  -> best observed feasible: 62.860 (change: 0.000)
+Iteration 4: fitting surrogates on 99 evaluations.
+  -> max acquisition score: 0.763
+  Eval 100 (iter 04, low fidelity): weighted_EN_N = 62.5133
+  -> best observed feasible: 62.860 (change: 0.000)
+  Eval 101 (iter 04, low fidelity): weighted_EN_N = 64.2147
+  -> best observed feasible: 62.860 (change: 0.000)
+  Eval 102 (iter 04, low fidelity): weighted_EN_N = 62.6609
+  -> best observed feasible: 62.860 (change: 0.000)
+Iteration 5: fitting surrogates on 102 evaluations.
+  -> max acquisition score: 1.314
+  Eval 103 (iter 05, low fidelity): weighted_EN_N = 62.4766
+  -> best observed feasible: 62.860 (change: 0.000)
+  Eval 104 (iter 05, low fidelity): weighted_EN_N = 60.3164 [feasible]
+  -> best observed feasible: 60.316 (change: -2.544)
+  Eval 105 (iter 05, low fidelity): weighted_EN_N = 58.0177
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 6: fitting surrogates on 105 evaluations.
+  -> max acquisition score: 0.021
+  Eval 106 (iter 06, low fidelity): weighted_EN_N = 62.2127
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 107 (iter 06, low fidelity): weighted_EN_N = 64.6391
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 108 (iter 06, low fidelity): weighted_EN_N = 86.9206 [feasible]
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 7: fitting surrogates on 108 evaluations.
+  -> max acquisition score: 0.125
+  Eval 109 (iter 07, low fidelity): weighted_EN_N = 57.6307
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 110 (iter 07, low fidelity): weighted_EN_N = 63.7898
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 111 (iter 07, low fidelity): weighted_EN_N = 57.3791
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 8: fitting surrogates on 111 evaluations.
+  -> max acquisition score: 0.043
+  Eval 112 (iter 08, low fidelity): weighted_EN_N = 62.9059 [feasible]
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 113 (iter 08, low fidelity): weighted_EN_N = 60.9084
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 114 (iter 08, low fidelity): weighted_EN_N = 61.7368
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 9: fitting surrogates on 114 evaluations.
+  -> max acquisition score: 0.127
+  Eval 115 (iter 09, low fidelity): weighted_EN_N = 54.4185
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 116 (iter 09, low fidelity): weighted_EN_N = 61.5670
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 117 (iter 09, low fidelity): weighted_EN_N = 57.3736
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 10: fitting surrogates on 117 evaluations.
+  -> max acquisition score: 0.108
+  Eval 118 (iter 10, low fidelity): weighted_EN_N = 62.0960
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 119 (iter 10, low fidelity): weighted_EN_N = 60.3907
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 120 (iter 10, low fidelity): weighted_EN_N = 63.4142
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 11: fitting surrogates on 120 evaluations.
+  -> max acquisition score: 0.102
+  Eval 121 (iter 11, low fidelity): weighted_EN_N = 61.8656
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 122 (iter 11, low fidelity): weighted_EN_N = 72.9470 [feasible]
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 123 (iter 11, low fidelity): weighted_EN_N = 61.3062
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 12: fitting surrogates on 123 evaluations.
+  -> max acquisition score: 0.308
+  Eval 124 (iter 12, low fidelity): weighted_EN_N = 53.2979
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 125 (iter 12, low fidelity): weighted_EN_N = 69.6773 [feasible]
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 126 (iter 12, low fidelity): weighted_EN_N = 73.7613
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 13: fitting surrogates on 126 evaluations.
+  -> max acquisition score: 0.113
+  Eval 127 (iter 13, low fidelity): weighted_EN_N = 61.8676
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 128 (iter 13, low fidelity): weighted_EN_N = 58.3136
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 129 (iter 13, low fidelity): weighted_EN_N = 67.6386
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 14: fitting surrogates on 129 evaluations.
+  -> max acquisition score: 0.073
+  Eval 130 (iter 14, low fidelity): weighted_EN_N = 56.2821
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 131 (iter 14, low fidelity): weighted_EN_N = 54.8785
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 132 (iter 14, low fidelity): weighted_EN_N = 60.5677
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 15: fitting surrogates on 132 evaluations.
+  -> max acquisition score: 0.145
+  Eval 133 (iter 15, low fidelity): weighted_EN_N = 60.1384
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 134 (iter 15, low fidelity): weighted_EN_N = 64.5018
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 135 (iter 15, low fidelity): weighted_EN_N = 80.4039
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 16: fitting surrogates on 135 evaluations.
+  -> max acquisition score: 0.068
+  Eval 136 (iter 16, low fidelity): weighted_EN_N = 52.5941
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 137 (iter 16, low fidelity): weighted_EN_N = 68.5679
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 138 (iter 16, low fidelity): weighted_EN_N = 65.7615
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 17: fitting surrogates on 138 evaluations.
+  -> max acquisition score: 0.029
+  Eval 139 (iter 17, low fidelity): weighted_EN_N = 58.4408
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 140 (iter 17, low fidelity): weighted_EN_N = 65.4273
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 141 (iter 17, low fidelity): weighted_EN_N = 76.8909 [feasible]
+  -> best observed feasible: 60.316 (change: 0.000)
+Iteration 18: fitting surrogates on 141 evaluations.
+  -> max acquisition score: 0.036
+  Eval 142 (iter 18, low fidelity): weighted_EN_N = 53.5121
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 143 (iter 18, low fidelity): weighted_EN_N = 58.3027
+  -> best observed feasible: 60.316 (change: 0.000)
+  Eval 144 (iter 18, low fidelity): weighted_EN_N = 58.8698
+  -> best observed feasible: 60.316 (change: 0.000)
+Early stopping at iteration 18: max acquisition < 0.1 for 3 consecutive iterations
+[retune] T10 doublet_triplet_H0_fut gate_success: 154 wrapper calls (bo 144 gate 10), engine_ok TRUE, wall 366.9 min
+There were 50 or more warnings (use warnings() to see the first 50)

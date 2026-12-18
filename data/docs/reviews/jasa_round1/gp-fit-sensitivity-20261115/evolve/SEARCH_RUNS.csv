@@ -1,0 +1,7 @@
+"task","arm","search_seed","status","early_exit_reason","search_wall_s","execution_wall_s","bo_evaluations","gate_evaluations","initial_evaluations","gp_fits","gp_thrown_errors","gp_convergence_0","gp_convergence_1","process_warnings","process_error","engine_ok"
+"T101","baseline",5010001,"gate_success","validation_success",1610.17766213417,1612.72591686249,99,10,60,42,0,17,25,0,FALSE,TRUE
+"T102","warmfix",5010001,"gate_success","validation_success",2392.60653662682,2395.21752715111,117,10,60,60,0,50,10,0,FALSE,TRUE
+"T103","baseline",5030001,"gate_success","validation_success",1718.7083966732,1720.74393963814,102,10,60,45,0,20,25,0,FALSE,TRUE
+"T104","warmfix",5030001,"gate_success","validation_success",1507.13991951942,1509.44440412521,87,10,60,30,0,29,1,0,FALSE,TRUE
+"T105","baseline",5050001,"gate_success","validation_success",2273.87211489677,2277.2774450779,93,10,60,36,0,20,16,0,FALSE,TRUE
+"T106","warmfix",5050001,"gate_success","validation_success",1607.95145130157,1610.20478081703,84,10,60,27,0,23,4,0,FALSE,TRUE

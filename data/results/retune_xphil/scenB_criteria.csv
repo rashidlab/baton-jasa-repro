@@ -1,0 +1,6 @@
+"design","criterion","sid","w_N","w_EN","w_null","w_alt","bounds_total_n_min","bounds_total_n_max","bounds_EN_min","bounds_EN_max"
+"R23","H0-Optimal","doublet_triplet_H0_fut",0.01,0.99,1,0,80,170,24,136
+"R24","Admissible","doublet_triplet_admissible_fut",0.5,0.5,1,0,80,170,24,136
+"R25","Minimax","doublet_triplet_minimax_fut",0.99,0.01,0.5,0.5,80,170,24,136
+"R27","Admissible-N","doublet_triplet_admissible_N_fut",0.75,0.25,1,0,80,170,24,136
+"R28","balanced","doublet_triplet_balanced_fut",0.01,0.99,0.5,0.5,80,170,24,136

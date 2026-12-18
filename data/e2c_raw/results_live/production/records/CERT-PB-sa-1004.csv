@@ -1,0 +1,2 @@
+record_id,arm,unit,run_id,workers,wall_s,alloc_core_h,cgroup_core_h,status,cap_core_h,start_epoch,end_epoch,reason,rep_search,rep_selection,rep_certification,rep_tuning_offset,rep_report,rep_total_workflow
+pilot_CERT-PB-sa-1004_6369900,pair,4,CERT-PB-sa-1004,19,3.320,0.017522222,0.001069779,error,51.93,1792804855.854054596,1792804859.173777415,"job exit code 6",NA,NA,NA,NA,NA,NA

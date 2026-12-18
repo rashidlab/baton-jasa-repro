@@ -1,0 +1,3 @@
+"design","comparator","label","N_max","N_max_comp","E0N","E0N_comp","E0N_diff","E0N_diff_mcse","dominates","design_certified","comparator_certified","state"
+"doublet_triplet_balanced_fut","doublet_triplet_admissible_fut","P6 (evolveTrial 7565a17, F = 6)",101,104,71.0789,73.60238,-2.52347999999999,0.10211052541242,TRUE,TRUE,TRUE,"S1 certified and dominates"
+"doublet_triplet_admissible_N_fut","doublet_triplet_minimax_fut","P6 (evolveTrial 7565a17, F = 6)",98,99,77.27464,81.88392,-4.60928,0.0826392098219717,TRUE,TRUE,TRUE,"S1 certified and dominates"

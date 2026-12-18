@@ -1,0 +1,3 @@
+2026-10-24T12:25:27-04:00 [6446588 run PBU-ga-1001] driver args: phase=search_select method=ga problem=P-B seed=1001 run_id=PBU-ga-1001 workers=16 n_evals=282 cert=none config_id=ga-4 tuning_offset=4166400.0
+2026-10-24T15:32:35-04:00 [6446588 run PBU-ga-1001] record PBU-ga-1001 status=complete alloc_core_h=49.881880000 reason=ended under cap
+2026-10-24T15:32:35-04:00 [6446588 run PBU-ga-1001] done

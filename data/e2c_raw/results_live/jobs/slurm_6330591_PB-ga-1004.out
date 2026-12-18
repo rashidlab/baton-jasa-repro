@@ -1,0 +1,3 @@
+2026-10-23T10:43:57-04:00 [6330591 run PB-ga-1004] driver args: phase=search_select method=ga problem=P-B seed=1004 run_id=PB-ga-1004 workers=16 n_evals=282 cert=none config_id=ga-4 tuning_offset=4166400.0
+2026-10-23T13:48:51-04:00 [6330591 run PB-ga-1004] record PB-ga-1004 status=complete alloc_core_h=49.294017778 reason=ended under cap
+2026-10-23T13:48:51-04:00 [6330591 run PB-ga-1004] done

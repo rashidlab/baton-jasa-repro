@@ -1,0 +1,5 @@
+"policy","Method","Certified","Certified loss, mean [range] (n)","search_evals","label"
+"P0","Grid search","5/5","101.25 [99.68, 107.55] (5)","256","production"
+"P0","Grid, three levels","1/1","71.68 [71.68, 71.68] (1)","6561","production"
+"P1-k10","Grid search","5/5","101.25 [99.68, 107.55] (5)","256","production"
+"P1-k10","Grid, three levels","1/1","70.45 [70.45, 70.45] (1)","6561","production"

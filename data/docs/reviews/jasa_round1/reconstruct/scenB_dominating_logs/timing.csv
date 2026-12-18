@@ -1,0 +1,3 @@
+design,port,start_epoch,end_epoch,wall_s,workers,allocated_core_hours,exit
+doublet_triplet_balanced_fut,11633,1792366785,1792367108,323,19,1.705,0
+doublet_triplet_admissible_N_fut,11644,1792367108,1792367329,221,19,1.166,0

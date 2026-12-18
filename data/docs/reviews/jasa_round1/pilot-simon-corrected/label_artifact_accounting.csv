@@ -1,0 +1,7 @@
+"method","run_policy_rows","analysis_R_status_certified","final_design_certified","analysis_R_certified_but_final_exactly_infeasible","final_design_certified_but_exactly_infeasible"
+"baton",45,44,25,16,0
+"cbo",45,42,16,20,0
+"pso",45,45,31,9,0
+"ga",45,45,40,4,0
+"sa",45,41,39,0,0
+"random",45,45,38,4,0

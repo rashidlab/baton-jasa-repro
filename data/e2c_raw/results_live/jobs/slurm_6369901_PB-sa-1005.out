@@ -1,0 +1,3 @@
+2026-10-23T17:33:25-04:00 [6369901 run PB-sa-1005] driver args: phase=search_select method=sa problem=P-B seed=1005 run_id=PB-sa-1005 workers=16 n_evals=282 cert=none config_id=sa-s3 tuning_offset=4948400.0
+2026-10-23T21:23:04-04:00 [6369901 run PB-sa-1005] record PB-sa-1005 status=complete alloc_core_h=61.230800000 reason=ended under cap
+2026-10-23T21:23:05-04:00 [6369901 run PB-sa-1005] done

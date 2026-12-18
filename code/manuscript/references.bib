@@ -1,0 +1,846 @@
+% ============================================================================
+% DESIGN METHODOLOGY REFERENCES
+% ============================================================================
+
+@Article{parker2020nonadjustment,
+  title = {Non-adjustment for multiple testing in multi-arm trials of distinct treatments: Rationale and justification},
+  author = {Parker, Richard A. and Weir, Christopher J.},
+  journal = {Clinical Trials},
+  year = {2020},
+  volume = {17},
+  number = {5},
+  pages = {562--566},
+  doi = {10.1177/1740774520941419}
+}
+
+@Article{zhang2024dependence,
+  title = {Dependence in constrained {Bayesian} optimization: When do we need it and how does it help?},
+  author = {Shiqiang Zhang and Robert M. Lee and Behrang Shafei and David Walz and Ruth Misener},
+  journal = {Optimization Letters},
+  year = {2024},
+  volume = {18},
+  number = {6},
+  pages = {1457--1473},
+  doi = {10.1007/s11590-023-02047-z}
+}
+
+@Article{granholm2025,
+  title = {Designing and Evaluating {Bayesian} Advanced Adaptive Randomised Clinical Trials: A Practical Guide},
+  author = {Anders Granholm and Aksel Karl Georg Jensen and Theis Lange and Anders Perner and Morten Hylander {Møller} and Benjamin Skov Kaas-Hansen},
+  journal = {Pharmaceutical Statistics},
+  year = {2025},
+  volume = {24},
+  number = {6},
+  pages = {e70042},
+  doi = {10.1002/pst.70042}
+}
+
+% ============================================================================
+% SOFTWARE PACKAGE CITATIONS (JASA requirement: cite foundational software)
+% ============================================================================
+
+@Manual{R-base,
+  title = {R: A Language and Environment for Statistical Computing},
+  author = {{R Core Team}},
+  organization = {R Foundation for Statistical Computing},
+  address = {Vienna, Austria},
+  year = {2025},
+  url = {https://www.R-project.org/}
+}
+
+@Article{DiceKriging,
+  title = {{DiceKriging}, {DiceOptim}: Two {R} Packages for the Analysis of Computer Experiments by Kriging-Based Metamodeling and Optimization},
+  author = {Olivier Roustant and David Ginsbourger and Yves Deville},
+  journal = {Journal of Statistical Software},
+  year = {2012},
+  volume = {51},
+  number = {1},
+  pages = {1--55},
+  doi = {10.18637/jss.v051.i01}
+}
+
+@Manual{clinfun,
+  title = {clinfun: Clinical Trial Design and Data Analysis Functions},
+  author = {Venkatraman E. Seshan and Karissa Whiting},
+  year = {2023},
+  note = {R package version 1.1.5},
+  url = {https://CRAN.R-project.org/package=clinfun},
+  doi = {10.32614/CRAN.package.clinfun}
+}
+
+% ============================================================================
+% NEW REFERENCES ADDED FOR JASA ACS REVISION
+% ============================================================================
+
+@techreport{NASEM2026frontiers,
+  author = {{National Academies of Sciences, Engineering, and Medicine}},
+  title = {Frontiers of Statistics in Science and Engineering: 2035 and Beyond},
+  institution = {The National Academies Press},
+  address = {Washington, DC},
+  year = {2026},
+  doi = {10.17226/29292}
+}
+
+@article{morrisSS2019,
+  title = {Using simulation studies to evaluate statistical methods},
+  author = {Morris, Tim P. and White, Ian R. and Crowther, Michael J.},
+  journal = {Statistics in Medicine},
+  volume = {38},
+  number = {11},
+  pages = {2074--2102},
+  year = {2019},
+  doi = {10.1002/sim.8086}
+}
+
+@article{chen2020aebo,
+  title = {Adaptive Expansion {Bayesian} Optimization for Unbounded Global Optimization},
+  author = {Chen, Wei and Fuge, Mark},
+  journal = {arXiv preprint arXiv:2001.04815},
+  year = {2020},
+  note = {Proposes expanding search space adaptively when GP uncertainty suggests optimum may be outside current bounds}
+}
+
+@inproceedings{eriksson2021,
+  title = {Scalable Constrained {Bayesian} Optimization},
+  author = {Eriksson, David and Poloczek, Matthias},
+  booktitle = {Proceedings of The 24th International Conference on Artificial Intelligence and Statistics},
+  pages = {730--738},
+  year = {2021},
+  volume = {130},
+  series = {Proceedings of Machine Learning Research},
+  publisher = {PMLR}
+}
+
+@inproceedings{gonzalez2016batch,
+  title = {Batch {Bayesian} Optimization via Local Penalization},
+  author = {Gonz{\'a}lez, Javier and Dai, Zhenwen and Hennig, Philipp and Lawrence, Neil D.},
+  booktitle = {Proceedings of the 19th International Conference on Artificial Intelligence and Statistics},
+  pages = {648--657},
+  year = {2016},
+  volume = {51},
+  series = {Proceedings of Machine Learning Research},
+  publisher = {PMLR}
+}
+
+@article{batss2024,
+  title = {A Fast, Flexible Simulation Framework for {Bayesian} Adaptive Designs -- the {R} Package {BATSS}},
+  author = {Couturier, Dominique-Laurent and Puhr, Rainer and Heritier, Stephane and Jaki, Thomas and Ryan, Elizabeth G.},
+  journal = {Pharmaceutical Statistics},
+  volume = {25},
+  number = {5},
+  pages = {e70109},
+  year = {2026},
+  doi = {10.1002/pst.70109}
+}
+
+@article{binoishetgp2018,
+  title = {{hetGP}: Heteroskedastic {Gaussian} Process Modeling and Sequential Design in {R}},
+  author = {Binois, Micka{\"e}l and Gramacy, Robert B.},
+  journal = {Journal of Statistical Software},
+  volume = {98},
+  number = {13},
+  pages = {1--44},
+  year = {2021},
+  doi = {10.18637/jss.v098.i13}
+}
+
+@techreport{FDA2019adaptive,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {Adaptive Designs for Clinical Trials of Drugs and Biologics: Guidance for Industry},
+  institution  = {U.S. Food and Drug Administration},
+  type         = {Guidance for Industry},
+  year         = {2019},
+  month        = nov,
+  url          = {https://www.fda.gov/regulatory-information/search-fda-guidance-documents/adaptive-design-clinical-trials-drugs-and-biologics-guidance-industry}
+}
+
+@techreport{FDA2026Bayesian,
+  author       = {{U.S. Food and Drug Administration}},
+  title        = {Use of {Bayesian} Methodology in Clinical Trials of Drug and Biological Products},
+  institution  = {U.S. Food and Drug Administration},
+  type         = {Draft Guidance for Industry},
+  year         = {2026},
+  month        = jan,
+  url          = {https://www.fda.gov/regulatory-information/search-fda-guidance-documents/use-bayesian-methodology-clinical-trials-drug-and-biological-products},
+  note         = {Draft guidance; non-binding recommendations}
+}
+
+@article{masterprotocols2018,
+  title = {Master Protocol Trials in Oncology: Review and New Trial Designs},
+  author = {Hirakawa, Akihiro and Asano, Junichi and Sato, Hiroyuki and Teramukai, Satoshi},
+  journal = {Contemporary Clinical Trials Communications},
+  volume = {12},
+  pages = {1--8},
+  year = {2018},
+  doi = {10.1016/j.conctc.2018.08.009}
+}
+
+@article{golchi2022,
+  title = {Estimating Design Operating Characteristics in {B}ayesian Adaptive Clinical Trials},
+  author = {Golchi, Shirin},
+  journal = {Canadian Journal of Statistics},
+  volume = {50},
+  number = {2},
+  pages = {417--436},
+  year = {2022},
+  doi = {10.1002/cjs.11699}
+}
+
+@article{hagar2025platform,
+  title = {An Efficient Approach to Design {B}ayesian Platform Trials},
+  author = {Hagar, Luke and Maleyeff, Lara and Golchi, Shirin and Menzies, Dick},
+  journal = {arXiv preprint arXiv:2507.12647},
+  year = {2025}
+}
+
+% ============================================================================
+% ORIGINAL REFERENCES
+% ============================================================================
+
+@manual{wassmer2024,
+  title = {{rpact}: Confirmatory Adaptive Clinical Trial Design and Analysis},
+  author = {Wassmer, Gernot and Pahlke, Friedrich},
+  year = {2024},
+  note = {R package version 4.0.0},
+  url = {https://CRAN.R-project.org/package=rpact}
+}
+
+@article{barker2009ispy2,
+  title = {{I-SPY} 2: An Adaptive Breast Cancer Trial Design in the Setting of Neoadjuvant Chemotherapy},
+  author = {Barker, Amy D. and Sigman, Carolyn C. and Kelloff, Gary J. and Hylton, Nola M. and Berry, Donald A. and Esserman, Laura J.},
+  journal = {Clinical Pharmacology \& Therapeutics},
+  volume = {86},
+  number = {1},
+  pages = {97--100},
+  year = {2009},
+  doi = {10.1038/clpt.2009.68}
+}
+
+@article{alexander2018gbmagile,
+  title = {Adaptive Global Innovative Learning Environment for Glioblastoma: {GBM} {AGILE}},
+  author = {Alexander, Brian M. and Ba, Sujuan and Berger, Mitchel S. and Berry, Donald A. and Cavenee, Webster K. and Chang, Susan M. and others},
+  journal = {Clinical Cancer Research},
+  volume = {24},
+  number = {4},
+  pages = {737--743},
+  year = {2018},
+  doi = {10.1158/1078-0432.CCR-17-0764}
+}
+
+@article{thall1994,
+  title = {Practical {Bayesian} Guidelines for Phase {IIB} Clinical Trials},
+  author = {Thall, Peter F. and Simon, Richard},
+  journal = {Biometrics},
+  volume = {50},
+  number = {2},
+  pages = {337--349},
+  year = {1994},
+  doi = {10.2307/2533377}
+}
+
+@book{berryAdaptive2010,
+  title = {Bayesian Adaptive Methods for Clinical Trials},
+  author = {Berry, Scott M. and Carlin, Bradley P. and Lee, J. Jack and M{\"u}ller, Peter},
+  publisher = {CRC Press},
+  address = {Boca Raton, FL},
+  year = {2010},
+  isbn = {9781439825488}
+}
+
+@article{binois2018,
+  title = {Practical Heteroscedastic {Gaussian} Process Modeling for Large Simulation Experiments},
+  author = {Binois, Micka{\"e}l and Gramacy, Robert B. and Ludkovski, Mike},
+  journal = {Journal of Computational and Graphical Statistics},
+  volume = {27},
+  number = {4},
+  pages = {808--821},
+  year = {2018},
+  doi = {10.1080/10618600.2018.1458625}
+}
+
+@inproceedings{gardner2014bayesopt,
+  title = {Bayesian Optimization with Inequality Constraints},
+  author = {Gardner, Jacob R. and Kusner, Matt J. and Xu, Zhixiang Eddie and Weinberger, Kilian Q. and Cunningham, John P.},
+  booktitle = {Proceedings of the 31st International Conference on Machine Learning},
+  year = {2014},
+  pages = {937--945}
+}
+
+@inproceedings{gelbart2014,
+  title = {Bayesian Optimization with Unknown Constraints},
+  author = {Gelbart, Michael A. and Snoek, Jasper and Adams, Ryan P.},
+  booktitle = {Proceedings of the 30th Conference on Uncertainty in Artificial Intelligence},
+  year = {2014},
+  pages = {250--259}
+}
+
+@incollection{schonlau1998,
+  title = {Global Versus Local Search in Constrained Optimization of Computer Models},
+  author = {Schonlau, Matthias and Welch, William J. and Jones, Donald R.},
+  booktitle = {New Developments and Applications in Experimental Design},
+  series = {IMS Lecture Notes--Monograph Series},
+  volume = {34},
+  pages = {11--25},
+  year = {1998},
+  publisher = {Institute of Mathematical Statistics},
+  doi = {10.1214/lnms/1215456182}
+}
+
+@article{picheny2013benchmark,
+  title = {A benchmark of kriging-based infill criteria for noisy optimization},
+  author = {Picheny, Victor and Wagner, Tobias and Ginsbourger, David},
+  journal = {Structural and Multidisciplinary Optimization},
+  volume = {48},
+  number = {3},
+  pages = {607--626},
+  year = {2013},
+  doi = {10.1007/s00158-013-0919-4}
+}
+
+@inproceedings{poloczek2017,
+  title = {Multi-Information-Source Optimization},
+  author = {Poloczek, Matthias and Wang, Jialei and Frazier, Peter I.},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {30},
+  year = {2017}
+}
+
+@article{kwakjung2014,
+  title = {Phase {II} clinical trials with time-to-event endpoints: Optimal two-stage designs with one-sample log-rank test},
+  author = {Kwak, Minjung and Jung, Sin-Ho},
+  journal = {Statistics in Medicine},
+  volume = {33},
+  number = {12},
+  pages = {2004--2016},
+  year = {2014},
+  doi = {10.1002/sim.6073}
+}
+
+@article{zhouyuan2020,
+  title = {Bayesian optimal phase {II} clinical trial design with time-to-event endpoint},
+  author = {Zhou, Heng and Chen, Cong and Sun, Linda and Yuan, Ying},
+  journal = {Pharmaceutical Statistics},
+  volume = {19},
+  number = {6},
+  pages = {776--786},
+  year = {2020},
+  doi = {10.1002/pst.2030}
+}
+
+@article{shiyin2018,
+  title = {Two-stage seamless transition design from open-label single-arm to randomized double-arm clinical trials},
+  author = {Shi, Haolun and Yin, Guosheng},
+  journal = {Statistical Methods in Medical Research},
+  volume = {27},
+  number = {1},
+  pages = {158--171},
+  year = {2018},
+  doi = {10.1177/0962280215625681}
+}
+
+@article{shiyin2020,
+  title = {{START}: Single-to-double arm transition design for phase {II} clinical trials},
+  author = {Shi, Haolun and Zhang, Teng and Yin, Guosheng},
+  journal = {Pharmaceutical Statistics},
+  volume = {19},
+  number = {4},
+  pages = {454--467},
+  year = {2020},
+  doi = {10.1002/pst.2005}
+}
+
+@article{mander2012,
+  title = {Admissible two-stage designs for phase {II} cancer clinical trials that incorporate the expected sample size under the alternative hypothesis},
+  author = {Mander, Adrian P and Wason, James M S and Sweeting, Michael J and Thompson, Simon G},
+  journal = {Pharmaceutical Statistics},
+  volume = {11},
+  number = {2},
+  pages = {91--96},
+  year = {2012},
+  doi = {10.1002/pst.501}
+}
+
+@article{simon1989,
+  title = {Optimal two-stage designs for phase {II} clinical trials},
+  author = {Simon, Richard},
+  journal = {Controlled Clinical Trials},
+  volume = {10},
+  number = {1},
+  pages = {1--10},
+  year = {1989},
+  publisher = {Elsevier},
+  doi = {10.1016/0197-2456(89)90015-9}
+}
+
+@article{fleming1982,
+  title = {One-sample multiple testing procedure for phase {II} clinical trials},
+  author = {Fleming, Thomas R},
+  journal = {Biometrics},
+  volume = {38},
+  number = {1},
+  pages = {143--151},
+  year = {1982},
+  publisher = {Wiley},
+  doi = {10.2307/2530297}
+}
+
+@article{mander2010,
+  title = {Two-stage designs optimal under the alternative hypothesis for phase {II} cancer clinical trials},
+  author = {Mander, Adrian P and Thompson, Simon G},
+  journal = {Contemporary Clinical Trials},
+  volume = {31},
+  number = {6},
+  pages = {572--578},
+  year = {2010},
+  publisher = {Elsevier},
+  doi = {10.1016/j.cct.2010.07.008}
+}
+
+@article{jung2004,
+  title = {Admissible two-stage designs for phase {II} cancer clinical trials},
+  author = {Jung, Sin-Ho and Lee, Taeyoung and Kim, Kyungmann and George, Stephen L},
+  journal = {Statistics in Medicine},
+  volume = {23},
+  number = {4},
+  pages = {561--569},
+  year = {2004},
+  publisher = {Wiley},
+  doi = {10.1002/sim.1600}
+}
+
+@article{zhou2017bop2,
+  title = {{BOP2}: {B}ayesian optimal design for phase {II} clinical trials with simple and complex endpoints},
+  author = {Zhou, Heng and Lee, J. Jack and Yuan, Ying},
+  journal = {Statistics in Medicine},
+  volume = {36},
+  number = {21},
+  pages = {3302--3314},
+  year = {2017},
+  doi = {10.1002/sim.7338}
+}
+
+@article{qing2023bayesian,
+  title = {A {B}ayesian piecewise exponential phase {II} design for monitoring a time-to-event endpoint},
+  author = {Qing, Yun and Thall, Peter F. and Yuan, Ying},
+  journal = {Pharmaceutical Statistics},
+  volume = {22},
+  number = {1},
+  pages = {34--44},
+  year = {2023},
+  doi = {10.1002/pst.2256}
+}
+
+@book{jennison2000group,
+  title = {Group Sequential Methods with Applications to Clinical Trials},
+  author = {Jennison, Christopher and Turnbull, Bruce W.},
+  publisher = {Chapman and Hall/CRC},
+  address = {Boca Raton, FL},
+  year = {2000},
+  edition = {1st},
+  isbn = {9781584888581}
+}
+
+@article{gallicchio2022prevalence,
+  title = {Estimation of the Number of Individuals Living With Metastatic Cancer in the {United States}},
+  author = {Gallicchio, Lisa and Devasia, Theresa P. and Tonorezos, Emily and Mollica, Michelle A. and Mariotto, Angela},
+  journal = {Journal of the National Cancer Institute},
+  volume = {114},
+  number = {11},
+  pages = {1476--1483},
+  year = {2022},
+  doi = {10.1093/jnci/djac158}
+}
+
+@article{siegel2024cancer,
+  title = {Cancer Statistics, 2024},
+  author = {Siegel, Rebecca L. and Giaquinto, Angela N. and Jemal, Ahmedin},
+  journal = {CA: A Cancer Journal for Clinicians},
+  volume = {74},
+  number = {1},
+  pages = {12--49},
+  year = {2024},
+  doi = {10.3322/caac.21820}
+}
+
+@article{oakley2004,
+  title = {Probabilistic sensitivity analysis of complex models: a {Bayesian} approach},
+  author = {Oakley, Jeremy E and O'Hagan, Anthony},
+  journal = {Journal of the Royal Statistical Society: Series B (Statistical Methodology)},
+  volume = {66},
+  number = {3},
+  pages = {751--769},
+  year = {2004},
+  publisher = {Wiley}
+}
+
+@inproceedings{solak2003,
+  title = {Derivative observations in {Gaussian} process models of dynamic systems},
+  author = {Solak, Ercan and Murray-Smith, Roderick and Leithead, William E and Leith, Douglas J and Rasmussen, Carl Edward},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume = {15},
+  year = {2003}
+}
+
+@article{letham2019,
+  title = {Constrained {Bayesian} optimization with noisy experiments},
+  author = {Letham, Benjamin and Karrer, Brian and Ottoni, Guilherme and Bakshy, Eytan},
+  journal = {Bayesian Analysis},
+  volume = {14},
+  number = {2},
+  pages = {495--519},
+  year = {2019},
+  publisher = {International Society for Bayesian Analysis}
+}
+
+% Basket trial references for Appendix H
+
+% Alternative optimization methods references (Reviewer Concern #3)
+
+@techreport{powell2009,
+  title = {The {BOBYQA} algorithm for bound constrained optimization without derivatives},
+  author = {Powell, Michael JD},
+  year = {2009},
+  institution = {Department of Applied Mathematics and Theoretical Physics, University of Cambridge},
+  number = {DAMTP 2009/NA06}
+}
+
+@article{jones1998,
+  title = {Efficient global optimization of expensive black-box functions},
+  author = {Jones, Donald R and Schonlau, Matthias and Welch, William J},
+  journal = {Journal of Global Optimization},
+  volume = {13},
+  number = {4},
+  pages = {455--492},
+  year = {1998},
+  publisher = {Springer},
+  doi = {10.1023/A:1008306431147}
+}
+
+% Foundational references for GP/BO literature (Reviewer Minor Comment #5)
+
+@book{gramacy2020,
+  title = {Surrogates: {G}aussian Process Modeling, Design, and Optimization for the Applied Sciences},
+  author = {Gramacy, Robert B},
+  publisher = {Chapman and Hall/CRC},
+  address = {Boca Raton, FL},
+  year = {2020},
+  isbn = {9781032244969},
+  note = {Available at \url{https://bookdown.org/rbg/surrogates/}}
+}
+
+% Optimal experimental design references (Reviewer Minor Comment #6)
+
+% Multi-output GP reference (for independence justification)
+
+% Missing references for data provenance citations
+
+@article{cardoso2020,
+  title = {5th {ESO-ESMO} International Consensus Guidelines for Advanced Breast Cancer ({ABC} 5)},
+  author = {Cardoso, Fatima and Paluch-Shimon, Shani and Senkus, Elzbieta and Curigliano, Giuseppe and Aapro, Matti S and Andr{\'e}, Fabrice and others},
+  journal = {Annals of Oncology},
+  volume = {31},
+  number = {12},
+  pages = {1623--1649},
+  year = {2020},
+  doi = {10.1016/j.annonc.2020.09.010}
+}
+
+@article{richter2022,
+  title = {Improving Adaptive Seamless Designs through {B}ayesian Optimization},
+  author = {Richter, Jakob and Friede, Tim and Rahnenf{\"u}hrer, J{\"o}rg},
+  journal = {Biometrical Journal},
+  volume = {64},
+  number = {5},
+  pages = {948--963},
+  year = {2022},
+  doi = {10.1002/bimj.202000389}
+}
+
+@article{wilson2021,
+  title = {Efficient and Flexible Simulation-Based Sample Size Determination for Clinical Trials with Multiple Design Parameters},
+  author = {Wilson, Duncan T. and Hooper, Richard and Brown, Julia and Farrin, Amanda J. and Walwyn, Rebecca E. A.},
+  journal = {Statistical Methods in Medical Research},
+  volume = {30},
+  number = {3},
+  pages = {799--815},
+  year = {2021},
+  doi = {10.1177/0962280220975790}
+}
+
+@article{boesel2003,
+  title = {Using Ranking and Selection to ``Clean Up'' after Simulation Optimization},
+  author = {Boesel, Justin and Nelson, Barry L. and Kim, Seong-Hee},
+  journal = {Operations Research},
+  volume = {51},
+  number = {5},
+  pages = {814--825},
+  year = {2003},
+  doi = {10.1287/opre.51.5.814.16751}
+}
+
+@inproceedings{li2025optimization,
+  title={Optimization of Clinical Trial Strategies for Anti-HER2 Drugs Based on Bayesian Optimization and Deep Learning},
+  author={Li, Tingxuan},
+  booktitle={Proceedings of the 2025 5th International Conference on Bioinformatics and Intelligent Computing},
+  pages={163--168},
+  year={2025},
+  doi={10.1145/3724979.3725006}
+}
+
+@manual{anderson2022,
+  title = {{gsDesign}: Group Sequential Design},
+  author = {Anderson, Keaven M.},
+  year = {2022},
+  note = {R package version 3.4.0},
+  url = {https://CRAN.R-project.org/package=gsDesign}
+}
+
+@article{willard2025,
+  title = {Bayesian Optimization for Personalized Dose-Finding Trials with Combination Therapies},
+  author = {Willard, James and Golchi, Shirin and Moodie, Erica E. M. and Boulanger, Bruno and Carlin, Bradley P.},
+  journal = {Journal of the Royal Statistical Society: Series C (Applied Statistics)},
+  volume = {74},
+  number = {2},
+  pages = {373--390},
+  year = {2025},
+  doi = {10.1093/jrsssc/qlae058}
+}
+
+@article{takahashi2021a,
+  title = {Bayesian Optimization for Estimating the Maximum Tolerated Dose in Phase {I} Clinical Trials},
+  author = {Takahashi, Ami and Suzuki, Taiji},
+  journal = {Contemporary Clinical Trials Communications},
+  volume = {21},
+  pages = {100753},
+  year = {2021},
+  doi = {10.1016/j.conctc.2021.100753}
+}
+
+@article{lalonde2007,
+  title = {Model-Based Drug Development},
+  author = {Lalonde, R. L. and Kowalski, K. G. and Hutmacher, M. M. and Ewy, W. and Nichols, D. J. and Milligan, P. A. and others},
+  journal = {Clinical Pharmacology \& Therapeutics},
+  volume = {82},
+  number = {1},
+  pages = {21--32},
+  year = {2007},
+  doi = {10.1038/sj.clpt.6100235}
+}
+
+@article{saville2014,
+  title = {The Utility of {B}ayesian Predictive Probabilities for Interim Monitoring of Clinical Trials},
+  author = {Saville, Benjamin R. and Connor, Jason T. and Ayers, Gregory D. and Alvarez, JoAnn},
+  journal = {Clinical Trials},
+  volume = {11},
+  number = {4},
+  pages = {485--493},
+  year = {2014},
+  doi = {10.1177/1740774514531352}
+}
+
+@article{frewer2016,
+  title = {Decision-Making in Early Clinical Drug Development},
+  author = {Frewer, Paul and Mitchell, Patrick and Watkins, Claire and Matcham, James},
+  journal = {Pharmaceutical Statistics},
+  volume = {15},
+  number = {3},
+  pages = {255--263},
+  year = {2016},
+  doi = {10.1002/pst.1746}
+}
+
+@article{wald1945,
+  title = {Sequential Tests of Statistical Hypotheses},
+  author = {Wald, Abraham},
+  journal = {Annals of Mathematical Statistics},
+  volume = {16},
+  number = {2},
+  pages = {117--186},
+  year = {1945},
+  doi = {10.1214/aoms/1177731118}
+}
+
+@article{zhao2023bop2dc,
+  title = {{BOP2-DC}: {B}ayesian optimal phase {II} designs with dual-criterion decision making},
+  author = {Zhao, Yujie and Li, Daniel and Liu, Rong and Yuan, Ying},
+  journal = {Pharmaceutical Statistics},
+  volume = {22},
+  number = {4},
+  pages = {605--618},
+  year = {2023},
+  doi = {10.1002/pst.2296}
+}
+
+@Manual{gbop2,
+  title = {{GBOP2}: {G}eneralized {B}ayesian Optimal Phase {II} Design ({G-BOP2})},
+  author = {Fang, Xinying and Lei, Wanni and Zhou, Shouhao and Chen, Ping-Yang and Chen, Ray-Bing and Wong, Weng Kee and Lee, J. Jack},
+  year = {2025},
+  note = {{R} package version 0.1.4},
+  url = {https://cran.r-project.org/package=GBOP2}
+}
+
+
+@article{parashar2016,
+  title = {An optimal stratified {Simon} two-stage design},
+  author = {Parashar, Deepak and Bowden, Jack and Starr, Colin and Wernisch, Lorenz and Mander, Adrian},
+  journal = {Pharmaceutical Statistics},
+  volume = {15},
+  number = {4},
+  pages = {333--340},
+  year = {2016},
+  doi = {10.1002/pst.1742}
+}
+
+@phdthesis{sklar2021thesis,
+  title = {Adaptive Experiments and a Rigorous Framework for Type {I} Error Verification and Computational Experiment Design},
+  author = {Sklar, Michael Benjamin},
+  school = {Stanford University},
+  year = {2021}
+}
+
+@misc{yang2022guarantees,
+  title = {Guarantees for Comprehensive Simulation Assessment of Statistical Methods},
+  author = {Yang, James and Thompson, T. Ben and Sklar, Michael},
+  year = {2022},
+  eprint = {2212.10042},
+  archivePrefix = {arXiv},
+  note = {arXiv preprint arXiv:2212.10042},
+  doi = {10.48550/arXiv.2212.10042}
+}
+
+@article{deb2000,
+  title = {An efficient constraint handling method for genetic algorithms},
+  author = {Deb, Kalyanmoy},
+  journal = {Computer Methods in Applied Mechanics and Engineering},
+  volume = {186},
+  number = {2--4},
+  pages = {311--338},
+  year = {2000},
+  doi = {10.1016/S0045-7825(99)00389-8}
+}
+
+@article{ventz2015,
+  title = {{Bayesian} designs and the control of frequentist characteristics: a practical solution},
+  author = {Ventz, Steffen and Trippa, Lorenzo},
+  journal = {Biometrics},
+  volume = {71},
+  number = {1},
+  pages = {218--226},
+  year = {2015},
+  doi = {10.1111/biom.12226}
+}
+
+@article{smith2006optimizer,
+  title = {The Optimizer's Curse: Skepticism and Postdecision Surprise in Decision Analysis},
+  author = {Smith, James E. and Winkler, Robert L.},
+  journal = {Management Science},
+  volume = {52},
+  number = {3},
+  pages = {311--322},
+  year = {2006},
+  doi = {10.1287/mnsc.1050.0451}
+}
+
+@article{andrews2024inference,
+  title = {Inference on Winners},
+  author = {Andrews, Isaiah and Kitagawa, Toru and McCloskey, Adam},
+  journal = {The Quarterly Journal of Economics},
+  volume = {139},
+  number = {1},
+  pages = {305--358},
+  year = {2024},
+  doi = {10.1093/qje/qjad043}
+}
+
+@inproceedings{kennedy1995pso,
+  title = {Particle swarm optimization},
+  author = {Kennedy, J. and Eberhart, R.},
+  booktitle = {Proceedings of {ICNN}'95, International Conference on Neural Networks},
+  volume = {4},
+  pages = {1942--1948},
+  year = {1995},
+  publisher = {IEEE},
+  doi = {10.1109/ICNN.1995.488968}
+}
+
+@book{holland1975,
+  title = {Adaptation in Natural and Artificial Systems},
+  author = {Holland, John H.},
+  publisher = {University of Michigan Press},
+  address = {Ann Arbor, MI},
+  year = {1975}
+}
+
+@article{kirkpatrick1983,
+  title = {Optimization by Simulated Annealing},
+  author = {Kirkpatrick, S. and Gelatt, C. D. and Vecchi, M. P.},
+  journal = {Science},
+  volume = {220},
+  number = {4598},
+  pages = {671--680},
+  year = {1983},
+  doi = {10.1126/science.220.4598.671}
+}
+
+@article{belisle1992,
+  title = {Convergence theorems for a class of simulated annealing algorithms on {$\mathbb{R}^d$}},
+  author = {B{\'e}lisle, Claude J. P.},
+  journal = {Journal of Applied Probability},
+  volume = {29},
+  number = {4},
+  pages = {885--895},
+  year = {1992},
+  doi = {10.2307/3214721}
+}
+
+@article{scrucca2013,
+  title = {{GA}: A Package for Genetic Algorithms in {R}},
+  author = {Scrucca, Luca},
+  journal = {Journal of Statistical Software},
+  volume = {53},
+  number = {4},
+  pages = {1--37},
+  year = {2013},
+  doi = {10.18637/jss.v053.i04}
+}
+
+@article{xiang2013gensa,
+  title = {Generalized Simulated Annealing for Global Optimization: The {GenSA} Package},
+  author = {Xiang, Yang and Gubian, Sylvain and Suomela, Brian and Hoeng, Julia},
+  journal = {The R Journal},
+  volume = {5},
+  number = {1},
+  pages = {13--28},
+  year = {2013},
+  doi = {10.32614/RJ-2013-002}
+}
+
+@Manual{globpso,
+  title = {globpso: Swarm Intelligence Optimization},
+  author = {Chen, Ping-Yang and Chen, Ray-Bing},
+  year = {2025},
+  note = {R package version 1.3.1},
+  url = {https://CRAN.R-project.org/package=globpso}
+}
+
+@article{wathen2008,
+  title = {Bayesian adaptive model selection for optimizing group sequential clinical trials},
+  author = {Wathen, J. Kyle and Thall, Peter F.},
+  journal = {Statistics in Medicine},
+  volume = {27},
+  number = {27},
+  pages = {5586--5604},
+  year = {2008},
+  doi = {10.1002/sim.3381}
+}
+
+@article{mckay1979,
+  author  = {McKay, M. D. and Beckman, R. J. and Conover, W. J.},
+  title   = {A Comparison of Three Methods for Selecting Values of Input Variables in the Analysis of Output from a Computer Code},
+  journal = {Technometrics},
+  year    = {1979},
+  volume  = {21},
+  number  = {2},
+  pages   = {239--245},
+  doi     = {10.1080/00401706.1979.10489755}
+}

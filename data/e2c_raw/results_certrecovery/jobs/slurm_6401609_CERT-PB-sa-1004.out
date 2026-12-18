@@ -1,0 +1,3 @@
+2026-10-23T22:31:31-04:00 [6401609 run CERT-PB-sa-1004] driver args: phase=certify run_id=PB-sa-1004 workers=19 cert_policy=all
+2026-10-23T22:57:29-04:00 [6401609 run CERT-PB-sa-1004] record CERT-PB-sa-1004 status=complete alloc_core_h=8.166822778 reason=ended under cap
+2026-10-23T22:57:29-04:00 [6401609 run CERT-PB-sa-1004] done

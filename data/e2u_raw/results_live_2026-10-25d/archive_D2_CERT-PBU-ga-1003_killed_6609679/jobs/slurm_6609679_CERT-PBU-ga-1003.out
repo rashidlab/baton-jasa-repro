@@ -1,0 +1,3 @@
+2026-10-25T20:35:17-04:00 [6609679 run CERT-PBU-ga-1003] driver args: phase=certify run_id=PBU-ga-1003 workers=19 cert_policy=all
+/var/spool/slurmd/job6609679/slurm_script: line 117: 386907 Killed                  setsid env -i "${JOBENV[@]}" Rscript "$@" >> "$LOG" 2>&1
+2026-10-25T21:15:49-04:00 [6609679 run CERT-PBU-ga-1003] record CERT-PBU-ga-1003 status=killed alloc_core_h=12.802722500 reason=killed at Slurm time limit (USR1 120 s before the limit)

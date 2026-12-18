@@ -1,0 +1,2 @@
+record_id,arm,unit,run_id,workers,wall_s,alloc_core_h,cgroup_core_h,status,cap_core_h,start_epoch,end_epoch,reason,rep_search,rep_selection,rep_certification,rep_tuning_offset,rep_report,rep_total_workflow
+pilot_PB-ga-1003_6330589,pair,3,PB-ga-1003,16,13840.614,61.513840000,43.435394072,complete,165.07,1792766642.056428206,1792780482.670496622,"ended under cap",846000,100000,0,0,0,946000

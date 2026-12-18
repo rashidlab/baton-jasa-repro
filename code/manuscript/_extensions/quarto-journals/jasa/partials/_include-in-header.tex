@@ -1,0 +1,27 @@
+\addtolength{\oddsidemargin}{-.5in}%
+\addtolength{\evensidemargin}{-.1in}%
+\addtolength{\textwidth}{1in}%
+\addtolength{\textheight}{1.7in}%
+\addtolength{\topmargin}{-1in}
+
+% Single-spacing and smaller font for tables (standard JASA practice)
+\usepackage{etoolbox}
+\AtBeginEnvironment{tabular}{\spacingset{1}\small}
+\AtBeginEnvironment{longtable}{\spacingset{1}\small}
+% table floats (e.g. a scale_down/resizebox table such as Table 5) carry their
+% caption inside the float, not inside the tabular, so they miss the hooks
+% above; this gives them the same single-spaced \small caption as longtables.
+\AtBeginEnvironment{table}{\spacingset{1}\small}
+
+% Single-spacing and smaller font for figure/table captions
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\AtBeginEnvironment{figure}{\spacingset{1}}
+\AtBeginEnvironment{figure*}{\spacingset{1}}
+
+% Algorithm environments
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\AtBeginEnvironment{algorithm}{\spacingset{1}\small}
+

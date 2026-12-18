@@ -1,0 +1,2 @@
+2026-10-23T23:09:40-04:00 [6403424 run PB-pso-1003] driver args: phase=search_select method=pso problem=P-B seed=1003 run_id=PB-pso-1003 workers=16 n_evals=282 cert=none config_id=pso-8 tuning_offset=4876400.0
+2026-10-23T23:09:56-04:00 [6403424 run PB-pso-1003] record PB-pso-1003 status=error alloc_core_h=0.041177778 reason=job exit code 6

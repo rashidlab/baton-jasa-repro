@@ -1,0 +1,23 @@
+# tuning_grids_ext.yml  --  STATUS: FROZEN 2026-10-18 by the coordinator, before any SANN tuning run.
+#
+# Extension grid for E2 (docs/reviews/jasa_round1/e2-scenB-manifest.md Section 4). SA in E2 uses
+# base R optim SANN with the static exterior penalty of opt_common.R; GenSA (the frozen `sa` grid in
+# tuning_grids.yml) is retired unused because its schedule cannot be set to a budget of a few hundred
+# evaluations. GA uses the frozen `ga` grid in tuning_grids.yml unchanged.
+# Same tuning problem, seeds and selection rule as tuning_grids.yml.
+
+status: FROZEN 2026-10-18 by the coordinator, before any SANN tuning run; never revised after tuning or evaluation results are seen
+selection_rule: "min over configs of median_{seeds 8001-8003} certified-by-exact E0[N]; ties -> lower simplicity rank"
+tuning_problem: P-TUNE-SIM
+tuning_seeds: [8001, 8002, 8003]
+n_evals: 111
+
+sa_sann:
+  - {id: sa-s1, simplicity: 1, config: {engine: SANN, sann_temp: 10, sann_tmax: 10, sigma_unit: 0.10}, rationale: "optim SANN defaults (temp 10, tmax 10); proposal SD 0.1 of each range"}
+  - {id: sa-s2, simplicity: 2, config: {engine: SANN, sann_temp: 3,  sann_tmax: 10, sigma_unit: 0.10}, rationale: "cooler start"}
+  - {id: sa-s3, simplicity: 3, config: {engine: SANN, sann_temp: 1,  sann_tmax: 10, sigma_unit: 0.10}, rationale: "nearly greedy"}
+  - {id: sa-s4, simplicity: 4, config: {engine: SANN, sann_temp: 30, sann_tmax: 10, sigma_unit: 0.10}, rationale: "hotter start"}
+  - {id: sa-s5, simplicity: 5, config: {engine: SANN, sann_temp: 10, sann_tmax: 1,  sigma_unit: 0.10}, rationale: "temperature lowered every step"}
+  - {id: sa-s6, simplicity: 6, config: {engine: SANN, sann_temp: 10, sann_tmax: 10, sigma_unit: 0.05}, rationale: "smaller moves"}
+  - {id: sa-s7, simplicity: 7, config: {engine: SANN, sann_temp: 10, sann_tmax: 10, sigma_unit: 0.20}, rationale: "larger moves"}
+  - {id: sa-s8, simplicity: 8, config: {engine: SANN, sann_temp: 3,  sann_tmax: 10, sigma_unit: 0.05}, rationale: "cool and local"}

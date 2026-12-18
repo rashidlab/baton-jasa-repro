@@ -1,0 +1,5 @@
+E2c engine installed 2026-10-25T20:35:20-0400 pid 386829 host c151408.cluster
+evolveTrial 0.0.0.9001 build 7565a17c625573d2a697d0d4a85efb2fa6c58ad9 M4 patch 83de2c8b2de1902630eddf00c334b508 lib /proj/LAB/USER/e2_ll/R_libs_verify_m4
+BATON 0.4.0; F0 1863cecb928eca56d4e52fe202542630568a5f35; p6r_protocol.R 52d2b43cf69feccffeca53a9924d4b80; verify_m4_switch.R 405f7d60e1a4be532821e3ba603227bc
+switches: M4 off (random_dropout FALSE), P6 (min_follow_up_at_final 0 -> 6, looks_stop_at_final TRUE)
+certification: seeds 940001-940010, R 10000 per seed, exact one-sided CP alpha 0.05/160

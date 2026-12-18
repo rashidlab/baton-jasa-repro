@@ -1,0 +1,165 @@
+2026-10-24T11:59:57-04:00 admitcheck sa 1001: budget OK: spent 2.180 + remaining worst case 0.000 + unit worst case 182.825 = 185.005 <= cap 1500.0 - margin 5.00
+2026-10-24T11:59:59-04:00 unit sa 1001: budget OK: spent 2.180 + remaining worst case 0.000 + unit worst case 182.825 = 185.005 <= cap 1500.0 - margin 5.00
+2026-10-24T11:59:59-04:00 unit sa 1001 submitted (2 jobs: 6446573 6446574)
+2026-10-24T12:00:00-04:00 admitcheck sa 1002: budget OK: spent 2.180 + remaining worst case 182.825 + unit worst case 182.825 = 367.830 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:01-04:00 unit sa 1002: budget OK: spent 2.180 + remaining worst case 182.825 + unit worst case 182.825 = 367.830 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:02-04:00 unit sa 1002 submitted (2 jobs: 6446576 6446577)
+2026-10-24T12:00:03-04:00 admitcheck sa 1003: 
+2026-10-24T12:00:04-04:00 unit sa 1003: budget OK: spent 2.180 + remaining worst case 365.650 + unit worst case 182.825 = 550.655 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:04-04:00 unit sa 1003 submitted (2 jobs: 6446578 6446579)
+2026-10-24T12:00:05-04:00 admitcheck sa 1004: budget OK: spent 2.180 + remaining worst case 548.475 + unit worst case 182.825 = 733.480 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:06-04:00 unit sa 1004: budget OK: spent 2.180 + remaining worst case 548.475 + unit worst case 182.825 = 733.480 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:07-04:00 unit sa 1004 submitted (2 jobs: 6446581 6446582)
+2026-10-24T12:00:08-04:00 admitcheck sa 1005: budget OK: spent 2.180 + remaining worst case 731.300 + unit worst case 182.825 = 916.305 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:10-04:00 unit sa 1005: budget OK: spent 2.180 + remaining worst case 731.300 + unit worst case 182.825 = 916.305 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:13-04:00 unit sa 1005 submitted (2 jobs: 6446586 6446587)
+2026-10-24T12:00:14-04:00 admitcheck ga 1001: budget OK: spent 2.180 + remaining worst case 914.125 + unit worst case 160.575 = 1076.880 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:17-04:00 unit ga 1001: budget OK: spent 2.180 + remaining worst case 914.125 + unit worst case 160.575 = 1076.880 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:19-04:00 unit ga 1001 submitted (2 jobs: 6446588 6446589)
+2026-10-24T12:00:20-04:00 admitcheck ga 1002: budget OK: spent 2.180 + remaining worst case 1074.700 + unit worst case 160.575 = 1237.455 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:22-04:00 unit ga 1002: budget OK: spent 2.180 + remaining worst case 1074.700 + unit worst case 160.575 = 1237.455 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:24-04:00 unit ga 1002 submitted (2 jobs: 6446590 6446591)
+2026-10-24T12:00:25-04:00 admitcheck ga 1003: budget OK: spent 2.180 + remaining worst case 1235.275 + unit worst case 160.575 = 1398.030 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:28-04:00 unit ga 1003: budget OK: spent 2.180 + remaining worst case 1235.275 + unit worst case 160.575 = 1398.030 <= cap 1500.0 - margin 5.00
+2026-10-24T12:00:30-04:00 unit ga 1003 submitted (2 jobs: 6446604 6446605)
+2026-10-24T12:00:31-04:00 admitcheck ga 1004: budget REFUSED: spent 2.180 + remaining worst case 1395.850 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:05:36-04:00 admitcheck ga 1004: budget REFUSED: spent 2.180 + remaining worst case 1395.850 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:10:39-04:00 admitcheck ga 1004: budget REFUSED: spent 4.162 + remaining worst case 1393.859 + unit worst case 160.575 = 1558.596 > cap 1500.0 - margin 5.00
+2026-10-24T12:15:43-04:00 admitcheck ga 1004: budget REFUSED: spent 8.362 + remaining worst case 1389.668 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:20:46-04:00 admitcheck ga 1004: budget REFUSED: spent 14.380 + remaining worst case 1383.650 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:25:49-04:00 admitcheck ga 1004: budget REFUSED: spent 21.336 + remaining worst case 1376.663 + unit worst case 160.575 = 1558.574 > cap 1500.0 - margin 5.00
+2026-10-24T12:30:53-04:00 admitcheck ga 1004: budget REFUSED: spent 30.793 + remaining worst case 1367.237 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:35:56-04:00 admitcheck ga 1004: budget REFUSED: spent 40.220 + remaining worst case 1357.810 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:40:59-04:00 admitcheck ga 1004: budget REFUSED: spent 50.309 + remaining worst case 1347.721 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:46:01-04:00 admitcheck ga 1004: budget REFUSED: spent 61.047 + remaining worst case 1336.948 + unit worst case 160.575 = 1558.570 > cap 1500.0 - margin 5.00
+2026-10-24T12:51:04-04:00 admitcheck ga 1004: budget REFUSED: spent 71.820 + remaining worst case 1326.210 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T12:56:07-04:00 admitcheck ga 1004: budget REFUSED: spent 82.593 + remaining worst case 1315.437 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:01:10-04:00 admitcheck ga 1004: budget REFUSED: spent 93.367 + remaining worst case 1304.663 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:06:13-04:00 admitcheck ga 1004: budget REFUSED: spent 104.176 + remaining worst case 1293.854 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:11:18-04:00 admitcheck ga 1004: budget REFUSED: spent 114.984 + remaining worst case 1283.046 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:16:21-04:00 admitcheck ga 1004: budget REFUSED: spent 125.758 + remaining worst case 1272.272 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:21:24-04:00 admitcheck ga 1004: budget REFUSED: spent 136.531 + remaining worst case 1261.499 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:26:27-04:00 admitcheck ga 1004: budget REFUSED: spent 147.304 + remaining worst case 1250.726 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:31:30-04:00 admitcheck ga 1004: budget REFUSED: spent 158.078 + remaining worst case 1239.952 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:36:33-04:00 admitcheck ga 1004: budget REFUSED: spent 168.887 + remaining worst case 1229.143 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:41:36-04:00 admitcheck ga 1004: budget REFUSED: spent 179.660 + remaining worst case 1218.370 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:46:40-04:00 admitcheck ga 1004: budget REFUSED: spent 190.433 + remaining worst case 1207.561 + unit worst case 160.575 = 1558.569 > cap 1500.0 - margin 5.00
+2026-10-24T13:51:43-04:00 admitcheck ga 1004: budget REFUSED: spent 201.207 + remaining worst case 1196.823 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T13:56:45-04:00 admitcheck ga 1004: budget REFUSED: spent 211.944 + remaining worst case 1186.050 + unit worst case 160.575 = 1558.569 > cap 1500.0 - margin 5.00
+2026-10-24T14:01:47-04:00 admitcheck ga 1004: budget REFUSED: spent 222.718 + remaining worst case 1175.312 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T14:06:50-04:00 admitcheck ga 1004: budget REFUSED: spent 233.456 + remaining worst case 1164.574 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T14:11:52-04:00 admitcheck ga 1004: budget REFUSED: spent 244.193 + remaining worst case 1153.801 + unit worst case 160.575 = 1558.569 > cap 1500.0 - margin 5.00
+2026-10-24T14:16:55-04:00 admitcheck ga 1004: budget REFUSED: spent 254.967 + remaining worst case 1143.063 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T14:21:57-04:00 admitcheck ga 1004: budget REFUSED: spent 265.704 + remaining worst case 1132.326 + unit worst case 160.575 = 1558.605 > cap 1500.0 - margin 5.00
+2026-10-24T14:26:59-04:00 admitcheck ga 1004: budget OK: spent 276.024 + remaining worst case 992.508 + unit worst case 160.575 = 1429.107 <= cap 1500.0 - margin 5.00
+2026-10-24T14:27:01-04:00 unit ga 1004: budget OK: spent 276.087 + remaining worst case 992.477 + unit worst case 160.575 = 1429.139 <= cap 1500.0 - margin 5.00
+2026-10-24T14:27:02-04:00 unit ga 1004 submitted (2 jobs: 6464288 6464289)
+2026-10-24T14:27:03-04:00 admitcheck ga 1005: 
+2026-10-24T14:32:05-04:00 admitcheck ga 1005: budget REFUSED: spent 285.544 + remaining worst case 1143.594 + unit worst case 160.575 = 1589.713 > cap 1500.0 - margin 5.00
+2026-10-24T14:37:07-04:00 admitcheck ga 1005: budget REFUSED: spent 294.971 + remaining worst case 1134.167 + unit worst case 160.575 = 1589.713 > cap 1500.0 - margin 5.00
+2026-10-24T14:42:10-04:00 admitcheck ga 1005: budget OK: spent 304.238 + remaining worst case 1001.367 + unit worst case 160.575 = 1466.180 <= cap 1500.0 - margin 5.00
+2026-10-24T14:42:13-04:00 unit ga 1005: budget OK: spent 304.318 + remaining worst case 1001.287 + unit worst case 160.575 = 1466.180 <= cap 1500.0 - margin 5.00
+2026-10-24T14:42:14-04:00 unit ga 1005 submitted (2 jobs: 6464884 6464885)
+2026-10-24T14:42:16-04:00 admitcheck pso 1001: budget REFUSED: spent 304.398 + remaining worst case 1161.782 + unit worst case 139.208 = 1605.388 > cap 1500.0 - margin 5.00
+2026-10-24T14:47:19-04:00 admitcheck pso 1001: budget REFUSED: spent 312.478 + remaining worst case 1153.676 + unit worst case 139.208 = 1605.362 > cap 1500.0 - margin 5.00
+2026-10-24T14:52:24-04:00 admitcheck pso 1001: budget REFUSED: spent 325.025 + remaining worst case 1141.155 + unit worst case 139.208 = 1605.388 > cap 1500.0 - margin 5.00
+2026-10-24T14:57:27-04:00 admitcheck pso 1001: budget REFUSED: spent 338.997 + remaining worst case 1127.183 + unit worst case 139.208 = 1605.388 > cap 1500.0 - margin 5.00
+2026-10-24T15:02:30-04:00 admitcheck pso 1001: budget REFUSED: spent 352.968 + remaining worst case 1113.166 + unit worst case 139.208 = 1605.342 > cap 1500.0 - margin 5.00
+2026-10-24T15:07:33-04:00 admitcheck pso 1001: budget REFUSED: spent 366.986 + remaining worst case 1099.194 + unit worst case 139.208 = 1605.388 > cap 1500.0 - margin 5.00
+2026-10-24T15:12:37-04:00 admitcheck pso 1001: budget REFUSED: spent 381.004 + remaining worst case 1085.176 + unit worst case 139.208 = 1605.388 > cap 1500.0 - margin 5.00
+2026-10-24T15:17:40-04:00 admitcheck pso 1001: budget REFUSED: spent 393.642 + remaining worst case 1062.558 + unit worst case 139.208 = 1595.408 > cap 1500.0 - margin 5.00
+2026-10-24T15:22:42-04:00 admitcheck pso 1001: budget REFUSED: spent 404.432 + remaining worst case 1043.128 + unit worst case 139.208 = 1586.768 > cap 1500.0 - margin 5.00
+2026-10-24T15:27:44-04:00 admitcheck pso 1001: budget REFUSED: spent 415.170 + remaining worst case 1032.390 + unit worst case 139.208 = 1586.768 > cap 1500.0 - margin 5.00
+2026-10-24T15:32:46-04:00 admitcheck pso 1001: budget OK: spent 425.859 + remaining worst case 924.817 + unit worst case 139.208 = 1489.884 <= cap 1500.0 - margin 5.00
+2026-10-24T15:32:47-04:00 unit pso 1001: budget OK: spent 425.890 + remaining worst case 924.786 + unit worst case 139.208 = 1489.884 <= cap 1500.0 - margin 5.00
+2026-10-24T15:32:48-04:00 unit pso 1001 submitted (2 jobs: 6468622 6468623)
+2026-10-24T15:32:49-04:00 admitcheck pso 1002: budget REFUSED: spent 425.952 + remaining worst case 1063.932 + unit worst case 139.208 = 1629.092 > cap 1500.0 - margin 5.00
+2026-10-24T15:37:51-04:00 admitcheck pso 1002: budget REFUSED: spent 437.234 + remaining worst case 1052.650 + unit worst case 139.208 = 1629.092 > cap 1500.0 - margin 5.00
+2026-10-24T15:42:53-04:00 admitcheck pso 1002: budget REFUSED: spent 449.566 + remaining worst case 1040.318 + unit worst case 139.208 = 1629.092 > cap 1500.0 - margin 5.00
+2026-10-24T15:47:55-04:00 admitcheck pso 1002: budget REFUSED: spent 461.897 + remaining worst case 1027.987 + unit worst case 139.208 = 1629.092 > cap 1500.0 - margin 5.00
+2026-10-24T15:52:57-04:00 admitcheck pso 1002: budget REFUSED: spent 474.153 + remaining worst case 924.165 + unit worst case 139.208 = 1537.526 > cap 1500.0 - margin 5.00
+2026-10-24T15:57:59-04:00 admitcheck pso 1002: budget REFUSED: spent 486.520 + remaining worst case 911.793 + unit worst case 139.208 = 1537.521 > cap 1500.0 - margin 5.00
+2026-10-24T16:03:01-04:00 admitcheck pso 1002: budget REFUSED: spent 499.104 + remaining worst case 899.251 + unit worst case 139.208 = 1537.563 > cap 1500.0 - margin 5.00
+2026-10-24T16:08:03-04:00 admitcheck pso 1002: budget REFUSED: spent 510.742 + remaining worst case 877.422 + unit worst case 139.208 = 1527.372 > cap 1500.0 - margin 5.00
+2026-10-24T16:13:05-04:00 admitcheck pso 1002: budget REFUSED: spent 520.470 + remaining worst case 864.844 + unit worst case 139.208 = 1524.522 > cap 1500.0 - margin 5.00
+2026-10-24T16:18:07-04:00 admitcheck pso 1002: budget REFUSED: spent 529.865 + remaining worst case 855.448 + unit worst case 139.208 = 1524.521 > cap 1500.0 - margin 5.00
+2026-10-24T16:23:10-04:00 admitcheck pso 1002: budget REFUSED: spent 539.261 + remaining worst case 846.053 + unit worst case 139.208 = 1524.522 > cap 1500.0 - margin 5.00
+2026-10-24T16:28:13-04:00 admitcheck pso 1002: budget REFUSED: spent 548.688 + remaining worst case 836.626 + unit worst case 139.208 = 1524.522 > cap 1500.0 - margin 5.00
+2026-10-24T16:33:16-04:00 admitcheck pso 1002: budget REFUSED: spent 558.114 + remaining worst case 827.199 + unit worst case 139.208 = 1524.521 > cap 1500.0 - margin 5.00
+2026-10-24T16:38:19-04:00 admitcheck pso 1002: budget REFUSED: spent 567.572 + remaining worst case 817.711 + unit worst case 139.208 = 1524.491 > cap 1500.0 - margin 5.00
+2026-10-24T16:43:24-04:00 admitcheck pso 1002: budget REFUSED: spent 577.030 + remaining worst case 808.284 + unit worst case 139.208 = 1524.522 > cap 1500.0 - margin 5.00
+2026-10-24T16:48:27-04:00 admitcheck pso 1002: budget REFUSED: spent 586.456 + remaining worst case 798.857 + unit worst case 139.208 = 1524.521 > cap 1500.0 - margin 5.00
+2026-10-24T16:53:30-04:00 admitcheck pso 1002: budget REFUSED: spent 595.883 + remaining worst case 789.431 + unit worst case 139.208 = 1524.522 > cap 1500.0 - margin 5.00
+2026-10-24T16:58:33-04:00 admitcheck pso 1002: budget REFUSED: spent 605.310 + remaining worst case 780.004 + unit worst case 139.208 = 1524.522 > cap 1500.0 - margin 5.00
+2026-10-24T17:03:36-04:00 admitcheck pso 1002: budget REFUSED: spent 614.736 + remaining worst case 770.577 + unit worst case 139.208 = 1524.521 > cap 1500.0 - margin 5.00
+2026-10-24T17:08:39-04:00 admitcheck pso 1002: budget REFUSED: spent 624.163 + remaining worst case 761.151 + unit worst case 139.208 = 1524.522 > cap 1500.0 - margin 5.00
+2026-10-24T17:13:40-04:00 admitcheck pso 1002: budget REFUSED: spent 633.528 + remaining worst case 751.755 + unit worst case 139.208 = 1524.491 > cap 1500.0 - margin 5.00
+2026-10-24T17:18:42-04:00 admitcheck pso 1002: budget OK: spent 642.684 + remaining worst case 660.393 + unit worst case 139.208 = 1442.285 <= cap 1500.0 - margin 5.00
+2026-10-24T17:18:43-04:00 unit pso 1002: budget OK: spent 642.748 + remaining worst case 660.361 + unit worst case 139.208 = 1442.317 <= cap 1500.0 - margin 5.00
+2026-10-24T17:18:44-04:00 unit pso 1002 submitted (2 jobs: 6476549 6476550)
+2026-10-24T17:18:45-04:00 admitcheck pso 1003: budget REFUSED: spent 642.780 + remaining worst case 799.537 + unit worst case 139.208 = 1581.525 > cap 1500.0 - margin 5.00
+2026-10-24T17:23:47-04:00 admitcheck pso 1003: budget REFUSED: spent 653.552 + remaining worst case 788.766 + unit worst case 139.208 = 1581.526 > cap 1500.0 - margin 5.00
+2026-10-24T17:28:49-04:00 admitcheck pso 1003: budget REFUSED: spent 664.541 + remaining worst case 777.776 + unit worst case 139.208 = 1581.525 > cap 1500.0 - margin 5.00
+2026-10-24T17:33:51-04:00 admitcheck pso 1003: budget REFUSED: spent 675.531 + remaining worst case 766.787 + unit worst case 139.208 = 1581.526 > cap 1500.0 - margin 5.00
+2026-10-24T17:38:53-04:00 admitcheck pso 1003: budget REFUSED: spent 686.388 + remaining worst case 675.783 + unit worst case 139.208 = 1501.379 > cap 1500.0 - margin 5.00
+2026-10-24T17:43:54-04:00 admitcheck pso 1003: budget OK: spent 697.176 + remaining worst case 654.672 + unit worst case 139.208 = 1491.056 <= cap 1500.0 - margin 5.00
+2026-10-24T17:43:56-04:00 unit pso 1003: budget OK: spent 697.207 + remaining worst case 654.640 + unit worst case 139.208 = 1491.055 <= cap 1500.0 - margin 5.00
+2026-10-24T17:43:57-04:00 unit pso 1003 submitted (2 jobs: 6478963 6478964)
+2026-10-24T17:43:57-04:00 admitcheck pso 1004: budget REFUSED: spent 697.239 + remaining worst case 793.816 + unit worst case 139.208 = 1630.263 > cap 1500.0 - margin 5.00
+2026-10-24T17:48:59-04:00 admitcheck pso 1004: budget REFUSED: spent 708.211 + remaining worst case 782.845 + unit worst case 139.208 = 1630.264 > cap 1500.0 - margin 5.00
+2026-10-24T17:54:01-04:00 admitcheck pso 1004: budget REFUSED: spent 719.201 + remaining worst case 771.855 + unit worst case 139.208 = 1630.264 > cap 1500.0 - margin 5.00
+2026-10-24T17:59:03-04:00 admitcheck pso 1004: budget REFUSED: spent 730.190 + remaining worst case 760.866 + unit worst case 139.208 = 1630.264 > cap 1500.0 - margin 5.00
+2026-10-24T18:04:04-04:00 admitcheck pso 1004: budget REFUSED: spent 741.179 + remaining worst case 749.876 + unit worst case 139.208 = 1630.263 > cap 1500.0 - margin 5.00
+2026-10-24T18:09:07-04:00 admitcheck pso 1004: budget REFUSED: spent 752.169 + remaining worst case 738.887 + unit worst case 139.208 = 1630.264 > cap 1500.0 - margin 5.00
+2026-10-24T18:14:08-04:00 admitcheck pso 1004: budget REFUSED: spent 761.882 + remaining worst case 721.717 + unit worst case 139.208 = 1622.807 > cap 1500.0 - margin 5.00
+2026-10-24T18:19:12-04:00 admitcheck pso 1004: budget REFUSED: spent 771.339 + remaining worst case 712.291 + unit worst case 139.208 = 1622.838 > cap 1500.0 - margin 5.00
+2026-10-24T18:24:14-04:00 admitcheck pso 1004: budget REFUSED: spent 780.766 + remaining worst case 702.864 + unit worst case 139.208 = 1622.838 > cap 1500.0 - margin 5.00
+2026-10-24T18:29:17-04:00 admitcheck pso 1004: budget REFUSED: spent 790.162 + remaining worst case 693.437 + unit worst case 139.208 = 1622.807 > cap 1500.0 - margin 5.00
+2026-10-24T18:34:21-04:00 admitcheck pso 1004: budget REFUSED: spent 799.619 + remaining worst case 684.011 + unit worst case 139.208 = 1622.838 > cap 1500.0 - margin 5.00
+2026-10-24T18:39:24-04:00 admitcheck pso 1004: budget REFUSED: spent 809.046 + remaining worst case 674.584 + unit worst case 139.208 = 1622.838 > cap 1500.0 - margin 5.00
+2026-10-24T18:44:27-04:00 admitcheck pso 1004: budget OK: spent 817.219 + remaining worst case 497.335 + unit worst case 139.208 = 1453.762 <= cap 1500.0 - margin 5.00
+2026-10-24T18:44:30-04:00 unit pso 1004: budget OK: spent 817.286 + remaining worst case 497.268 + unit worst case 139.208 = 1453.762 <= cap 1500.0 - margin 5.00
+2026-10-24T18:44:31-04:00 unit pso 1004 submitted (2 jobs: 6486163 6486164)
+2026-10-24T18:44:33-04:00 admitcheck pso 1005: budget REFUSED: spent 817.353 + remaining worst case 636.410 + unit worst case 139.208 = 1592.971 > cap 1500.0 - margin 5.00
+2026-10-24T18:49:36-04:00 admitcheck pso 1005: budget REFUSED: spent 824.086 + remaining worst case 629.677 + unit worst case 139.208 = 1592.971 > cap 1500.0 - margin 5.00
+2026-10-24T18:54:39-04:00 admitcheck pso 1005: budget REFUSED: spent 832.202 + remaining worst case 621.561 + unit worst case 139.208 = 1592.971 > cap 1500.0 - margin 5.00
+2026-10-24T18:59:41-04:00 admitcheck pso 1005: budget REFUSED: spent 842.101 + remaining worst case 611.662 + unit worst case 139.208 = 1592.971 > cap 1500.0 - margin 5.00
+2026-10-24T19:04:42-04:00 admitcheck pso 1005: budget REFUSED: spent 852.000 + remaining worst case 601.763 + unit worst case 139.208 = 1592.971 > cap 1500.0 - margin 5.00
+2026-10-24T19:09:44-04:00 admitcheck pso 1005: budget REFUSED: spent 861.174 + remaining worst case 582.365 + unit worst case 139.208 = 1582.747 > cap 1500.0 - margin 5.00
+2026-10-24T19:14:46-04:00 admitcheck pso 1005: budget REFUSED: spent 870.051 + remaining worst case 566.353 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T19:19:48-04:00 admitcheck pso 1005: budget REFUSED: spent 878.104 + remaining worst case 558.300 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T19:24:51-04:00 admitcheck pso 1005: budget REFUSED: spent 886.184 + remaining worst case 550.220 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T19:29:54-04:00 admitcheck pso 1005: budget REFUSED: spent 894.264 + remaining worst case 542.140 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T19:34:55-04:00 admitcheck pso 1005: budget REFUSED: spent 902.317 + remaining worst case 534.087 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T19:39:57-04:00 admitcheck pso 1005: budget REFUSED: spent 910.344 + remaining worst case 526.033 + unit worst case 139.208 = 1575.585 > cap 1500.0 - margin 5.00
+2026-10-24T19:45:00-04:00 admitcheck pso 1005: budget REFUSED: spent 918.424 + remaining worst case 517.953 + unit worst case 139.208 = 1575.585 > cap 1500.0 - margin 5.00
+2026-10-24T19:50:04-04:00 admitcheck pso 1005: budget REFUSED: spent 926.531 + remaining worst case 509.873 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T19:55:06-04:00 admitcheck pso 1005: budget REFUSED: spent 934.584 + remaining worst case 501.793 + unit worst case 139.208 = 1575.585 > cap 1500.0 - margin 5.00
+2026-10-24T20:00:08-04:00 admitcheck pso 1005: budget REFUSED: spent 942.638 + remaining worst case 493.767 + unit worst case 139.208 = 1575.613 > cap 1500.0 - margin 5.00
+2026-10-24T20:05:10-04:00 admitcheck pso 1005: budget REFUSED: spent 950.691 + remaining worst case 485.713 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T20:10:12-04:00 admitcheck pso 1005: budget REFUSED: spent 958.744 + remaining worst case 477.660 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T20:15:13-04:00 admitcheck pso 1005: budget REFUSED: spent 966.771 + remaining worst case 469.607 + unit worst case 139.208 = 1575.586 > cap 1500.0 - margin 5.00
+2026-10-24T20:20:17-04:00 admitcheck pso 1005: budget REFUSED: spent 974.878 + remaining worst case 461.527 + unit worst case 139.208 = 1575.613 > cap 1500.0 - margin 5.00
+2026-10-24T20:25:19-04:00 admitcheck pso 1005: budget REFUSED: spent 982.957 + remaining worst case 453.447 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T20:30:23-04:00 admitcheck pso 1005: budget REFUSED: spent 991.038 + remaining worst case 445.367 + unit worst case 139.208 = 1575.613 > cap 1500.0 - margin 5.00
+2026-10-24T20:35:27-04:00 admitcheck pso 1005: budget REFUSED: spent 999.144 + remaining worst case 437.260 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T20:40:31-04:00 admitcheck pso 1005: budget REFUSED: spent 1007.251 + remaining worst case 429.153 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T20:45:33-04:00 admitcheck pso 1005: budget REFUSED: spent 1015.331 + remaining worst case 421.047 + unit worst case 139.208 = 1575.586 > cap 1500.0 - margin 5.00
+2026-10-24T20:50:38-04:00 admitcheck pso 1005: budget REFUSED: spent 1023.438 + remaining worst case 412.967 + unit worst case 139.208 = 1575.613 > cap 1500.0 - margin 5.00
+2026-10-24T20:55:41-04:00 admitcheck pso 1005: budget REFUSED: spent 1031.517 + remaining worst case 404.887 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T21:00:44-04:00 admitcheck pso 1005: budget REFUSED: spent 1039.598 + remaining worst case 396.807 + unit worst case 139.208 = 1575.613 > cap 1500.0 - margin 5.00
+2026-10-24T21:05:45-04:00 admitcheck pso 1005: budget REFUSED: spent 1047.651 + remaining worst case 388.753 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T21:10:47-04:00 admitcheck pso 1005: budget REFUSED: spent 1055.678 + remaining worst case 380.700 + unit worst case 139.208 = 1575.586 > cap 1500.0 - margin 5.00
+2026-10-24T21:15:49-04:00 admitcheck pso 1005: budget REFUSED: spent 1063.731 + remaining worst case 372.673 + unit worst case 139.208 = 1575.612 > cap 1500.0 - margin 5.00
+2026-10-24T21:20:51-04:00 admitcheck pso 1005: budget REFUSED: spent 1071.700 + remaining worst case 338.619 + unit worst case 139.208 = 1549.527 > cap 1500.0 - margin 5.00
+2026-10-24T21:25:53-04:00 admitcheck pso 1005: budget REFUSED: spent 1080.005 + remaining worst case 330.287 + unit worst case 139.208 = 1549.500 > cap 1500.0 - margin 5.00
+2026-10-24T21:30:55-04:00 admitcheck pso 1005: budget REFUSED: spent 1087.920 + remaining worst case 304.296 + unit worst case 139.208 = 1531.424 > cap 1500.0 - margin 5.00
+2026-10-24T21:35:59-04:00 admitcheck pso 1005: budget REFUSED: spent 1094.697 + remaining worst case 297.541 + unit worst case 139.208 = 1531.446 > cap 1500.0 - margin 5.00
+2026-10-24T21:41:03-04:00 admitcheck pso 1005: budget REFUSED: spent 1101.431 + remaining worst case 290.807 + unit worst case 139.208 = 1531.446 > cap 1500.0 - margin 5.00
+2026-10-24T21:46:06-04:00 admitcheck pso 1005: budget REFUSED: spent 1107.759 + remaining worst case 271.061 + unit worst case 139.208 = 1518.028 > cap 1500.0 - margin 5.00
+2026-10-24T21:51:09-04:00 admitcheck pso 1005: budget REFUSED: spent 1113.399 + remaining worst case 251.647 + unit worst case 139.208 = 1504.254 > cap 1500.0 - margin 5.00
+2026-10-24T21:56:11-04:00 admitcheck pso 1005: budget REFUSED: spent 1119.019 + remaining worst case 246.026 + unit worst case 139.208 = 1504.253 > cap 1500.0 - margin 5.00
+2026-10-24T22:01:13-04:00 admitcheck pso 1005: budget REFUSED: spent 1124.640 + remaining worst case 240.406 + unit worst case 139.208 = 1504.254 > cap 1500.0 - margin 5.00
+2026-10-24T22:06:14-04:00 admitcheck pso 1005: budget OK: spent 1129.506 + remaining worst case 223.301 + unit worst case 139.208 = 1492.015 <= cap 1500.0 - margin 5.00
+2026-10-24T22:06:16-04:00 unit pso 1005: budget OK: spent 1129.519 + remaining worst case 223.287 + unit worst case 139.208 = 1492.014 <= cap 1500.0 - margin 5.00
+2026-10-24T22:06:16-04:00 unit pso 1005 submitted (2 jobs: 6503324 6503325)

@@ -1,0 +1,6 @@
+"stage","evaluations","runtime_min","feasible_pct","best_EN_total"
+"Stage 1: Coarse",390,26.4329300920169,"40.3%",58.3376666666667
+"Validation",10,3.80117175976435,"100.0%",58.455
+"Stage 2: SKIPPED",0,0,"N/A",NA
+"Stage 3: SKIPPED",0,0,"N/A",NA
+"TOTAL",400,30.2341018517812,"40.3%",58.455

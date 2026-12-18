@@ -1,0 +1,451 @@
+# globals.yml
+# Single source of truth for all calibration parameters
+#
+# This file centralizes all configuration for the adaptive trial BO pipeline.
+# Scenario CSVs can override per-scenario, but these are the defaults.
+#
+# Last Updated: 2026-01-30
+# =============================================================================
+
+# =============================================================================
+# Section 1: Clinical Cohort Definitions
+# =============================================================================
+cohorts:
+  cohortA:
+    description: "TNBC-like aggressive tumor"
+    null_median: 3.8
+    alt_median: 9.0
+    historical_median: 3.8
+    weibull_shape: 1.3
+    hr_true: 0.42  # 3.8/9.0
+    accrual_rate: 2.0
+
+  cohortB:
+    description: "Moderate effect tumor"
+    null_median: 6.0
+    alt_median: 9.0
+    historical_median: 6.0
+    weibull_shape: 1.3
+    hr_true: 0.67  # 6/9
+    accrual_rate: 2.0
+
+  doublet_triplet:
+    description: "Doublet vs Triplet regimen comparison"
+    ref_median: 6.0
+    exp_median: 9.0
+    historical_median: 6.0
+    weibull_shape: 1.3
+    hr_true: 0.67
+    accrual_rate: 2.0
+
+# =============================================================================
+# Section 2: Trial Time Parameters
+# =============================================================================
+time_parameters:
+  fu_time: 120           # Max follow-up per patient (months)
+  max_trial_time: 72     # Absolute calendar cutoff (months)
+  modeling_horizon: 24   # PWE model horizon (months)
+
+# =============================================================================
+# Section 3: Parameter Bounds by Trial Type
+# =============================================================================
+bounds:
+  # ---------------------------------------------------------------------------
+  # Single-Arm Trial Bounds
+  # ---------------------------------------------------------------------------
+  single_arm:
+    # Stage 1: Wide exploration
+    # WIDENED 2026-05-08 v2 (post-Phase-A pinning audit):
+    #   v1 (Phase A): ev LB 5→3, total_n [30,180]→[20,250],
+    #                 beat [2,8]→[1,12], fut UB 0.40→0.50.
+    #   v2 (pre-Phase C): fut UB 0.50→0.65 (Phase A had 2 CURR cohortB
+    #                     bidir scenarios pin at fut UB=0.50);
+    #                     beat UB 12→16 (1 SYMM cohortA minimax pin).
+    # The v2 widenings are baked in BEFORE Phase C launch to prevent
+    # asymmetric improvement on inversion #1 (CURR cohortB balanced
+    # is at fut:UB while H0 is interior — un-widening risks partial
+    # un-resolution of the coauthor-flagged inversion that v1 resolved).
+    # See docs/plans/2026-05-08-bounds-widening-rerun.md.
+    stage1:
+      total_n: [20, 250]
+      eff: [0.85, 0.99]
+      fut: [0.03, 0.65]
+      ev: [3, 50]
+      beat: [1.0, 16.0]
+      margin: [0.0, 1.0]
+      prior_strength: [0.15, 0.60]
+      n_intervals: [3, 10]
+    # Stage 2: Refinement
+    stage2:
+      total_n: [20, 250]
+      eff: [0.85, 0.99]
+      fut: [0.03, 0.65]
+      ev: [3, 50]
+      beat: [1.0, 16.0]
+      margin: [0.0, 1.0]
+    # Stage 3: Final convergence
+    stage3:
+      total_n: [20, 250]
+      eff: [0.85, 0.99]
+      fut: [0.03, 0.65]
+      ev: [3, 50]
+      beat: [1.0, 16.0]
+      margin: [0.0, 1.0]
+
+  # ---------------------------------------------------------------------------
+  # Multi-Arm Trial Bounds
+  # ---------------------------------------------------------------------------
+  # NOTE: 'margin' (median-based) is DEAD for multi-arm — PH model uses
+  # hr_margin (compare_arms_hr_margin) instead. Kept for backwards compat
+  # with existing calibration results; remove for future runs.
+  multi_arm:
+    # WIDENED 2026-05-08 v2 (post-Phase-A audit):
+    #   v1: ev LB 8→5, total_n [80,150]→[60,200], beat [2,6]→[1,12],
+    #       n_intervals UB 12→16.
+    #   v2 (pre-Phase C): beat UB 12→16 (mirror of SA widening for
+    #       symmetry; no MA beat:UB pin in Phase A but cheap insurance).
+    # See SA block above and docs/plans/2026-05-08-bounds-widening-rerun.md.
+    stage1:
+      total_n: [60, 200]
+      eff: [0.95, 0.99]
+      fut: [0.20, 0.80]
+      ev: [5, 25]
+      beat: [1.0, 16.0]
+      margin: [0.00, 0.50]       # DEAD — see note above
+      hr_margin: [0.00, 0.25]
+      prior_strength: [0.05, 0.50]
+      n_intervals: [6, 16]
+    stage2:
+      total_n: [60, 200]
+      eff: [0.95, 0.99]
+      fut: [0.20, 0.80]
+      ev: [5, 25]
+      beat: [1.0, 16.0]
+      margin: [0.00, 0.50]
+      hr_margin: [0.00, 0.25]
+    stage3:
+      total_n: [60, 200]
+      eff: [0.95, 0.99]
+      fut: [0.20, 0.80]
+      ev: [5, 25]
+      beat: [1.0, 16.0]
+      margin: [0.00, 0.50]
+      hr_margin: [0.00, 0.25]
+
+  # ---------------------------------------------------------------------------
+  # Hybrid (SA→BA) Trial Bounds
+  # ---------------------------------------------------------------------------
+  hybrid:
+    # NOTE (Task 1.6): hr_threshold_sa is NOT a calibrated dimension — it is
+    # fixed at 1.0 by the wrapper (SA comparator is median > M_ctrl, Web Appendix
+    # A.4.3). hr_margin (delta_HR) IS calibrated: it is the between-arm futility
+    # margin and a "Structural" parameter of the 13-parameter seamless vector
+    # (Web Appendix A.4.6). Bounds copied from the standalone multi-arm/BA
+    # hr_margin block above ([0.00, 0.25]).
+    stage1:
+      # Phase 1 (Single-Arm) parameters
+      eff_sa: [0.75, 0.95]         # Only used for bidirectional; fixed at 1.0 for futility_only
+      fut_sa: [0.15, 0.40]
+      ev_sa: [15, 30]
+      nmax_sa: [30, 50]
+      # Conversion parameters
+      pp_go: [0.55, 0.85]
+      pp_nogo: [0.15, 0.35]
+      # Phase 2 (Between-Arm) parameters
+      # UPDATED 2026-02-17: Widened eff_ba (0.99), ev_ba (50), n_add_ba (5), n_intervals (3)
+      # to help previously-infeasible minimax_bidir and admissible_N find feasible designs
+      eff_ba: [0.80, 0.99]
+      fut_ba: [0.01, 0.10]
+      ev_ba: [15, 50]
+      n_add_ba: [5, 40]            # Additional N per arm beyond SA
+      hr_margin: [0.00, 0.25]      # delta_HR — between-arm futility margin
+      # Structural parameters
+      prior_strength: [0.20, 0.80]
+      n_intervals: [3, 10]
+    stage2:
+      eff_sa: [0.75, 0.95]
+      fut_sa: [0.15, 0.40]
+      ev_sa: [15, 30]
+      nmax_sa: [30, 50]
+      pp_go: [0.55, 0.85]
+      pp_nogo: [0.15, 0.35]
+      eff_ba: [0.80, 0.99]
+      fut_ba: [0.01, 0.10]
+      ev_ba: [15, 50]
+      n_add_ba: [5, 40]
+      hr_margin: [0.00, 0.25]
+    stage3:
+      # Same bounds as stage1/2; BO adaptive bounds refinement narrows per-scenario
+      eff_sa: [0.75, 0.95]
+      fut_sa: [0.15, 0.40]
+      ev_sa: [15, 30]
+      nmax_sa: [30, 50]
+      pp_go: [0.55, 0.85]
+      pp_nogo: [0.15, 0.35]
+      eff_ba: [0.80, 0.99]
+      fut_ba: [0.01, 0.10]
+      ev_ba: [15, 50]
+      n_add_ba: [5, 40]
+      hr_margin: [0.00, 0.25]
+
+# =============================================================================
+# Section 4: Bayesian Optimization Settings
+# =============================================================================
+bo_settings:
+  # Budget allocation per stage
+  budget_s1: 300
+  budget_s2: 200
+  budget_s3: 150
+
+  # Batch size for parallel evaluations
+  batch_size: 3
+
+  # Early stopping patience (stages without improvement)
+  patience: 10
+
+  # Acquisition function
+  acquisition: "BPM"  # Best Posterior Mean
+
+  # Initial design points
+  n_init: 60
+
+# =============================================================================
+# Section 5: Multi-Fidelity Settings
+# =============================================================================
+fidelity:
+  levels:
+    low: 3000
+    med: 5000
+    high: 10000
+  costs:
+    low: 0.4
+    med: 1.0
+    high: 5.0
+  verify_fidelity: "high"
+
+# =============================================================================
+# Section 6: Constraint Specifications
+# =============================================================================
+constraints:
+  # Operating characteristic targets
+  single_arm:
+    power_min: 0.80
+    type1_max: 0.10
+  multi_arm:
+    power_min: 0.80
+    type1_max: 0.10
+  hybrid:
+    power_min: 0.80  # Matches the floor applied by the production seamless calibration (hybrid_dual_configs default); see manuscript Section 4.3
+    type1_max: 0.10
+
+  # Constraint buffer for MC variance (scales with 1/sqrt(fidelity_reps))
+  buffer:
+    base_value: 0.02
+    reference_reps: 1000
+
+# =============================================================================
+# Section 6b: Robust Calibration Context Boxes
+# =============================================================================
+# Context uncertainty sets for robust calibration extension.
+# Three nested boxes (narrow, moderate, wide) centered on nominal context.
+# See docs/plans/2026-03-07-robust-calibration-extension.md for rationale.
+robust_calibration:
+  # Nominal context (Cohort B design assumptions)
+  nominal_context:
+    m0: 6.0          # Null median PFS (months)
+    lambda: 2.0      # Accrual rate (pts/month)
+    kappa: 1.3       # Weibull shape parameter
+
+  # Context uncertainty boxes — sensitivity-calibrated (2026-03-10)
+  # Ranges are scaled so each dimension contributes roughly equal worst-case
+  # power degradation, based on Phase 0 marginal sensitivities:
+  #   m0:     0.208 power/unit  (DOMINANT — drives >70% of degradation)
+  #   kappa:  0.365 power/unit  (high sensitivity)
+  #   lambda: 0.034 power/unit  (negligible — can vary widely)
+  # Lambda is asymmetric: accrual more likely to underperform than overperform.
+  context_boxes:
+    narrow:                        # ~0.05 total power budget
+      m0: [5.90, 6.10]            # ±0.10 (impact: 0.021)
+      lambda: [1.2, 3.0]          # wide, asymmetric low (impact: ~0.027)
+      kappa: [1.25, 1.35]         # ±0.05 (impact: 0.018)
+    moderate:                      # ~0.11 total power budget
+      m0: [5.76, 6.24]            # ±0.24 (impact: 0.050)
+      lambda: [1.0, 3.0]          # wider low end (impact: ~0.034)
+      kappa: [1.16, 1.44]         # ±0.14 (impact: 0.051)
+    wide:                          # ~0.21 total power budget
+      m0: [5.52, 6.48]            # ±0.48 (impact: 0.100)
+      lambda: [0.8, 3.0]          # worst-case slow accrual (impact: ~0.041)
+      kappa: [1.03, 1.57]         # ±0.27 (impact: 0.099)
+
+  # Corner enumeration settings
+  corner_enumeration:
+    n_corners: 8     # 2^d for d=3 context dimensions
+    augment_threshold: 0.01  # GP-level: augment if interior > corner by this
+    simulator_threshold: 0.02  # Simulator-level: augment if exceeds by this
+
+  # Slurm settings for robust calibration
+  # Each robust run is ~4.5x a standard run (9 sims per BO step vs 2)
+  slurm:
+    cpus: 16
+    mem: "24G"
+    time: "48:00:00"  # ~4.5x standard 12h single-arm run
+    partition: "general"
+
+# =============================================================================
+# Section 7: Stage Transition Configuration
+# =============================================================================
+stage_transition:
+  clustering_threshold: 0.15
+  iqr_expansion: 0.25
+  min_range_pct: 0.20
+  zero_feasible:
+    use_infeasible_hints: true
+    cluster_threshold: 0.30
+    analyze_violations: true
+  defaults:
+    single_arm:
+      prior_strength: 0.40
+      n_intervals: 8
+    multi_arm:
+      prior_strength: 0.54
+      n_intervals: 12
+    hybrid:
+      prior_strength: 0.50
+      n_intervals: 8
+
+# =============================================================================
+# Section 8: Slurm/HPC Settings
+# =============================================================================
+slurm:
+  # Local workstation with Slurm (crew.cluster)
+  local:
+    partition: "debug"
+    cpus_per_task: 4
+    mem_per_task: "8G"
+    email: "anonymous@example.org"
+    mail_type: "END,FAIL"
+
+  # UNC the shared university cluster HPC settings
+  # Each scenario gets its own job with trial-type-specific resources
+  # mclapply forks share memory via COW - use more CPUs, less memory
+  cluster:
+    partition: "general"           # or "hov" for high-priority overflow
+    email: "anonymous@example.org"
+    mail_type: "END,FAIL"
+
+    # Trial-type-specific resources (set by submit_calibration_jobs.sh)
+    single_arm:
+      cpus: 16                     # More CPUs = faster BO evaluations
+      mem: "16G"                   # Post-incumbent-fix: GP models grow with real optimization
+      time: "18:00:00"             # Increased for low=1000 reps (was 12h at 500)
+
+    multi_arm:
+      cpus: 16
+      mem: "20G"                   # Post-incumbent-fix: multi-arm needs more headroom
+      time: "24:00:00"             # Increased for low=1000 reps (was 18h at 500)
+
+    hybrid:
+      cpus: 16                     # Increased from 12: offsets doubled fidelity
+      mem: "24G"                   # Post-incumbent-fix: hybrid largest footprint
+      time: "48:00:00"             # cohortB needs full 48h
+
+    # Resource rationale:
+    # - mclapply forks share parent memory via copy-on-write
+    # - Each fork adds ~300-600MB incremental at 1000 reps (not full copy)
+    # - 16 CPUs × 500MB = 8GB for single-arm
+    # - All trial types now use 16 CPUs for uniformity
+
+# =============================================================================
+# Section 9: Diagnostics Settings
+# =============================================================================
+diagnostics:
+  # Thresholds for triggering full diagnostic reports
+  thresholds:
+    # Maximum boundary hit rate before flagging (0.30 = 30%)
+    boundary_rate_max: 0.30
+
+    # Minimum validation rate (top-K feasible at high fidelity)
+    validation_rate_min: 0.50
+
+    # Minimum feasibility rate before recommending bound narrowing
+    # (separate from validation_rate_min which measures validation success)
+    feasibility_rate_min: 0.30
+
+    # Minimum improvement in final 20% of budget to consider converged
+    convergence_improvement_min: 0.05
+
+    # Flag if best design violates any constraint
+    constraint_violation_any: true
+
+  # Boundary analysis settings
+  boundary:
+    # Fraction of range considered "at boundary" (0.05 = 5%)
+    margin: 0.05
+
+  # Convergence analysis settings
+  convergence:
+    # Fraction of budget for final window (0.20 = 20%)
+    window_pct: 0.20
+
+  # Environment variable overrides:
+  # - SKIP_DIAGNOSTICS=1  : Skip all diagnostics
+  # - FULL_DIAGNOSTICS=1  : Force full reports for all scenarios
+
+# =============================================================================
+# Section 10: Output Directories
+# =============================================================================
+paths:
+  results_base: "results"
+  figures: "figures"
+  scenarios: "scenarios"
+  manuscript: "manuscript"
+
+# =============================================================================
+# Section 11: Validation Systems
+# =============================================================================
+# IMPORTANT: Two separate Simon validation systems exist - see taxonomy doc
+#
+# 1. Binary Simon Benchmark (standalone script, NOT CSV-driven)
+#    - Script: scripts/run_multiscenario_simon_validation.R
+#    - Simulator: sim_fun_binary.R
+#    - Output: results/validation/multiscenario_simon_summary.csv
+#    - Manuscript: Figures 1-2, inline stats
+#    - Scenarios: 12 hardcoded (p0 ∈ [0.05,0.30], α ∈ {0.05,0.10})
+#
+# 2. Futility-Only Survival (CSV-driven, separate from targets)
+#    - CSVs: scenarios/cohortB_singlearm_simon.csv (disable_interim_eff_stop=TRUE)
+#    - Simulator: sim_fun_evolveTrial_unified.R
+#    - Output: results/design_philosophy_simon/
+#    - Manuscript: Supplementary figures, "10-13% efficiency" claim
+#    - Run separately: --results-dir results/cohortB_singlearm_simon
+#
+# Why separate: Same scenario_ids with different configs would overwrite
+validation:
+  binary_benchmark:
+    script: "scripts/run_multiscenario_simon_validation.R"
+    output: "results/validation/multiscenario_simon_summary.csv"
+    figures: ["fig1_v4_en_ratio_simple.pdf", "fig2_v4_oc_equivalence.pdf"]
+    n_scenarios: 12
+    fidelity_verify: 20000  # Matches hardcoded FIDELITY_HIGH in script
+
+  futility_only_survival:
+    csv_files:
+      - "scenarios/cohortB_singlearm_simon_production.csv"
+      - "scenarios/cohortB_multiarm_simon_production.csv"
+    results_dir: "results/pipeline"  # Now unified with main pipeline
+    key_column: "disable_interim_eff_stop"
+    in_targets_pipeline: true  # UNIFIED: Now included in targets pipeline
+    scenario_id_suffix: "_futonly"  # Appended to avoid ID collision
+    join_key: "base_scenario_id"  # Used to pair futility-only with bidirectional
+
+  reproducibility:
+    script: "scripts/run_reproducibility_analysis.R"
+    output: "results/validation/reproducibility_10runs.csv"
+    figure: "fig3_v4_convergence.pdf"
+    n_runs: 10
+    seeds: [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034]
+
+  random_search:
+    script: "scripts/run_random_search_analysis.R"
+    output: "results/validation/random_search_summary.csv"
+    n_configs: 2000

@@ -1,0 +1,2 @@
+record_id,arm,unit,run_id,workers,wall_s,alloc_core_h,cgroup_core_h,status,cap_core_h,start_epoch,end_epoch,reason,rep_search,rep_selection,rep_certification,rep_tuning_offset,rep_report,rep_total_workflow
+pilot_CERT-PB-ga-1003_6330590,pair,3,CERT-PB-ga-1003,19,1578.450,8.330708333,6.799553500,complete,75.68,1792780595.761134956,1792782174.211314530,"ended under cap",0,0,200000,0,0,200000

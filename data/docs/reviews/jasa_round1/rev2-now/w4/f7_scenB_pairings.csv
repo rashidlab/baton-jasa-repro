@@ -1,0 +1,7 @@
+"policy","method","frozen_baton_lower","p6_baton_lower","p6_comparator_designs_below_baton_max"
+"P0","pso","14/15","24/25",1
+"P0","ga","25/25","25/25",0
+"P0","sa","15/15","22/25",2
+"P1-k10","pso","19/20","24/25",1
+"P1-k10","ga","25/25","25/25",0
+"P1-k10","sa","20/20","24/25",1

@@ -1,0 +1,3 @@
+2026-10-24T17:18:38-04:00 [6446577 run CERT-PBU-sa-1002] driver args: phase=certify run_id=PBU-sa-1002 workers=19 cert_policy=all
+2026-10-24T17:42:29-04:00 [6446577 run CERT-PBU-sa-1002] record CERT-PBU-sa-1002 status=complete alloc_core_h=7.519608889 reason=ended under cap
+2026-10-24T17:42:29-04:00 [6446577 run CERT-PBU-sa-1002] done

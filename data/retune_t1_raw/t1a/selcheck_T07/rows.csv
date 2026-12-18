@@ -1,0 +1,6 @@
+"phase","task","design","scenario_id","seed","R","n_rep","power","type1","power_count","type1_count","EN_null","EN_alt","weighted_EN_N","theta_total_n","strict_feasible","mode","dropout","workers","baton_version","wall_s","alloc_core_s","error_flag"
+"selcheck","T07","R02","cohortA_admissible_fut",1480011,10000,10000,0.8622,0.0135,8622,135,13.2158,27.7126,11.1079,30,TRUE,"p6","off",16,"0.4.0",25.6923146247864,411.077033996582,FALSE
+"selcheck","T07","R02","cohortA_admissible_fut",1480012,10000,10000,0.8628,0.0161,8628,161,13.256,27.7127,11.128,30,TRUE,"p6","off",16,"0.4.0",26.2300162315369,419.68025970459,FALSE
+"selcheck","T07","R02","cohortA_admissible_fut",1480013,10000,10000,0.861,0.0144,8610,144,13.3287,27.6856,11.16435,30,TRUE,"p6","off",16,"0.4.0",25.797468662262,412.759498596191,FALSE
+"selcheck","T07","R02","cohortA_admissible_fut",1480014,10000,10000,0.8562,0.0122,8562,122,13.1661,27.5725,11.08305,30,TRUE,"p6","off",16,"0.4.0",27.6265671253204,442.025074005127,FALSE
+"selcheck","T07","R02","cohortA_admissible_fut",1480015,10000,10000,0.8574,0.0164,8574,164,13.2775,27.6072,11.13875,30,TRUE,"p6","off",16,"0.4.0",34.1912972927094,547.06075668335,FALSE

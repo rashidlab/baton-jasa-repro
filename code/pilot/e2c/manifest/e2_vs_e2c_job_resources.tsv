@@ -1,0 +1,20 @@
+item	E2 (sacct 5671531/5671532, submit_e2_dag.sh)	E2c (submit_e2c.sh)	same	note
+account	rc_ACCOUNT_pi	rc_ACCOUNT_pi	TRUE	
+partition requested	general (accounted as hov)	general	TRUE	
+CPUs search / certification	16 / 19	16 / 19	TRUE	worker counts are part of the evolveTrial stream (manifest Section 1)
+memory	48G	48G	TRUE	
+CPU binding	--hint=nomultithread --constraint=amd	--hint=nomultithread --constraint=amd	TRUE	
+signal before limit	B:USR1@120	B:USR1@120	TRUE	job.sbatch writes a killed record
+job script and driver	pilot/cluster/job.sbatch run -> bin/run_pilot_run.R (production dry pass, then the run)	same files; E2c hooks active only with PILOT_E2C=1	TRUE	hooks listed in E2C_FREEZE.md Section 6
+driver arguments (50 jobs)	see e2_vs_e2c_job_args.tsv	see e2_vs_e2c_job_args.tsv	TRUE	50 of 50 identical after placeholder resolution
+dependency search -> certification	afterok, kill-on-invalid-dep	afterok, kill-on-invalid-dep	TRUE	
+library	pilot_ll/R_libs_frozen (evolveTrial 422eb40)	e2_ll/R_libs_verify_m4 (evolveTrial 7565a17 + M4 patch; every other package byte-identical)	FALSE	simulator (ruling)
+engine switches	none	M4 off + P6, echo per call	FALSE	simulator (ruling)
+certification seeds / pooled R / rule	9001-9005 / 50,000 / normal bound z 1.645, pointwise	940001-940010 / 100,000 / exact one-sided CP, alpha 0.05/160	FALSE	certification as in Tier 1 (ruling)
+--time search	16:00:00 all methods	BATON 09:34, SA 15:39, GA 10:19, PSO 12:14, cBO 20:14	FALSE	accounting: 1.5 x max E2 wall per method (E2 rule, Section 12 item 2)
+--time certification	02:00:00	BATON 03:12, SA 02:44, GA 03:59, PSO 01:33, cBO 07:16	FALSE	accounting: 1.5 x 10 seeds x 2 designs x slowest E2 certification evaluation of the method
+requeue	default (requeue allowed)	--no-requeue	FALSE	accounting (brief)
+job name	e2_<run>	e2c_<run>	FALSE	accounting (brief)
+ledger / cap / admission	E2 ledger, 6,500 core-h, projection	own ledger, 2,500 core-h, worst-case tranche admission	FALSE	accounting (ruling)
+order	BATON arm, then the four comparators together	tranches BATON, GA, SA, PSO, cBO as the cap admits	FALSE	accounting; n_match_B fixed at 282 so no comparator waits on BATON
+held-out checks and tuning	run once in E2	not rerun; E2's tuning_offsets_B.json reused	FALSE	ruling: no tuning rerun

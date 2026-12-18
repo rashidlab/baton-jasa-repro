@@ -1,0 +1,2 @@
+scenario_id,total_n,n_seeds,power_mean,power_sd,type1_mean,type1_sd,EN_null_mean,EN_null_sd,EN_alt_mean,EN_alt_sd,strict_feas_pct,comfort_feas_pct
+doublet_triplet_balanced_fut,101,5,0.8023,0.0050024993753123,0.0886,0.0029504236983863862,71.09572,0.2148976081765479,93.12606000000001,0.08918162927419253,80,40

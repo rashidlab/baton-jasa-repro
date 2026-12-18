@@ -1,0 +1,5 @@
+"design","constraint","direction","target","seeds","n_seeds","R_pooled","count","estimate","mcse","m_family","alpha_family","cp_pointwise95","cp_simultaneous","meets_pointwise","meets_simultaneous"
+"doublet_triplet_balanced_fut","type1","upper",0.1,"4025-4029",5,50000,4430,0.0886,0.00127082681746963,4,0.05,0.0907180201956547,0.0914888852832203,TRUE,TRUE
+"doublet_triplet_balanced_fut","power","lower",0.8,"4025-4029",5,50000,40115,0.8023,0.00178109354049696,4,0.05,0.799347422916446,0.79827559708346,FALSE,FALSE
+"doublet_triplet_admissible_N_fut","type1","upper",0.1,"4025-4029",5,50000,4318,0.08636,0.00125620022607863,4,0.05,0.0884540606383863,0.0892162717521785,TRUE,TRUE
+"doublet_triplet_admissible_N_fut","power","lower",0.8,"4025-4029",5,50000,40166,0.80332,0.00177762188105345,4,0.05,0.800373089136419,0.799303302396071,TRUE,FALSE

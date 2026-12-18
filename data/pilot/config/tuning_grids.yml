@@ -1,0 +1,158 @@
+# tuning_grids.yml  --  STATUS: FROZEN 2026-10-18 by the coordinator (proposed by build agent B), before any tuning run.
+#
+# Prespecified comparator tuning on P-TUNE-SIM (Simon scenario 5, Monte Carlo mode), manifest
+# Section 8 rule 2: up to 8 configurations per comparator x 3 tuning seeds (8001-8003).
+#
+# Selection rule (manifest Section 8.2, verbatim intent): choose the configuration with the
+# best (smallest) MEDIAN over the 3 tuning seeds of the certified-by-exact E0[N]; ties go to
+# the simpler configuration. "Simpler" is operationalized here as the smaller `simplicity`
+# rank listed with each configuration (rank 1 = the package's published default). A seed
+# whose run certifies no design contributes +Inf to the median. The choice is frozen in the
+# manifest before any evaluation run (seeds 1001-1005) and is never revised afterwards.
+# Chosen cBO and PSO configurations then get one 0.25 x B_match check on P-TUNE-SA.
+#
+# Keys under `config` are passed unchanged as run_<method>(..., config = ) and must be valid
+# keys of that function (unknown keys are an error). Settings fixed by plan Section 3.5/3.6
+# (cBO: Matern 5/2, estimated nugget, EI x PF, q = 3, n_init = BATON's; PSO: global best;
+# every method: rounding, Deb rules, exact n_evals) are not tuned.
+# Random search has no tuning parameters.
+
+status: FROZEN 2026-10-18 by the coordinator, before any tuning run; never revised after tuning or evaluation results are seen
+selection_rule: "min over configs of median_{seeds 8001-8003} certified-by-exact E0[N]; ties -> lower simplicity rank"
+tuning_problem: P-TUNE-SIM
+tuning_seeds: [8001, 8002, 8003]
+
+cbo:
+  - id: cbo-1
+    simplicity: 1
+    config: {n_init: 150, predictive_sd: latent, n_starts: 10, n_pool: 2000, lhs_method: random}
+    rationale: "Textbook EI x PF on the latent GP posterior (Schonlau et al. 1998; Gardner et al. 2014); built default."
+  - id: cbo-2
+    simplicity: 2
+    config: {n_init: 150, predictive_sd: observation, n_starts: 10, n_pool: 2000, lhs_method: random}
+    rationale: "DiceKriging predict.km convention (sd includes nugget); more exploratory near noisy constraint boundaries."
+  - id: cbo-3
+    simplicity: 3
+    config: {n_init: 150, predictive_sd: latent, n_starts: 5, n_pool: 1000, lhs_method: random}
+    rationale: "Lighter acquisition optimization; tests whether multistart effort matters on integer plateaus."
+  - id: cbo-4
+    simplicity: 4
+    config: {n_init: 150, predictive_sd: latent, n_starts: 20, n_pool: 5000, lhs_method: random}
+    rationale: "Heavier acquisition optimization (more starts, denser pool)."
+  - id: cbo-5
+    simplicity: 5
+    config: {n_init: 150, predictive_sd: latent, n_starts: 10, n_pool: 2000, lhs_method: maximin}
+    rationale: "Maximin LHS initial design, the common space-filling alternative (same size as BATON's)."
+  - id: cbo-6
+    simplicity: 6
+    config: {n_init: 150, predictive_sd: observation, n_starts: 10, n_pool: 2000, lhs_method: maximin}
+    rationale: "Observation sd with maximin initial design."
+
+ga:
+  - id: ga-1
+    simplicity: 1
+    config: {pop_size: 50, pcrossover: 0.9, eta_c: 20, eta_m: 20, tour_k: 2, elitism_frac: 0.05}
+    rationale: "NSGA-II reference real-coded settings (Deb et al. 2002: pc 0.9, eta_c 20, eta_m 20, pm 1/d); GA default popSize 50."
+  - id: ga-2
+    simplicity: 2
+    config: {pop_size: 20, pcrossover: 0.9, eta_c: 20, eta_m: 20, tour_k: 2, elitism_frac: 0.05}
+    rationale: "Small population: more generations per budget (budgets here are hundreds of evaluations)."
+  - id: ga-3
+    simplicity: 3
+    config: {pop_size: 100, pcrossover: 0.9, eta_c: 20, eta_m: 20, tour_k: 2, elitism_frac: 0.05}
+    rationale: "Large population: more exploration per generation."
+  - id: ga-4
+    simplicity: 4
+    config: {pop_size: 30, pcrossover: 0.9, eta_c: 20, eta_m: 20, tour_k: 2, elitism_frac: 0.05}
+    rationale: "Intermediate population size between 20 and 50."
+  - id: ga-5
+    simplicity: 5
+    config: {pop_size: 50, pcrossover: 0.9, eta_c: 5, eta_m: 5, tour_k: 2, elitism_frac: 0.05}
+    rationale: "Low distribution indices (wider offspring spread), lower end of the 2-20 range Deb recommends."
+  - id: ga-6
+    simplicity: 6
+    config: {pop_size: 50, pcrossover: 0.9, eta_c: 15, eta_m: 20, tour_k: 3, elitism_frac: 0.05}
+    rationale: "GA package's default tournament size 3 (stronger selection pressure), eta_c 15."
+  - id: ga-7
+    simplicity: 7
+    config: {pop_size: 50, pcrossover: 0.7, eta_c: 20, eta_m: 20, tour_k: 2, elitism_frac: 0.1}
+    rationale: "Lower crossover rate with stronger elitism (more exploitation)."
+  - id: ga-8
+    simplicity: 8
+    config: {pop_size: 20, pcrossover: 0.9, eta_c: 5, eta_m: 5, tour_k: 2, elitism_frac: 0.05}
+    rationale: "Small population with wide offspring spread."
+
+pso:
+  # REPLACED 2026-10-18 under the eleventh ruling (docs/reviews/jasa_round1/2026-10-17-pi-ruling-reconciliation.md):
+  # the PSO arm switched from pso::psoptim (SPSO 2007) to globpso::globpso() (CRAN 1.3.1), unaltered,
+  # labeled "PSO (globpso)". These eight configurations were prespecified by the coordinator before any
+  # tuning run; status stays FROZEN. psoType in GBOP2's three pso_method options (basic = "default",
+  # quantum, dexp) x swarm sizes; every other getPSOInfo() constant at its default (c1 = c2 = 2.05,
+  # w0 1.2, w1 0.2, w_var 0.8, vk 4), freeRun = 1, maxIter set by the harness to cover the budget.
+  # Simplicity order as numbered. The superseded SPSO 2007 grid is not kept (one PSO comparator).
+  - id: pso-1
+    simplicity: 1
+    config: {pso_type: basic, n_swarm: 16}
+    rationale: "globpso basic PSO (GBOP2 pso_method 'default'), swarm 16."
+  - id: pso-2
+    simplicity: 2
+    config: {pso_type: basic, n_swarm: 8}
+    rationale: "globpso basic PSO, swarm 8."
+  - id: pso-3
+    simplicity: 3
+    config: {pso_type: basic, n_swarm: 32}
+    rationale: "globpso basic PSO, swarm 32 (getPSOInfo default nSwarm)."
+  - id: pso-4
+    simplicity: 4
+    config: {pso_type: basic, n_swarm: 64}
+    rationale: "globpso basic PSO, swarm 64 (GBOP2's default nSwarm)."
+  - id: pso-5
+    simplicity: 5
+    config: {pso_type: quantum, n_swarm: 16}
+    rationale: "globpso quantum PSO (GBOP2 pso_method 'quantum'), swarm 16."
+  - id: pso-6
+    simplicity: 6
+    config: {pso_type: quantum, n_swarm: 32}
+    rationale: "globpso quantum PSO, swarm 32."
+  - id: pso-7
+    simplicity: 7
+    config: {pso_type: dexp, n_swarm: 16}
+    rationale: "globpso DExPSO (GBOP2 pso_method 'dexp'), swarm 16."
+  - id: pso-8
+    simplicity: 8
+    config: {pso_type: dexp, n_swarm: 32}
+    rationale: "globpso DExPSO, swarm 32."
+
+sa:
+  - id: sa-1
+    simplicity: 1
+    config: {engine: GenSA, temperature: 5230, visiting_param: 2.62, acceptance_param: -5, smooth: false}
+    rationale: "GenSA published defaults (Xiang et al. 2013), gradient local search off (objective is rounded and noisy)."
+  - id: sa-2
+    simplicity: 2
+    config: {engine: GenSA, temperature: 100, visiting_param: 2.62, acceptance_param: -5, smooth: false}
+    rationale: "Lower initial temperature: faster transition to local search at small budgets."
+  - id: sa-3
+    simplicity: 3
+    config: {engine: GenSA, temperature: 10, visiting_param: 2.62, acceptance_param: -5, smooth: false}
+    rationale: "Low initial temperature, mostly local."
+  - id: sa-4
+    simplicity: 4
+    config: {engine: GenSA, temperature: 5230, visiting_param: 2.3, acceptance_param: -5, smooth: false}
+    rationale: "Lighter-tailed visiting distribution (qv in GenSA's documented (1, 3) range)."
+  - id: sa-5
+    simplicity: 5
+    config: {engine: GenSA, temperature: 5230, visiting_param: 2.9, acceptance_param: -5, smooth: false}
+    rationale: "Heavier-tailed visiting distribution (longer jumps)."
+  - id: sa-6
+    simplicity: 6
+    config: {engine: GenSA, temperature: 5230, visiting_param: 2.62, acceptance_param: -15, smooth: false}
+    rationale: "Stricter acceptance (qa more negative): fewer uphill moves."
+  - id: sa-7
+    simplicity: 7
+    config: {engine: GenSA, temperature: 5230, visiting_param: 2.62, acceptance_param: -5, smooth: true}
+    rationale: "GenSA default including its L-BFGS-B local search."
+  - id: sa-8
+    simplicity: 8
+    config: {engine: GenSA, temperature: 5230, visiting_param: 2.62, acceptance_param: -5, smooth: false, simple_function: true}
+    rationale: "simple.function = TRUE (fewer local searches), GenSA's option for objectives with few local minima."

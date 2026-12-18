@@ -1,0 +1,110 @@
+== ANONCLUSTER PILOT JOB HEADER ==
+  job        ll_CERT-PBU-ga-1002_6446591 (slurm 6446591) kind run step cert
+  run        rid=CERT-PBU-ga-1002 arm=pair unit=2 cpus=19 alloc=19 dry=0 production=1
+  args       phase=certify run_id=PBU-ga-1002 workers=19 cert_policy=all
+  host       c151406.cluster  start 2026-10-24T15:53:41-04:00  limit 1792874198
+  harness    manifest sha256 d12c134127da4ac1  # source HEAD dd395f13ade4ce175db227169e83961494852a37 branch anoncluster-pilot
+  f0_git     1863cecb928eca56d4e52fe202542630568a5f35
+== JOB ENVIRONMENT (complete; env -i) ==
+  BATON_DISABLE_KSNAP=1
+  HOME=/nas/anoncluster/home/USER
+  LANG=C.UTF-8
+  LD_LIBRARY_PATH=/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/lib:/nas/anoncluster/rhel9/apps/openmpi/5.0.6/gcc12/lib:/nas/anoncluster/rhel9/apps/gcc/12.2.0/lib:/nas/anoncluster/rhel9/apps/gcc/12.2.0/lib64
+  PATH=/nas/anoncluster/rhel9/apps/r/4.5.0/bin:/nas/anoncluster/rhel9/apps/openmpi/5.0.6/gcc12/bin:/nas/anoncluster/rhel9/apps/gcc/12.2.0/bin:/nas/anoncluster/home/USER/bin:/nas/anoncluster/home/USER/.cargo/bin:/usr/share/Modules/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/puppetlabs/bin:/nas/anoncluster/home/USER/quarto-1.4.549/bin:/nas/anoncluster/home/USER/adaptive-trial-bo-paper/quarto-1.4.549/bin:/nas/anoncluster/home/USER/.local/bin
+  PILOT_COMP_LIB=/proj/LAB/USER/pilot_ll/R_libs_comp
+  PILOT_E2C=1
+  PILOT_E2C_ENGINE_DIR=/proj/LAB/USER/e2_ll/e2u/results/jobs/engine/ll_CERT-PBU-ga-1002_6446591
+  PILOT_E2C_FREEZE=/proj/LAB/USER/e2_ll/e2u/harness/pilot/e2c/E2C_FREEZE.md
+  PILOT_E2C_M4S=/proj/LAB/USER/e2_ll/harness_verify/R/verify_m4_switch.R
+  PILOT_E2C_P6R=/proj/LAB/USER/e2_ll/harness_p6recert/R/p6r_protocol.R
+  PILOT_E2U=1
+  PILOT_E2U_FREEZE=/proj/LAB/USER/e2_ll/e2u/harness/pilot/e2u/E2U_FREEZE.md
+  PILOT_F0_DIR=/proj/LAB/USER/pilot_ll/f0
+  PILOT_FROZEN_LIB=/proj/LAB/USER/e2_ll/R_libs_verify_m4
+  PILOT_JOB_CLASS=sim
+  PILOT_JOB_CPUS=19
+  PILOT_JOB_NAME=ll_CERT-PBU-ga-1002_6446591
+  PILOT_JOB_PID=1476338
+  PILOT_PORT_REGISTRY=/proj/LAB/USER/e2_ll/e2u/results/jobs/ll_CERT-PBU-ga-1002_6446591.port_registry
+  PILOT_PRODUCTION=1
+  PILOT_RESULTS=/proj/LAB/USER/e2_ll/e2u/results
+  PILOT_ROOT=/proj/LAB/USER/e2_ll/e2u/harness/pilot
+  R_ENVIRON_USER=/dev/null
+  R_LIBS=/proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER=/proj/LAB/USER/e2_ll/R_libs_verify_m4
+  R_PARALLEL_PORT=11591
+  R_PROFILE_USER=/dev/null
+  SLURM_CPUS_PER_TASK=19
+  TMPDIR=/tmp/pilot_ll_6446591.GN4TrZ
+  TZ=America/New_York
+2026-10-24T15:53:41-04:00 [6446591 run CERT-PBU-ga-1002] driver args: phase=certify run_id=PBU-ga-1002 workers=19 cert_policy=all
+== PILOT R HEADER ==
+  libPaths             /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp:/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/library
+  BATON                0.4.0 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/BATON
+  evolveTrial          0.0.0.9001 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/evolveTrial
+  BATON_DISABLE_KSNAP  1
+  SLURM_CPUS_PER_TASK  19
+  R_PARALLEL_PORT      11591
+  PILOT_JOB_PID        1476338
+  PILOT_JOB_NAME       ll_CERT-PBU-ga-1002_6446591
+  PILOT_PRODUCTION     1
+  R_LIBS               /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER          /proj/LAB/USER/e2_ll/R_libs_verify_m4
+  host                 c151406.cluster
+  R                    R version 4.5.0 (2025-04-11)
+  time                 2026-10-24T15:53:41-0400
+E2C ACTIVE: engine P6 + dropout off (evolveTrial 7565a17), cert seeds 940001-940010, CP alpha 0.0003125 (m 160), production TRUE, test_R FALSE
+E2U ACTIVE: raw objective (non-finite -> 1e+06), no Deb penalty / GA postFitness / anchor; P0u only, no re-screen; CP alpha 0.05/30; freeze FROZEN; run PBU-ga-1002
+DRY RUN OK: phase certify run PBU-ga-1002 cert_policy all production TRUE; stopped before the first simulator call
+E2C ENGINE SUMMARY: 0 run_scenarios calls, 0 engine-ok, 0 simulator errors, 0 engine failure(s) (/proj/LAB/USER/e2_ll/e2u/results/jobs/engine/ll_CERT-PBU-ga-1002_6446591/pid1476398)
+== PILOT R HEADER ==
+  libPaths             /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp:/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/library
+  BATON                0.4.0 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/BATON
+  evolveTrial          0.0.0.9001 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/evolveTrial
+  BATON_DISABLE_KSNAP  1
+  SLURM_CPUS_PER_TASK  19
+  R_PARALLEL_PORT      11591
+  PILOT_JOB_PID        1476338
+  PILOT_JOB_NAME       ll_CERT-PBU-ga-1002_6446591
+  PILOT_PRODUCTION     1
+  R_LIBS               /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER          /proj/LAB/USER/e2_ll/R_libs_verify_m4
+  host                 c151406.cluster
+  R                    R version 4.5.0 (2025-04-11)
+  time                 2026-10-24T15:53:46-0400
+E2C ACTIVE: engine P6 + dropout off (evolveTrial 7565a17), cert seeds 940001-940010, CP alpha 0.0003125 (m 160), production TRUE, test_R FALSE
+E2U ACTIVE: raw objective (non-finite -> 1e+06), no Deb penalty / GA postFitness / anchor; P0u only, no re-screen; CP alpha 0.05/30; freeze FROZEN; run PBU-ga-1002
+certifying every distinct selected design with 19 workers
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+Warning messages:
+1: In system2("git", c("-C", PILOT_ROOT, "rev-parse", "HEAD"), stdout = TRUE) :
+  running command ''git' -C /proj/LAB/USER/e2_ll/e2u/harness/pilot rev-parse HEAD' had status 128
+2: In system2("git", c("-C", PILOT_ROOT, "status", "--porcelain", "--",  :
+  running command ''git' -C /proj/LAB/USER/e2_ll/e2u/harness/pilot status --porcelain -- .' had status 128
+
+== T2 RUN SUMMARY ==
+run PBU-ga-1002 phase certify method ga problem P-B seed 1002 workers 19 wall 669.4 s
+ledger ok TRUE rows 292 replicates 946000 errors 0 invalid 0; charge rows 3; charge assertions 12
+manifest 4.4: search evaluations 282 (n_evals 282); search replicates 846000 (expected 846000)
+run cost (spent):
+ search selection certification tuning_offset report total_workflow
+ 846000         0         1e+05       4166400      0        5112400
+ evaluations_search alloc_core_h_ledger
+                282            58.73276
+curve cost (charged, final checkpoint):
+ policy checkpoint search selection certification tuning_offset report
+     P0          1 846000         0         1e+05       4166400      0
+ total_workflow
+        5112400
+job breakdown (watchdog record):
+        search      selection  certification  tuning_offset         report 
+         0e+00          0e+00          1e+05          0e+00          0e+00 
+total_workflow 
+         1e+05 
+T2 RUN DONE
+E2C ENGINE SUMMARY: 10 run_scenarios calls, 10 engine-ok, 0 simulator errors, 0 engine failure(s) (/proj/LAB/USER/e2_ll/e2u/results/jobs/engine/ll_CERT-PBU-ga-1002_6446591/pid1476810)
+2026-10-24T16:04:57-04:00 [6446591 run CERT-PBU-ga-1002] record CERT-PBU-ga-1002 status=complete alloc_core_h=3.540037778 reason=ended under cap
+2026-10-24T16:04:57-04:00 [6446591 run CERT-PBU-ga-1002] done

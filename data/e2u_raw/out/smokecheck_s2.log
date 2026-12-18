@@ -1,0 +1,31 @@
+# E2u smoke check 2026-10-24T11:58:56-0400
+
+root /proj/LAB/USER/e2_ll/e2u/scratch/smoke_s2
+
+## Notes
+
+- job S-pso-6621: complete, wall 141 s, 0.156 allocated core-h
+- job S-ga-6622: complete, wall 218 s, 0.242 allocated core-h
+- job S-sa-6623: complete, wall 164 s, 0.182 allocated core-h
+- job CERT-S-pso-6621: complete, wall 385 s, 0.427 allocated core-h
+- job CERT-S-ga-6622: complete, wall 739 s, 0.821 allocated core-h
+- job CERT-S-sa-6623: complete, wall 297 s, 0.330 allocated core-h
+- engine: 6 process dir(s), 66 simulator calls echoed, 66 ok
+- S-pso-6621: 22 ledger rows (cert 10, search 12), 22 echoed calls
+- S-pso-6621 cert: N 10000, power 0.6057 (LL 0.5912), type I 0.0456 (UL 0.0521) -> not certified
+- S-pso-6621: 4 of 12 search rows point-feasible; P0u eval 12 (point feasible FALSE)
+- S-ga-6622: 22 ledger rows (cert 10, search 12), 22 echoed calls
+- S-ga-6622 cert: N 10000, power 0.5601 (LL 0.5454), type I 0.0188 (UL 0.0231) -> not certified
+- S-ga-6622: 4 of 12 search rows point-feasible; P0u eval 5 (point feasible FALSE)
+- S-sa-6623: 22 ledger rows (cert 10, search 12), 22 echoed calls
+- S-sa-6623 cert: N 10000, power 0.7390 (LL 0.7259), type I 0.0597 (UL 0.0670) -> not certified
+- S-sa-6623: 5 of 12 search rows point-feasible; P0u eval 12 (point feasible FALSE)
+- ports: S-pso-6621 11772, S-ga-6622 11773, S-sa-6623 11774; overlapping search pairs 3
+- analysis: 3 run-policy rows (3 complete), 20 BATON rows
+
+## Failures
+
+none
+
+SMOKECHECK: PASS (0 failure(s))
+SMOKE PASS 2026-10-24T11:58:56-04:00 tag s2 root /proj/LAB/USER/e2_ll/e2u/scratch/smoke_s2 harness_core_sha256 43407d5d418adc4a49320804647e0285c17d111680372f97090bcc4c9601aee9 freeze_lines_sha256 3192ab680ac644ffe90743605098c147dc59d59eb55581b9793d482dbb4f2011

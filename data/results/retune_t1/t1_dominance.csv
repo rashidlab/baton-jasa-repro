@@ -1,0 +1,3 @@
+"pair","N_max","N_max_comp","E0N","E0N_comp","E0N_diff","E0N_diff_mcse","dominates_points","design_certified","comparator_certified","state"
+"R27 vs R25",87,86,74.22358,70.80329,3.42028999999999,0.058423215039533,FALSE,TRUE,TRUE,"S2 certified, does not dominate"
+"R28 vs R24",85,91,66.85674,63.8694,2.98734,0.0662800157580617,FALSE,TRUE,TRUE,"S2 certified, does not dominate"

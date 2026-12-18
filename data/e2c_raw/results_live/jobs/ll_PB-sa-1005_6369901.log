@@ -1,0 +1,112 @@
+== ANONCLUSTER PILOT JOB HEADER ==
+  job        ll_PB-sa-1005_6369901 (slurm 6369901) kind run step sa
+  run        rid=PB-sa-1005 arm=pair unit=5 cpus=16 alloc=16 dry=0 production=1
+  args       phase=search_select method=sa problem=P-B seed=1005 run_id=PB-sa-1005 workers=16 n_evals=@NMB@ cert=none config_id=@SA@ tuning_offset=@OB_sa@
+  host       c151412.cluster  start 2026-10-23T17:33:24-04:00  limit 1792847541
+  harness    manifest sha256 9eea3aa4be0ec509  # source HEAD 1298c63e18cfa1c64c459f769f7d8947737c4aac branch anoncluster-pilot
+  f0_git     1863cecb928eca56d4e52fe202542630568a5f35
+== JOB ENVIRONMENT (complete; env -i) ==
+  BATON_DISABLE_KSNAP=1
+  HOME=/nas/anoncluster/home/USER
+  LANG=C.UTF-8
+  LD_LIBRARY_PATH=/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/lib:/nas/anoncluster/rhel9/apps/openmpi/5.0.6/gcc12/lib:/nas/anoncluster/rhel9/apps/gcc/12.2.0/lib:/nas/anoncluster/rhel9/apps/gcc/12.2.0/lib64
+  PATH=/nas/anoncluster/rhel9/apps/r/4.5.0/bin:/nas/anoncluster/rhel9/apps/openmpi/5.0.6/gcc12/bin:/nas/anoncluster/rhel9/apps/gcc/12.2.0/bin:/nas/anoncluster/home/USER/bin:/nas/anoncluster/home/USER/.cargo/bin:/usr/share/Modules/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/puppetlabs/bin:/nas/anoncluster/home/USER/quarto-1.4.549/bin:/nas/anoncluster/home/USER/adaptive-trial-bo-paper/quarto-1.4.549/bin:/nas/anoncluster/home/USER/.local/bin
+  PILOT_COMP_LIB=/proj/LAB/USER/pilot_ll/R_libs_comp
+  PILOT_E2C=1
+  PILOT_E2C_ENGINE_DIR=/proj/LAB/USER/e2_ll/e2c/results/jobs/engine/ll_PB-sa-1005_6369901
+  PILOT_E2C_FREEZE=/proj/LAB/USER/e2_ll/e2c/harness/pilot/e2c/E2C_FREEZE.md
+  PILOT_E2C_M4S=/proj/LAB/USER/e2_ll/harness_verify/R/verify_m4_switch.R
+  PILOT_E2C_P6R=/proj/LAB/USER/e2_ll/harness_p6recert/R/p6r_protocol.R
+  PILOT_F0_DIR=/proj/LAB/USER/pilot_ll/f0
+  PILOT_FROZEN_LIB=/proj/LAB/USER/e2_ll/R_libs_verify_m4
+  PILOT_JOB_CLASS=sim
+  PILOT_JOB_CPUS=16
+  PILOT_JOB_NAME=ll_PB-sa-1005_6369901
+  PILOT_JOB_PID=1702159
+  PILOT_PORT_REGISTRY=/proj/LAB/USER/e2_ll/e2c/results/jobs/ll_PB-sa-1005_6369901.port_registry
+  PILOT_PRODUCTION=1
+  PILOT_RESULTS=/proj/LAB/USER/e2_ll/e2c/results
+  PILOT_ROOT=/proj/LAB/USER/e2_ll/e2c/harness/pilot
+  R_ENVIRON_USER=/dev/null
+  R_LIBS=/proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER=/proj/LAB/USER/e2_ll/R_libs_verify_m4
+  R_PARALLEL_PORT=59901
+  R_PROFILE_USER=/dev/null
+  SLURM_CPUS_PER_TASK=16
+  TMPDIR=/tmp/pilot_ll_6369901.MGratS
+  TZ=America/New_York
+2026-10-23T17:33:25-04:00 [6369901 run PB-sa-1005] driver args: phase=search_select method=sa problem=P-B seed=1005 run_id=PB-sa-1005 workers=16 n_evals=282 cert=none config_id=sa-s3 tuning_offset=4948400.0
+== PILOT R HEADER ==
+  libPaths             /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp:/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/library
+  BATON                0.4.0 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/BATON
+  evolveTrial          0.0.0.9001 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/evolveTrial
+  BATON_DISABLE_KSNAP  1
+  SLURM_CPUS_PER_TASK  16
+  R_PARALLEL_PORT      59901
+  PILOT_JOB_PID        1702159
+  PILOT_JOB_NAME       ll_PB-sa-1005_6369901
+  PILOT_PRODUCTION     1
+  R_LIBS               /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER          /proj/LAB/USER/e2_ll/R_libs_verify_m4
+  host                 c151412.cluster
+  R                    R version 4.5.0 (2025-04-11)
+  time                 2026-10-23T17:33:25-0400
+E2C ACTIVE: engine P6 + dropout off (evolveTrial 7565a17), cert seeds 940001-940010, CP alpha 0.0003125 (m 160), production TRUE, test_R FALSE
+DRY RUN OK: phase search_select method sa problem P-B seed 1005 workers 16 production TRUE config sa-s3; stopped before the first simulator call
+E2C ENGINE SUMMARY: 0 run_scenarios calls, 0 engine-ok, 0 simulator errors, 0 engine failure(s) (/proj/LAB/USER/e2_ll/e2c/results/jobs/engine/ll_PB-sa-1005_6369901/pid1702246)
+== PILOT R HEADER ==
+  libPaths             /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp:/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/library
+  BATON                0.4.0 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/BATON
+  evolveTrial          0.0.0.9001 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/evolveTrial
+  BATON_DISABLE_KSNAP  1
+  SLURM_CPUS_PER_TASK  16
+  R_PARALLEL_PORT      59901
+  PILOT_JOB_PID        1702159
+  PILOT_JOB_NAME       ll_PB-sa-1005_6369901
+  PILOT_PRODUCTION     1
+  R_LIBS               /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER          /proj/LAB/USER/e2_ll/R_libs_verify_m4
+  host                 c151412.cluster
+  R                    R version 4.5.0 (2025-04-11)
+  time                 2026-10-23T17:33:28-0400
+E2C ACTIVE: engine P6 + dropout off (evolveTrial 7565a17), cert seeds 940001-940010, CP alpha 0.0003125 (m 160), production TRUE, test_R FALSE
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+Warning messages:
+1: In system2("git", c("-C", PILOT_ROOT, "rev-parse", "HEAD"), stdout = TRUE) :
+  running command ''git' -C /proj/LAB/USER/e2_ll/e2c/harness/pilot rev-parse HEAD' had status 128
+2: In system2("git", c("-C", PILOT_ROOT, "status", "--porcelain", "--",  :
+  running command ''git' -C /proj/LAB/USER/e2_ll/e2c/harness/pilot status --porcelain -- .' had status 128
+
+== T2 RUN SUMMARY ==
+run PB-sa-1005 phase search_select method sa problem P-B seed 1005 workers 16 wall 13775.6 s
+ledger ok TRUE rows 292 replicates 946000 errors 0 invalid 0; charge rows 19; charge assertions 25
+manifest 4.4: search evaluations 282 (n_evals 282); search replicates 846000 (expected 846000)
+run cost (spent):
+ search selection certification tuning_offset report total_workflow
+ 846000     1e+05             0             0      0         946000
+ evaluations_search alloc_core_h_ledger
+                282            61.20365
+curve cost (charged, final checkpoint):
+ policy checkpoint search selection certification tuning_offset report
+     P0          1 846000     0e+00             0       4948400      0
+ P1-k10          1 846000     1e+05             0       4948400      0
+  P1-k3          1 846000     3e+04             0       4948400      0
+ total_workflow
+        5794400
+        5894400
+        5824400
+job breakdown (watchdog record):
+        search      selection  certification  tuning_offset         report 
+        846000         100000              0              0              0 
+total_workflow 
+        946000 
+P0 : checkpoint 1: selected design not certified in this run (cert not computed) 
+P1-k3 : checkpoint 1: selected design not certified in this run (cert not computed) 
+P1-k10 : checkpoint 1: selected design not certified in this run (cert not computed) 
+T2 RUN DONE
+E2C ENGINE SUMMARY: 292 run_scenarios calls, 292 engine-ok, 0 simulator errors, 0 engine failure(s) (/proj/LAB/USER/e2_ll/e2c/results/jobs/engine/ll_PB-sa-1005_6369901/pid1702493)
+2026-10-23T21:23:04-04:00 [6369901 run PB-sa-1005] record PB-sa-1005 status=complete alloc_core_h=61.230800000 reason=ended under cap
+2026-10-23T21:23:05-04:00 [6369901 run PB-sa-1005] done

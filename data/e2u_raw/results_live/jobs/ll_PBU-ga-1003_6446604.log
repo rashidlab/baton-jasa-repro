@@ -1,0 +1,81 @@
+== ANONCLUSTER PILOT JOB HEADER ==
+  job        ll_PBU-ga-1003_6446604 (slurm 6446604) kind run step ga
+  run        rid=PBU-ga-1003 arm=pair unit=3 cpus=16 alloc=16 dry=0 production=1
+  args       phase=search_select method=ga problem=P-B seed=1003 run_id=PBU-ga-1003 workers=16 n_evals=@NMB@ cert=none config_id=ga-4 tuning_offset=@OB_ga@
+  host       c0411.cluster  start 2026-10-24T12:38:36-04:00  limit 1792892910
+  harness    manifest sha256 d12c134127da4ac1  # source HEAD dd395f13ade4ce175db227169e83961494852a37 branch anoncluster-pilot
+  f0_git     1863cecb928eca56d4e52fe202542630568a5f35
+== JOB ENVIRONMENT (complete; env -i) ==
+  BATON_DISABLE_KSNAP=1
+  HOME=/nas/anoncluster/home/USER
+  LANG=C.UTF-8
+  LD_LIBRARY_PATH=/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/lib:/nas/anoncluster/rhel9/apps/openmpi/5.0.6/gcc12/lib:/nas/anoncluster/rhel9/apps/gcc/12.2.0/lib:/nas/anoncluster/rhel9/apps/gcc/12.2.0/lib64
+  PATH=/nas/anoncluster/rhel9/apps/r/4.5.0/bin:/nas/anoncluster/rhel9/apps/openmpi/5.0.6/gcc12/bin:/nas/anoncluster/rhel9/apps/gcc/12.2.0/bin:/nas/anoncluster/home/USER/bin:/nas/anoncluster/home/USER/.cargo/bin:/usr/share/Modules/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/puppetlabs/bin:/nas/anoncluster/home/USER/quarto-1.4.549/bin:/nas/anoncluster/home/USER/adaptive-trial-bo-paper/quarto-1.4.549/bin:/nas/anoncluster/home/USER/.local/bin
+  PILOT_COMP_LIB=/proj/LAB/USER/pilot_ll/R_libs_comp
+  PILOT_E2C=1
+  PILOT_E2C_ENGINE_DIR=/proj/LAB/USER/e2_ll/e2u/results/jobs/engine/ll_PBU-ga-1003_6446604
+  PILOT_E2C_FREEZE=/proj/LAB/USER/e2_ll/e2u/harness/pilot/e2c/E2C_FREEZE.md
+  PILOT_E2C_M4S=/proj/LAB/USER/e2_ll/harness_verify/R/verify_m4_switch.R
+  PILOT_E2C_P6R=/proj/LAB/USER/e2_ll/harness_p6recert/R/p6r_protocol.R
+  PILOT_E2U=1
+  PILOT_E2U_FREEZE=/proj/LAB/USER/e2_ll/e2u/harness/pilot/e2u/E2U_FREEZE.md
+  PILOT_F0_DIR=/proj/LAB/USER/pilot_ll/f0
+  PILOT_FROZEN_LIB=/proj/LAB/USER/e2_ll/R_libs_verify_m4
+  PILOT_JOB_CLASS=sim
+  PILOT_JOB_CPUS=16
+  PILOT_JOB_NAME=ll_PBU-ga-1003_6446604
+  PILOT_JOB_PID=1524794
+  PILOT_PORT_REGISTRY=/proj/LAB/USER/e2_ll/e2u/results/jobs/ll_PBU-ga-1003_6446604.port_registry
+  PILOT_PRODUCTION=1
+  PILOT_RESULTS=/proj/LAB/USER/e2_ll/e2u/results
+  PILOT_ROOT=/proj/LAB/USER/e2_ll/e2u/harness/pilot
+  R_ENVIRON_USER=/dev/null
+  R_LIBS=/proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER=/proj/LAB/USER/e2_ll/R_libs_verify_m4
+  R_PARALLEL_PORT=11604
+  R_PROFILE_USER=/dev/null
+  SLURM_CPUS_PER_TASK=16
+  TMPDIR=/tmp/pilot_ll_6446604.suDsyH
+  TZ=America/New_York
+2026-10-24T12:38:36-04:00 [6446604 run PBU-ga-1003] driver args: phase=search_select method=ga problem=P-B seed=1003 run_id=PBU-ga-1003 workers=16 n_evals=282 cert=none config_id=ga-4 tuning_offset=4166400.0
+== PILOT R HEADER ==
+  libPaths             /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp:/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/library
+  BATON                0.4.0 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/BATON
+  evolveTrial          0.0.0.9001 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/evolveTrial
+  BATON_DISABLE_KSNAP  1
+  SLURM_CPUS_PER_TASK  16
+  R_PARALLEL_PORT      11604
+  PILOT_JOB_PID        1524794
+  PILOT_JOB_NAME       ll_PBU-ga-1003_6446604
+  PILOT_PRODUCTION     1
+  R_LIBS               /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER          /proj/LAB/USER/e2_ll/R_libs_verify_m4
+  host                 c0411.cluster
+  R                    R version 4.5.0 (2025-04-11)
+  time                 2026-10-24T12:38:37-0400
+E2C ACTIVE: engine P6 + dropout off (evolveTrial 7565a17), cert seeds 940001-940010, CP alpha 0.0003125 (m 160), production TRUE, test_R FALSE
+E2U ACTIVE: raw objective (non-finite -> 1e+06), no Deb penalty / GA postFitness / anchor; P0u only, no re-screen; CP alpha 0.05/30; freeze FROZEN; run PBU-ga-1003
+DRY RUN OK: phase search_select method ga problem P-B seed 1003 workers 16 production TRUE config ga-4; stopped before the first simulator call
+E2C ENGINE SUMMARY: 0 run_scenarios calls, 0 engine-ok, 0 simulator errors, 0 engine failure(s) (/proj/LAB/USER/e2_ll/e2u/results/jobs/engine/ll_PBU-ga-1003_6446604/pid1524854)
+== PILOT R HEADER ==
+  libPaths             /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp:/nas/anoncluster/rhel9/apps/r/4.5.0/lib64/R/library
+  BATON                0.4.0 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/BATON
+  evolveTrial          0.0.0.9001 @ /proj/LAB/USER/e2_ll/R_libs_verify_m4/evolveTrial
+  BATON_DISABLE_KSNAP  1
+  SLURM_CPUS_PER_TASK  16
+  R_PARALLEL_PORT      11604
+  PILOT_JOB_PID        1524794
+  PILOT_JOB_NAME       ll_PBU-ga-1003_6446604
+  PILOT_PRODUCTION     1
+  R_LIBS               /proj/LAB/USER/e2_ll/R_libs_verify_m4:/proj/LAB/USER/pilot_ll/R_libs_comp
+  R_LIBS_USER          /proj/LAB/USER/e2_ll/R_libs_verify_m4
+  host                 c0411.cluster
+  R                    R version 4.5.0 (2025-04-11)
+  time                 2026-10-24T12:38:52-0400
+E2C ACTIVE: engine P6 + dropout off (evolveTrial 7565a17), cert seeds 940001-940010, CP alpha 0.0003125 (m 160), production TRUE, test_R FALSE
+E2U ACTIVE: raw objective (non-finite -> 1e+06), no Deb penalty / GA postFitness / anchor; P0u only, no re-screen; CP alpha 0.05/30; freeze FROZEN; run PBU-ga-1003
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+fatal: not a git repository (or any parent up to mount point /)
+Stopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).
+2026-10-24T21:46:03-04:00 [6446604 run PBU-ga-1003] record PBU-ga-1003 status=killed alloc_core_h=145.915213333 reason=killed at Slurm time limit (USR1 120 s before the limit)

@@ -1,0 +1,6 @@
+"phase","task","design","scenario_id","seed","R","n_rep","power","type1","power_count","type1_count","EN_null","EN_alt","weighted_EN_N","theta_total_n","strict_feasible","mode","dropout","workers","baton_version","wall_s","alloc_core_s","error_flag"
+"selcheck","T15","R24","doublet_triplet_admissible_fut",1480041,10000,10000,0.8153,0.0796,8153,796,68.4388,86.4506,53.6860666666667,92,TRUE,"p6","off",16,"0.4.0",335.961121320724,5375.37794113159,FALSE
+"selcheck","T15","R24","doublet_triplet_admissible_fut",1480042,10000,10000,0.8062,0.0794,8062,794,68.7407,86.2993,53.8370166666667,92,TRUE,"p6","off",16,"0.4.0",444.246744394302,7107.94791030884,FALSE
+"selcheck","T15","R24","doublet_triplet_admissible_fut",1480043,10000,10000,0.8119,0.0809,8119,809,68.6339,86.3145,53.7836166666667,92,TRUE,"p6","off",16,"0.4.0",356.725926160812,5707.614818573,FALSE
+"selcheck","T15","R24","doublet_triplet_admissible_fut",1480044,10000,10000,0.8128,0.0787,8128,787,68.3791,86.2867,53.6562166666667,92,TRUE,"p6","off",16,"0.4.0",397.446547269821,6359.14475631714,FALSE
+"selcheck","T15","R24","doublet_triplet_admissible_fut",1480045,10000,10000,0.8126,0.0777,8126,777,68.1074,86.5188,53.5203666666667,92,TRUE,"p6","off",16,"0.4.0",524.175835847855,8386.81337356567,FALSE

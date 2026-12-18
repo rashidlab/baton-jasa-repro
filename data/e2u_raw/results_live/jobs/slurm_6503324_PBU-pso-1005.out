@@ -1,0 +1,3 @@
+2026-10-24T22:11:03-04:00 [6503324 run PBU-pso-1005] driver args: phase=search_select method=pso problem=P-B seed=1005 run_id=PBU-pso-1005 workers=16 n_evals=282 cert=none config_id=pso-8 tuning_offset=4876400.0
+2026-10-25T03:05:42-04:00 [6503324 run PBU-pso-1005] record PBU-pso-1005 status=complete alloc_core_h=78.555182222 reason=ended under cap
+2026-10-25T03:05:42-04:00 [6503324 run PBU-pso-1005] done

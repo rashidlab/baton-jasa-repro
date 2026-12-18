@@ -1,0 +1,2 @@
+record_id,arm,unit,run_id,workers,wall_s,alloc_core_h,cgroup_core_h,status,cap_core_h,start_epoch,end_epoch,reason,rep_search,rep_selection,rep_certification,rep_tuning_offset,rep_report,rep_total_workflow
+pilot_CERT-PBU-ga-1005_6464885,pair,5,CERT-PBU-ga-1005,19,672.673,3.550218611,2.964469842,complete,13.62,1792882414.471906168,1792883087.144884548,"ended under cap",0,0,100000,0,0,100000

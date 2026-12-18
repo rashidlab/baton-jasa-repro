@@ -1,0 +1,104 @@
+group	field	value_E2	value_E2c	same
+problem	id	"P-B"	"P-B"	TRUE
+problem	scenario_id	"doublet_triplet_admissible_fut"	"doublet_triplet_admissible_fut"	TRUE
+problem	param_names	c("total_n", "eff", "fut", "ev", "beat", "margin", "hr_margin",  "prior_strength", "n_intervals")	c("total_n", "eff", "fut", "ev", "beat", "margin", "hr_margin",  "prior_strength", "n_intervals")	TRUE
+problem	bounds	sha256:c22588a559552704	sha256:c22588a559552704	TRUE
+problem	integer_params	c("total_n", "ev", "n_intervals")	c("total_n", "ev", "n_intervals")	TRUE
+problem	objective_name	"weighted_EN_N"	"weighted_EN_N"	TRUE
+problem	minimize	TRUE	TRUE	TRUE
+problem	constraints_nominal	list(c("power", "type1"), c(">=", "<="), c(0.80000000000000004,  0.10000000000000001))	list(c("power", "type1"), c(">=", "<="), c(0.80000000000000004,  0.10000000000000001))	TRUE
+problem	constraints_search	list(c("power", "type1"), c(">=", "<="), c(0.81154700538379299,  0.088452994616207495))	list(c("power", "type1"), c(">=", "<="), c(0.81154700538379299,  0.088452994616207495))	TRUE
+problem	R_search	3000L	3000L	TRUE
+problem	R_rescreen	10000L	10000L	TRUE
+problem	R_cert	10000L	10000L	TRUE
+problem	workers	16L	16L	TRUE
+problem	f0_sha	"1863cecb928eca56d4e52fe202542630568a5f35"	"1863cecb928eca56d4e52fe202542630568a5f35"	TRUE
+problem	f0_csv	"scenarios/cohortB_multiarm_production.csv"	"scenarios/cohortB_multiarm_production.csv"	TRUE
+problem	trial_type	"multi_arm"	"multi_arm"	TRUE
+problem	baton_n_init	90L	90L	TRUE
+problem	fidelity_levels	c(3000, 5000, 10000)	c(3000, 5000, 10000)	TRUE
+problem	mode	"mc"	"mc"	TRUE
+problem	stored_run (sha256)	"94e131fa13b87ce9f0a42e8b6a2cc6e2"	"94e131fa13b87ce9f0a42e8b6a2cc6e2"	TRUE
+certification	cert_seeds	9001:9005	940001:940010	FALSE
+F0 wrapper closure	accrual_rate	2	2	TRUE
+F0 wrapper closure	arm_names	c("Doublet", "Triplet")	c("Doublet", "Triplet")	TRUE
+F0 wrapper closure	cached_num_workers	16L	16L	TRUE
+F0 wrapper closure	disable_interim_eff_stop	TRUE	TRUE	TRUE
+F0 wrapper closure	exp_arm_name	"Triplet"	"Triplet"	TRUE
+F0 wrapper closure	exp_median	9	9	TRUE
+F0 wrapper closure	fidelity_levels	c(3000, 5000, 10000)	c(3000, 5000, 10000)	TRUE
+F0 wrapper closure	fu_time	120	120	TRUE
+F0 wrapper closure	globals_fidelity	list(c(3000, 5000, 10000), c(0.40000000000000002, 1, 5), "high")	list(c(3000, 5000, 10000), c(0.40000000000000002, 1, 5), "high")	TRUE
+F0 wrapper closure	hr_true	0.67000000000000004	0.67000000000000004	TRUE
+F0 wrapper closure	max_trial_time	72	72	TRUE
+F0 wrapper closure	missing	character(0)	character(0)	TRUE
+F0 wrapper closure	modeling_horizon	24	24	TRUE
+F0 wrapper closure	normalization_bounds	list(80, 170, 24, 136)	list(80, 170, 24, 136)	TRUE
+F0 wrapper closure	ref_arm_name	"Doublet"	"Doublet"	TRUE
+F0 wrapper closure	ref_median	6	6	TRUE
+F0 wrapper closure	required	c("ref_arm_name", "exp_arm_name", "ref_median", "exp_median",  "weibull_shape", "hr_true")	c("ref_arm_name", "exp_arm_name", "ref_median", "exp_median",  "weibull_shape", "hr_true")	TRUE
+F0 wrapper closure	row	sha256:d30d5698354d3587	sha256:d30d5698354d3587	TRUE
+F0 wrapper closure	row_high	NULL	NULL	TRUE
+F0 wrapper closure	row_low	NULL	NULL	TRUE
+F0 wrapper closure	row_med	NULL	NULL	TRUE
+F0 wrapper closure	stopping_structure	"futility_only"	"futility_only"	TRUE
+F0 wrapper closure	stopping_structure_raw	"futility_only"	"futility_only"	TRUE
+F0 wrapper closure	w_alt	0	0	TRUE
+F0 wrapper closure	w_EN	0.5	0.5	TRUE
+F0 wrapper closure	w_N	0.5	0.5	TRUE
+F0 wrapper closure	w_N_raw	0.5	0.5	TRUE
+F0 wrapper closure	w_null	1	1	TRUE
+F0 wrapper closure	w_total_n	0.5	0.5	TRUE
+F0 wrapper closure	weibull_shape	1.3	1.3	TRUE
+F0 wrapper	wrapper body (sha256)	sha256:a13c3907c48345cb	sha256:a13c3907c48345cb	TRUE
+F0 wrapper	convert body (sha256)	sha256:5a3fb027486f0b76	sha256:5a3fb027486f0b76	TRUE
+F0 wrapper	simulate body (sha256)	sha256:9d847ccc0ac4d7ff	sha256:9d847ccc0ac4d7ff	TRUE
+method config	cbo-5 config	list(90L, "latent", 10L, 2000L, "maximin")	list(90L, "latent", 10L, 2000L, "maximin")	TRUE
+method config	cbo-5 grid_n_init	150L	150L	TRUE
+method config	pso-8 config	list("dexp", 32L)	list("dexp", 32L)	TRUE
+method config	pso-8 grid_n_init	NA	NA	TRUE
+method config	ga-4 config	list(30L, 0.90000000000000002, 20L, 20L, 2L, 0.050000000000000003)	list(30L, 0.90000000000000002, 20L, 20L, 2L, 0.050000000000000003)	TRUE
+method config	ga-4 grid_n_init	NA	NA	TRUE
+method config	sa-s3 config	list("SANN", 1L, 10L, 0.10000000000000001)	list("SANN", 1L, 10L, 0.10000000000000001)	TRUE
+method config	sa-s3 grid_n_init	NA	NA	TRUE
+method config	cbo_n_init_for(P-B)	90L	90L	TRUE
+method config	BATON F0-CONF env	c("3000", "5000", "10000", "700", "300", "200", "TRUE", "0.02",  "5,5", "10")	c("3000", "5000", "10000", "700", "300", "200", "TRUE", "0.02",  "5,5", "10")	TRUE
+method config	run_baton_psa defaults (sha256)	sha256:1357cb6089080447	sha256:1357cb6089080447	TRUE
+method config	tuning_grids.yml	"1ee48abaeb6633aefd4b025a8936db6b"	"1ee48abaeb6633aefd4b025a8936db6b"	TRUE
+method config	tuning_grids_ext.yml	"18885207d4e1a015289f0e27544a5f45"	"18885207d4e1a015289f0e27544a5f45"	TRUE
+harness function (sha256)	driver_select	sha256:26b044dd3f7b4ca4	sha256:26b044dd3f7b4ca4	TRUE
+harness function (sha256)	driver_checkpoints	sha256:cbaf92defececeec	sha256:cbaf92defececeec	TRUE
+harness function (sha256)	rescreen_designs	sha256:82e08589019e461c	sha256:82e08589019e461c	TRUE
+harness function (sha256)	build_charges	sha256:3961c4f1d1af3b39	sha256:3961c4f1d1af3b39	TRUE
+harness function (sha256)	check_charges	sha256:dd4aee4be67b11bf	sha256:dd4aee4be67b11bf	TRUE
+harness function (sha256)	driver_search	sha256:90d04d0f2ed70c59	sha256:90d04d0f2ed70c59	TRUE
+harness function (sha256)	certify_mc	sha256:35c564a97f95524c	sha256:35c564a97f95524c	TRUE
+harness function (sha256)	certify_design	sha256:a5e806b7f6a9a91d	sha256:a5e806b7f6a9a91d	TRUE
+harness function (sha256)	certify_all_selected	sha256:bc2f4b204f11091e	sha256:bc2f4b204f11091e	TRUE
+harness function (sha256)	evaluate	sha256:2410fa9dae7466e3	sha256:2410fa9dae7466e3	TRUE
+harness function (sha256)	make_eval_fn	sha256:5c7685bc3afd17af	sha256:5c7685bc3afd17af	TRUE
+harness function (sha256)	run_cbo	sha256:0f1f7760269e0a1a	sha256:0f1f7760269e0a1a	TRUE
+harness function (sha256)	run_pso	sha256:fecb2086c08f1d41	sha256:fecb2086c08f1d41	TRUE
+harness function (sha256)	run_ga	sha256:0d981cdaa19980f9	sha256:0d981cdaa19980f9	TRUE
+harness function (sha256)	run_sa	sha256:bfabe99222002b5f	sha256:bfabe99222002b5f	TRUE
+harness function (sha256)	run_baton_psa	sha256:1357cb6089080447	sha256:1357cb6089080447	TRUE
+harness function (sha256)	baton_decorate	sha256:76793079e5f3eb92	sha256:76793079e5f3eb92	TRUE
+harness function (sha256)	sim_seed	sha256:f8801a724dbeae35	sha256:f8801a724dbeae35	TRUE
+certification	CERT_Z	1.645	1.645	TRUE
+certification	pool_and_classify (sha256)	sha256:e2cac349d60d5094	sha256:9ad1802884636648	FALSE
+fairness fingerprint	bounds	"c22588a5595527048b2e18e1d246c860"	"c22588a5595527048b2e18e1d246c860"	TRUE
+fairness fingerprint	integer_params	"cc5e8bf872fd2d61cf1aba1e52666c9b"	"cc5e8bf872fd2d61cf1aba1e52666c9b"	TRUE
+fairness fingerprint	constraints_search	"ec732a34374798218d608573fe3f5a98"	"ec732a34374798218d608573fe3f5a98"	TRUE
+fairness fingerprint	constraints_nominal	"c22d87c7ad793537cbd8550279e2c1e5"	"c22d87c7ad793537cbd8550279e2c1e5"	TRUE
+fairness fingerprint	objective	"e01cf260ca8d9084c71b7a3ce507e980"	"e01cf260ca8d9084c71b7a3ce507e980"	TRUE
+fairness fingerprint	R_values	"456c903d0901e1761716fb7b5bc50b74"	"456c903d0901e1761716fb7b5bc50b74"	TRUE
+fairness fingerprint	cert_seeds	"f1ee967b9c0fce099b48bbb096639f31"	"ec4c86b08f1024f7ee00dfae73a89647"	FALSE
+fairness fingerprint	cert_rule	"43d7fca6b97db2c7f55ae57df3c58d2c"	"cbcf0c526d9f63a3deba7248535ca91d"	FALSE
+simulator	evolveTrial Version	"0.0.0.9001"	"0.0.0.9001"	TRUE
+simulator	evolveTrial build field (P6RecertEvolveTrialSHA)	"none (422eb40)"	"7565a17c625573d2a697d0d4a85efb2fa6c58ad9"	FALSE
+simulator	evolveTrial M4 patch (VerifyM4PatchMD5)	"none"	"83de2c8b2de1902630eddf00c334b508"	FALSE
+simulator	run_simulation_pure formals	sha256:540d4483328a7cf7	sha256:8cfe22d50e34248d	FALSE
+simulator	run_scenarios formals (as F0 sees them)	c("base_args", "scens", "parallel", "seed", "return_percentiles",  "percentile_probs", "return_variance")	c("base_args", "scens", "parallel", "seed", "return_percentiles",  "percentile_probs", "return_variance")	TRUE
+simulator	engine switches in process	"none"	"M4 off (random_dropout FALSE) + P6 (F 0 -> 6, looks_stop_at_final TRUE), echo per call"	FALSE
+simulator	option evolveTrial.looks_stop_at_final	NA	TRUE	FALSE
+simulator	BATON Version	"0.4.0"	"0.4.0"	TRUE

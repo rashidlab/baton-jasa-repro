@@ -1,0 +1,3 @@
+2026-10-23T13:30:39-04:00 [6330584 run CERT-PB-baton-1005] driver args: phase=certify run_id=PB-baton-1005 workers=19 cert_policy=all
+2026-10-23T13:48:32-04:00 [6330584 run CERT-PB-baton-1005] record CERT-PB-baton-1005 status=complete alloc_core_h=5.640033889 reason=ended under cap
+2026-10-23T13:48:32-04:00 [6330584 run CERT-PB-baton-1005] done

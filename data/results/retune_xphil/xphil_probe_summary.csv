@@ -1,0 +1,8 @@
+"task","base_design","scenario_id","donor_task","search_seed","status","n_warmstart","n_bo","n_gate","n_total","wall_min_ts","gate_N_max","gate_E0N","gate_E1N","gate_power","gate_type1","gate_weighted_EN_N","selcheck_seeds","selcheck_pass","eligible","selected"
+"X03","R25","doublet_triplet_minimax_fut","T11",1540001,"gate_success",3,114,10,127,283.962963060538,90,80.8299,86.0848,0.8217,0.0855,90.3777822767857,"1480051-1480055",5,TRUE,FALSE
+"X04","R25","doublet_triplet_minimax_fut","T17",1560001,"gate_success",3,114,10,127,119.682014191151,90,75.887,85.4559,0.8141,0.0846,90.3553955803571,"1480051-1480055",5,TRUE,FALSE
+"X05","R25","doublet_triplet_minimax_fut","T24",1580001,"gate_success",3,111,10,124,259.540526791414,102,81.4917,96.7296,0.8138,0.0605,102.303210580357,"1480051-1480055",5,TRUE,FALSE
+"X06","R24","doublet_triplet_admissible_fut","T11",1600001,"gate_success",3,114,10,127,174.664944760005,85,71.1131,80.3961,0.8156,0.0946,50.6676611111111,"1480041-1480045",5,TRUE,TRUE
+"X07","R24","doublet_triplet_admissible_fut","T22",1620001,"gate_success",3,114,10,127,96.7065718730291,91,66.9069,83.9082,0.8041,0.0874,52.2978944444444,"1480041-1480045",5,TRUE,FALSE
+"X08","R23","doublet_triplet_H0_fut","T17",1640001,"gate_success",3,114,10,127,140.064702657859,116,59.1186,100.9709,0.815,0.0846,59.215414,"1480031-1480035",5,TRUE,FALSE
+"X09","R23","doublet_triplet_H0_fut","T22",1660001,"gate_success",3,114,10,127,170.795088732243,121,61.3,106.5863,0.8257,0.0666,61.4372222222222,"1480031-1480035",5,TRUE,FALSE

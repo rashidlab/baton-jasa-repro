@@ -1,0 +1,10 @@
+libcheck 2026-10-24T11:35:28-04:00: E2u /proj/LAB/USER/e2_ll/R_libs_verify_m4 vs E2 /proj/LAB/USER/pilot_ll/R_libs_frozen
+package sets equal (177 packages)
+evolveTrial: Version: 0.0.0.9001 P6RecertEvolveTrialSHA: 7565a17c625573d2a697d0d4a85efb2fa6c58ad9 VerifyM4PatchMD5: 83de2c8b2de1902630eddf00c334b508 Built: R 4.5.0; x86_64-pc-linux-gnu; 2026-10-21 16:14:57 UTC; unix 
+<environment: namespace:evolveTrial>
+formals random_dropout/looks_stop_at_final, BATON 0.4.0, both from the E2u library, GA/globpso resolvable: TRUE 
+LIBCHECK: PASS
+LIBCHECK_EXIT=0
+budget OK: spent 0.000 + remaining worst case 0.000 + unit worst case 21.200 = 21.200 <= cap 1500.0 - margin 5.00
+smoke s2: pso 6444772 ga 6444773 sa 6444774 cert-pso 6444775 cert-ga 6444776 cert-sa 6444777; root /proj/LAB/USER/e2_ll/e2u/scratch/smoke_s2; worst case 21.200 core-h
+SMOKE_SUBMIT_EXIT=0

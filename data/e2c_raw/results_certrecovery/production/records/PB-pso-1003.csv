@@ -1,0 +1,2 @@
+record_id,arm,unit,run_id,workers,wall_s,alloc_core_h,cgroup_core_h,status,cap_core_h,start_epoch,end_epoch,reason,rep_search,rep_selection,rep_certification,rep_tuning_offset,rep_report,rep_total_workflow
+pilot_PB-pso-1003_6406254,pair,3,PB-pso-1003,16,11766.344,52.294862222,41.998396239,complete,195.73,1792819483.766538035,1792831250.110365840,"ended under cap",846000,100000,0,0,0,946000

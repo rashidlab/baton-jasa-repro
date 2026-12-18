@@ -1,0 +1,26 @@
+phase certify task T23 design R27 role base scenario doublet_triplet_admissible_N_fut protocol rws seed 1440001 workers 19 smoke_R 0 test_R 0 coerce_theta 1 baton_version 0.4.0
+env BO_LOW_REPS=3000
+env BO_MED_REPS=5000
+env BO_HIGH_REPS=10000
+env BO_BUDGET_S1=700
+env BO_BUDGET_S2=300
+env BO_BUDGET_S3=200
+env BO_N_INIT=90
+env BO_USE_BUFFER=TRUE
+env BO_CONSTRAINT_BUFFER=0.02
+env BO_VALIDATION_TIER_SIZES=5,5
+env BO_VALIDATION_MIN_STOP=10
+env BATON_DISABLE_KSNAP=1
+env BO_SEED=1440001
+env SLURM_CPUS_PER_TASK=19
+weights w_N 0.75 w_EN 0.25 w_null 1.00 w_alt 0.00 objective weighted_EN_N
+normalization_bounds {"bounds_total_n_min":80,"bounds_total_n_max":170,"bounds_EN_min":24,"bounds_EN_max":136}
+BATON 0.4.0 /proj/LAB/USER/e2_ll/R_libs_verify_m4 (requested 0.4.0)
+evolveTrial 0.0.0.9001 P6 7565a17c625573d2a697d0d4a85efb2fa6c58ad9 M4 patch 83de2c8b2de1902630eddf00c334b508 /proj/LAB/USER/e2_ll/R_libs_verify_m4
+F0 /proj/LAB/USER/pilot_ll/f0 git 1863cecb928eca56d4e52fe202542630568a5f35
+md5 6e2a3905c9827523ace6dadb57467027 retune_run.R
+md5 52d2b43cf69feccffeca53a9924d4b80 p6r_protocol.R
+md5 405f7d60e1a4be532821e3ba603227bc verify_m4_switch.R
+md5 1087e3a61c6bcb753c703529eb7d0f8d STAGED.md5
+R_PARALLEL_PORT 14042
+host c151411.cluster job 6184042 start 2026-10-22T08:21:54-0400

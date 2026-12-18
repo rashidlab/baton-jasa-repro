@@ -1,0 +1,8 @@
+"item","problem","class","evidence"
+"pso vs BATON at P0: BATON at least as good at lower cost: a BATON cost-and-quality advantage","P-B","Optimizer behaviour or Genuine finding (trajectory review required; not decided by script)","diff 3.55, pooled MCSE 0.0143, seed-bootstrap SE 1.42, yield 5 vs 4"
+"ga vs BATON at P0: BATON at least as good at lower cost: a BATON cost-and-quality advantage","P-B","Optimizer behaviour or Genuine finding (trajectory review required; not decided by script)","diff 6.234, pooled MCSE 0.0147, seed-bootstrap SE 1.96, yield 5 vs 4"
+"pso vs BATON at P1-k3: BATON at least as good at lower cost: a BATON cost-and-quality advantage","P-B","Optimizer behaviour or Genuine finding (trajectory review required; not decided by script)","diff 3.445, pooled MCSE 0.0139, seed-bootstrap SE 1.17, yield 5 vs 5"
+"ga vs BATON at P1-k3: BATON at least as good at lower cost: a BATON cost-and-quality advantage","P-B","Optimizer behaviour or Genuine finding (trajectory review required; not decided by script)","diff 6.07, pooled MCSE 0.0139, seed-bootstrap SE 1.81, yield 5 vs 5"
+"pso vs BATON at P1-k10: BATON at least as good at lower cost: a BATON cost-and-quality advantage","P-B","Optimizer behaviour or Genuine finding (trajectory review required; not decided by script)","diff 3.445, pooled MCSE 0.0139, seed-bootstrap SE 1.17, yield 5 vs 5"
+"ga vs BATON at P1-k10: BATON at least as good at lower cost: a BATON cost-and-quality advantage","P-B","Optimizer behaviour or Genuine finding (trajectory review required; not decided by script)","diff 6.07, pooled MCSE 0.0139, seed-bootstrap SE 1.81, yield 5 vs 5"
+"sa at P1-k10: 3 of 5 runs certified","P-B","Monte Carlo uncertainty","statuses: certified, unresolved, certified, not certified, certified"

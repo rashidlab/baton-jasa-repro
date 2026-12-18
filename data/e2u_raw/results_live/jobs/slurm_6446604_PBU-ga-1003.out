@@ -1,0 +1,3 @@
+2026-10-24T12:38:36-04:00 [6446604 run PBU-ga-1003] driver args: phase=search_select method=ga problem=P-B seed=1003 run_id=PBU-ga-1003 workers=16 n_evals=282 cert=none config_id=ga-4 tuning_offset=4166400.0
+/var/spool/slurmd/job6446604/slurm_script: line 117: 1524927 Killed                  setsid env -i "${JOBENV[@]}" Rscript "$@" >> "$LOG" 2>&1
+2026-10-24T21:46:03-04:00 [6446604 run PBU-ga-1003] record PBU-ga-1003 status=killed alloc_core_h=145.915213333 reason=killed at Slurm time limit (USR1 120 s before the limit)

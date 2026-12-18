@@ -1,0 +1,2 @@
+"phase","task","design","scenario_id","seed","R","n_rep","power","type1","power_count","type1_count","EN_null","EN_alt","weighted_EN_N","theta_total_n","strict_feasible","mode","dropout","workers","baton_version","wall_s","alloc_core_s","error_flag"
+"certify","T17","R24","doublet_triplet_admissible_fut",900010,10000,10000,0.8118,0.0892,8118,892,63.9637,83.819,50.8262944444444,91,TRUE,"p6","off",19,"0.4.0",92.7830555438995,1762.87805533409,FALSE

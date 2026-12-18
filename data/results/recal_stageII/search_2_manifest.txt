@@ -1,0 +1,23 @@
+scenario cohortB_hybrid_H0_bidir seed 51001 workers 19 smoke_R 0
+env BO_LOW_REPS=3000
+env BO_MED_REPS=5000
+env BO_HIGH_REPS=10000
+env BO_BUDGET_S1=700
+env BO_BUDGET_S2=300
+env BO_BUDGET_S3=200
+env BO_USE_BUFFER=TRUE
+env BO_CONSTRAINT_BUFFER=0.02
+env BO_VALIDATION_TIER_SIZES=5,5
+env BO_VALIDATION_MIN_STOP=10
+env BATON_DISABLE_KSNAP=1
+cohortB_hybrid_H0_bidir w_N 0.01 w_null 1.00 w_alt 0.00
+cohortB_hybrid_minimax_bidir w_N 0.99 w_null 0.50 w_alt 0.50
+cohortB_hybrid_balanced_bidir w_N 0.01 w_null 0.50 w_alt 0.50
+cohortB_hybrid_H1_bidir w_N 0.01 w_null 0.00 w_alt 1.00
+BATON 0.4.0 /proj/LAB/USER/e2_ll/R_libs_verify_m1
+evolveTrial 0.0.0.9001.1 patch d12a0e20901ab56f23b675ea91ed56e9 /proj/LAB/USER/e2_ll/R_libs_verify_m1
+md5 beb254dbc4748ac391f42c32396709cc cohortB_hybrid_recal.csv
+md5 3506aa90f60bcc273cba438760a29912 warm_start.csv
+md5 3d6767acdccd845b0ce1dcb164cb6a1d verify_m1_switch.R
+driver_md5 1ad6bbabd787b29ce08c6f2e09bd210d
+host c151418.cluster job 6102114 start 2026-10-21T17:22:12-0400

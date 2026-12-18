@@ -1,0 +1,2 @@
+2026-10-23T21:20:41-04:00 [6369900 run CERT-PB-sa-1004] driver args: phase=certify run_id=PB-sa-1004 workers=19 cert_policy=all
+2026-10-23T21:20:59-04:00 [6369900 run CERT-PB-sa-1004] record CERT-PB-sa-1004 status=error alloc_core_h=0.017522222 reason=job exit code 6

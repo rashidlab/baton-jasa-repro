@@ -1,0 +1,4 @@
+"method","policy","n_runs","n_complete","n_failure_rows","n_certified","n_unresolved","n_not_certified","yield","n_selected_point_feasible","n_power_below_0.80","median_power_shortfall","max_power_shortfall","n_type1_above_0.10","median_type1_excess","max_type1_excess","n_both_violated","certified_loss_median","certified_loss_min","certified_loss_max","search_frac_point_feasible_median"
+"pso","P0u",5,5,0,0,0,5,"0/5",0,5,0.6114,0.67709,0,NA,NA,0,NA,NA,NA,0.109929078014184
+"ga","P0u",5,5,0,0,0,5,"0/5",0,5,0.5086,0.58575,0,NA,NA,0,NA,NA,NA,0.0567375886524823
+"sa","P0u",5,5,0,0,0,5,"0/5",0,5,0.62589,0.65951,0,NA,NA,0,NA,NA,NA,0

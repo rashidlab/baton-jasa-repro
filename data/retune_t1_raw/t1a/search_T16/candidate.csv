@@ -1,0 +1,2 @@
+"task","design","scenario_id","seed","status","baton_version","theta_json","N_max","power","type1","EN_null","EN_alt","weighted_EN_N","best_objective"
+"T16","R24","doublet_triplet_admissible_fut",1300001,"gate_success","0.4.0","{""total_n"":83,""eff"":0.9508123449379,""fut"":0.497679990081241,""ev"":23,""beat"":1.24859409899451,""margin"":0.489702723526473,""hr_margin"":0.175929612809676,""prior_strength"":0.412769844796485,""n_intervals"":9}",83,0.8058,0.0939,69.7535,78.0552,48.7434166666667,48.7434166666667

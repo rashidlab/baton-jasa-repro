@@ -1,0 +1,15 @@
+item,core_h,serial_wall_h,critical_path_h_16cores,basis,note
+"Scenario A, three designs jointly",99.9165771742,6.21615426970853,2.24492014778985,"measured (core-h, serial); derived (critical path)","7 searches, 35 check seeds, 15 cert seeds"
+B H0-Optimal R23,360.940411098798,22.4012009648482,6.41811059137185,"measured (core-h, serial); derived (critical path)","5 searches, 25 check seeds, 10 cert seeds"
+B Admissible R24,274.394662616385,17.0949787367715,3.77308162437545,"measured (core-h, serial); derived (critical path)","5 searches, 25 check seeds, 10 cert seeds"
+B Minimax R25,366.654640528494,22.8732391607099,9.54027517835299,"measured (core-h, serial); derived (critical path)","5 searches, 25 check seeds, 10 cert seeds"
+R28 (single search),64.6574008043607,3.9954927589496,3.78020755343967,"measured (core-h, serial); derived (critical path)","1 searches, 5 check seeds, 10 cert seeds"
+"R27 (single search, on ledger, not in D.1 table)",36.6631236374378,2.25455804804961,,measured,"1 search, 5 check seeds, 10 cert seeds"
+"Component sum, all 8 designs",1203.22681585968,,,derived,"plan reports 1,203.2 over D.1 rows (see report)"
+"sacct total, Tier 1 ledger jobs",1213.29861111111,,,measured (sacct CPUTimeRAW),"117 jobs, includes 2 smoke jobs and scheduler allocation overhead"
+T1-READOUT ledger total,1213.299,,,measured,T1-READOUT.md section 4
+"Reverted xphil probes X03-X09, search (7)",332.11114988433,20.7569468677707,4.73271605100897,measured (wall x 16 workers),"reported separately, not part of recommended workflow"
+"Reverted xphil probes X03-X09, checks (35 seeds)",33.7096075895098,2.10685047434436,,measured,reported separately
+"Certification, all designs (Tier 1 seeds)",37.0932746221622,1.95227761169275,,measured,"65 seeds, wall x allocated CPUs"
+"Queue wait, Submit to Start, all jobs: median / max h",,0.308611111111111,1.34888888888889,measured (sacct),columns hold median then max wait in hours; partition mix in sacct pull
+"Calendar span, first Submit to last End (h)",,13.4355555555556,,measured (sacct),"includes idle gaps between staged submissions and operator decisions; shared cluster, not cloud"

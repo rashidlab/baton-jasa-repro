@@ -1,0 +1,1599 @@
+---
+title: "BATON: Constrained Bayesian Optimization for Calibrating Adaptive Trials"
+author: Anonymous
+date: last-modified
+abstract: |
+  Calibrating complex Bayesian adaptive trials often requires searching over design parameters, with each candidate design evaluated through computationally expensive Monte Carlo simulations that yield noisy estimates of its operating characteristics. This challenge arose in ADVANCE, a large metastatic breast cancer platform trial requiring prelaunch calibration of multiple subtrials. Each subtrial required calibrating 8–13 interacting design parameters to control type I error, maintain power, and manage sample size, making manual tuning and grid search burdensome. We propose BATON, a framework that formulates adaptive-trial calibration as constrained Bayesian optimization using simulation-estimated objective and constraint values. Prespecified objective weights reflect classical Optimal, Minimax, and Admissible criteria, enabling comparisons of sample-size trade-offs. Gaussian process surrogates model the objective and constraints, accounting for Monte Carlo variance in constraint estimates. A constraint-aware acquisition function uses these surrogates to direct costly simulations toward promising designs. Independent statistical verification certifies designs only when simultaneous confidence limits satisfy the constraints. In comparisons with alternative optimizers for single-arm and randomized survival designs, BATON achieved the lowest observed mean objective among certified designs at comparable simulation budgets. By quantifying sample-size trade-offs, BATON supported timely steering committee selection of the first ADVANCE subtrial design. BATON is available as an R package.
+
+keywords:
+  - Gaussian process
+  - operating characteristics
+  - expected sample size
+  - Monte Carlo simulation
+  - design trade-offs
+format:
+  jasa-pdf:
+    keep-tex: true
+    shift-heading-level-by: 0
+    indent: true
+    include-in-header:
+      text: |
+        % Tighten the (double-spacing-inflated) gap above section headings
+        \usepackage{titlesec}
+        \titlespacing*{\section}{0pt}{8pt plus 2pt minus 2pt}{4pt plus 1pt}
+        \titlespacing*{\subsection}{0pt}{6pt plus 2pt minus 2pt}{3pt plus 1pt}
+        \titlespacing*{\subsubsection}{0pt}{4pt plus 1pt minus 1pt}{2pt plus 1pt}
+        % Let figures share a page with text instead of taking a whole float page
+        \renewcommand{\topfraction}{0.95}
+        \renewcommand{\bottomfraction}{0.95}
+        \renewcommand{\textfraction}{0.05}
+        \renewcommand{\floatpagefraction}{0.9}
+        % Slightly compress inter-reference spacing to stay within the 35-page limit
+        % (content-neutral; body remains double-spaced). Deferred until natbib loads.
+        \AtBeginDocument{\setlength{\bibsep}{3pt plus 1pt minus 1pt}}
+    journal:
+      blinded: true
+  jasa-html: default
+bibliography: references.bib
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+# Load required packages
+suppressPackageStartupMessages({
+  if (requireNamespace("tidyverse", quietly = TRUE)) {
+    library(tidyverse)
+  } else {
+    library(dplyr); library(ggplot2); library(tibble); library(tidyr)
+    library(readr); library(purrr); library(stringr); library(forcats)
+  }
+})
+library(knitr)
+
+# =============================================================================
+# LOAD ALL RESULTS DATA
+# =============================================================================
+
+# Design Philosophy Comparison (Tables 5-6): heritage-faithful framing
+# Main text uses futility-only Simon Optimal/Minimax + Jung Admissible variants
+# (Simon 1989, Jung 2004). Fleming and Alt-Optimal use bidirectional stopping
+# per their original authors (Fleming 1982, Mander-Thompson 2010) and appear
+# in Supplementary Appendix as sensitivity comparison.
+philosophy_df <- read_csv("../results/design_philosophy/philosophy_comparison_heritage.csv",
+                          show_col_types = FALSE)
+
+# Single-arm results (Scenario A - TNBC strong effect HR=0.42, null median=3.8mo)
+# Heritage-faithful main text shows 3 canonical philosophies (Optimal, Admissible
+# w_N=0.5, Minimax) under futility-only stopping. Admissible-EN and Admissible-N
+# variants are reported as sensitivity on the admissible weight in Supplementary Appendix D.4.
+singlearm_results <- philosophy_df %>%
+  filter(trial_type == "single_arm", paper_section == "main",
+         grepl("^cohortA", scenario_id),
+         philosophy %in% c("optimal", "admissible", "minimax")) %>%
+  arrange(EN_null)
+
+# Multi-arm results (Doublet vs Triplet, Scenario B HR=0.67)
+# Same 3-philosophy filter: Optimal, Admissible (w_N=0.5), Minimax.
+multiarm_results <- philosophy_df %>%
+  filter(trial_type == "multi_arm", paper_section == "main",
+         philosophy %in% c("optimal", "admissible", "minimax")) %>%
+  arrange(EN_null)
+
+# -----------------------------------------------------------------------------
+# Historical P6 verification of the 10 submitted designs (the simulation package 7565a17, protocol analysis
+# rule, with the unintended dropout; 5 seeds x R = 10,000 per hypothesis, n = 50,000 pooled).
+# Kept only for the historical fresh-seed guards below; Tables 3-4 no longer read it.
+# Read in place (same convention as the Supplementary Appendix A.2.4 chunk); new code uses base R.
+# -----------------------------------------------------------------------------
+.p6_dir <- "../docs/reviews/jasa_round1/p6-reported-results"
+p6_designs <- read.csv(file.path(.p6_dir, "p6rep_R10k_summary_designs.csv"),
+                       stringsAsFactors = FALSE)
+stopifnot(nrow(p6_designs) == 10, all(p6_designs$certified),
+          all(p6_designs$n_pooled == 50000),
+          !any(grepl("cbo", tolower(c(p6_designs$sid, p6_designs$label)))))
+
+# SOURCE OF THE TABLES 3-4 VALUES (PI rulings 2026-10-22a and 2026-10-26d): certification of the
+# final recalibrated designs on the corrected simulator. All eight are the Tier 1 designs, Scenario B
+# Admissible R24 = T17 (ruling 2026-10-26d). results/retune_xphil/final_summary_designs.csv is written by
+# FINAL_R24_SOURCE=t1 scripts/build_final_designs.R from the per-seed certification rows and checked
+# here against the committed Tier 1 readout (results/retune_t1/t1_cert_designs.csv). Families: F1p
+# (R01-R03, R23-R25, m = 24) and F2p (R27, R28, m = 4). Scenario A: 5 seeds, Scenario B: 10 seeds,
+# R = 10,000 each. Base R.
+t34_file <- "../results/retune_xphil/final_summary_designs.csv"
+t1_all <- read.csv(t34_file, stringsAsFactors = FALSE)
+.t1_ref <- read.csv("../results/retune_t1/t1_cert_designs.csv", stringsAsFactors = FALSE)
+stopifnot(t1_all$task[t1_all$design == "R24"] == "T17", all(t1_all$stage == "tier1"),
+          identical(t1_all$task, .t1_ref$task[match(t1_all$design, .t1_ref$design)]))
+stopifnot(nrow(t1_all) == 8, identical(t1_all$design, .t1_ref$design),
+          all(t1_all$certified), all(.t1_ref$verdict == "certified"),
+          all(t1_all$n_pooled == round(.t1_ref$n_pooled)),
+          all(t1_all$power_count == round(.t1_ref$power * .t1_ref$n_pooled)),
+          all(t1_all$type1_count == round(.t1_ref$type1 * .t1_ref$n_pooled)),
+          max(abs(t1_all$E0N - .t1_ref$E0N)) < 1e-9,
+          !any(grepl("cbo", tolower(t1_all$sid))))
+# Minimax-only e_min floor of the Scenario A search (pilot/retune/R/retune_run.R, runbook 6.1), and the
+# Admissible design it excludes (ruling 22d addendum)
+.rr <- grep("cohortA_minimax_fut.*B1\\$ev <- c\\(", readLines("../pilot/retune/R/retune_run.R"), value = TRUE)
+stopifnot(length(.rr) == 1)
+mm_ev_lo <- as.integer(sub(".*B1\\$ev <- c\\(([0-9]+),.*", "\\1", .rr))
+.t1d <- read.csv("../results/retune_t1/t1_summary_designs.csv", stringsAsFactors = FALSE)
+adm_ev_a <- .t1d$ev[.t1d$design == "R02"]; mm_ev_a <- .t1d$ev[.t1d$design == "R03"]
+stopifnot(length(adm_ev_a) == 1, adm_ev_a < mm_ev_lo, mm_ev_a >= mm_ev_lo)
+t34_designs <- t1_all[t1_all$sid %in% c(singlearm_results$scenario_id,
+                                        multiarm_results$scenario_id), ]
+stopifnot(nrow(t34_designs) == 6,
+          setequal(t34_designs$design, c("R01", "R02", "R03", "R23", "R24", "R25")))
+t34_family_m <- unique(t34_designs$m_family)
+stopifnot(length(t34_family_m) == 1)
+# One Bonferroni family over the 16 power and type I error statements of the eight Tier 1 designs at the
+# conservative per-comparison level 0.05/28 (PI ruling 2026-10-27c, item 3; 28 = 24 + 4, the two family
+# sizes fixed before certification). Limits from results/retune_xphil/c2_m28_limits.csv
+# (scripts/c2_m28_recalc.R), checked against the stored pooled counts and recomputed here.
+c2 <- read.csv("../results/retune_xphil/c2_m28_limits.csv", stringsAsFactors = FALSE)
+c2_m <- 28L
+.c2_a <- 0.05 / c2_m
+.c2_pw <- c2$quantity == "power_LL"
+.c2_t1 <- c2$quantity == "type1_UL"
+.c2_rec <- ifelse(.c2_pw, qbeta(.c2_a, c2$count, c2$n - c2$count + 1),
+                  qbeta(1 - .c2_a, c2$count + 1, c2$n - c2$count))
+stopifnot(nrow(c2) == 16, sum(.c2_pw) == 8, sum(.c2_t1) == 8, setequal(c2$design, t1_all$design),
+          all(table(c2$design) == 2), all(c2$certified_m28),
+          sum(tapply(c2$orig_m, c2$family_origin, unique)) == c2_m,
+          max(abs(.c2_rec - c2$limit_m28)) < 1e-12,
+          all(c2$count[.c2_pw] == t1_all$power_count[match(c2$design[.c2_pw], t1_all$design)]),
+          all(c2$count[.c2_t1] == t1_all$type1_count[match(c2$design[.c2_t1], t1_all$design)]),
+          all(c2$n == t1_all$n_pooled[match(c2$design, t1_all$design)]))
+c2_lim <- function(d, q) { v <- c2$limit_m28[c2$design == d & c2$quantity == q]; stopifnot(length(v) == 1); v }
+# Table 4's additional balanced-weight design (#28, a single search, no heritage table row)
+t4_r28 <- t1_all[t1_all$design == "R28", ]
+stopifnot(nrow(t4_r28) == 1, t4_r28$task == "T24", t4_r28$sid == "doublet_triplet_balanced_fut")
+
+# Overlay the Tier 1 values onto the table data frames (recalibrated designs bring their own
+# N_max). Columns of the heritage rows not overlaid here are not printed in Tables 3-4.
+.t1_overlay <- function(df) {
+  m <- match(df$scenario_id, t34_designs$sid)
+  stopifnot(!anyNA(m))
+  df$n_max <- t34_designs$N_max[m]
+  df$power <- t34_designs$power[m]; df$type1 <- t34_designs$type1[m]
+  df$EN_null <- t34_designs$E0N[m]; df$EN_alt <- t34_designs$E1N[m]
+  df$EN_null_mcse <- t34_designs$E0N_mcse[m]
+  df$n_p6 <- t34_designs$n_pooled[m]
+  df$type1_UL_sim_p6 <- t34_designs$type1_UL_sim[m]
+  df$power_LL_sim_t1 <- t34_designs$power_LL_sim[m]
+  df$ev_t1 <- t34_designs$ev[m]
+  df$n_seeds_t1 <- t34_designs$n_seeds[m]
+  df$seeds_t1 <- t34_designs$seeds[m]
+  df$design_t1 <- t34_designs$design[m]
+  df
+}
+singlearm_results <- .t1_overlay(singlearm_results)
+multiarm_results  <- .t1_overlay(multiarm_results)
+stopifnot(nrow(singlearm_results) == 3, nrow(multiarm_results) == 3)
+# Caption sentence on the source of the Tables 3-4 values, per table (seeds and R differ)
+t34_cap_src <- function(df) {
+  k <- unique(df$n_seeds_t1); n <- unique(df$n_p6); s <- unique(df$seeds_t1)
+  stopifnot(length(k) == 1, length(n) == 1, length(s) == 1)
+  paste0("Point estimates from verification at seeds not used in search or pre-certification selection (",
+         .num_word(k), " seeds, $R = ", format(n, big.mark = "{,}"),
+         "$ pooled per hypothesis; Section 3.4).")
+}
+t34_report_txt <- "and Tables 3 and 4 report it."
+# Verification replicates per hypothesis for the Tables 3-4 captions (one value per table)
+t34_cap_R <- function(df) {
+  n <- unique(df$n_p6); stopifnot(length(n) == 1)
+  format(n, big.mark = "{,}")
+}
+t1_cert_seed_txt <- paste0(sub("-", "--", unique(singlearm_results$seeds_t1)), " for Table 3, ",
+                           sub("-", "--", unique(multiarm_results$seeds_t1)), " for Table 4")
+stopifnot(length(unique(singlearm_results$seeds_t1)) == 1, length(unique(multiarm_results$seeds_t1)) == 1)
+
+# Range of the Tier 1 E0[N] Monte Carlo standard errors, for the table footnotes
+
+# Dominance on (N_max, E0[N]) as defined in Section 2.4 (definition unchanged). Guards for the
+# relations the text states (rulings 2026-10-22a and 26d): Scenario A Admissible weakly dominates
+# Minimax (tie on N_max) and H0-Optimal trades with Admissible; no Scenario B table design dominates
+# another; for Supplementary Appendix D.4, R25 (Minimax) dominates R27, R28 dominates R25, and R28 does not
+# dominate R24 (T17, smaller E0[N]).
+.dominates <- function(a, b) a$N_max <= b$N_max && a$E0N <= b$E0N && (a$N_max < b$N_max || a$E0N < b$E0N)
+.t1d <- function(d) t1_all[t1_all$design == d, ]
+stopifnot(.dominates(.t1d("R02"), .t1d("R03")), .t1d("R02")$N_max == .t1d("R03")$N_max,
+          !.dominates(.t1d("R01"), .t1d("R02")), !.dominates(.t1d("R02"), .t1d("R01")),
+          !.dominates(.t1d("R01"), .t1d("R03")), !.dominates(.t1d("R03"), .t1d("R01")),
+          !any(outer(c("R23", "R24", "R25"), c("R23", "R24", "R25"), Vectorize(function(a, b)
+            a != b && .dominates(.t1d(a), .t1d(b))))),
+          .dominates(.t1d("R25"), .t1d("R27")),
+          !.dominates(.t1d("R28"), .t1d("R24")), !.dominates(.t1d("R24"), .t1d("R28")),
+          .dominates(.t1d("R28"), .t1d("R25")))
+# Section 4.2: Minimax weights N_max more than Admissible and weights the average of E0[N] and E1[N],
+# Admissible weights E0[N] only (closure weights from the certification manifests)
+.crit <- read.csv("../results/retune_xphil/scenB_criteria.csv", stringsAsFactors = FALSE)
+# Section 3.2 states that the as-run normalization changes the effective weights by at most 0.06
+# (Supplementary Appendix C.2). Scenario B bounds from .crit; Scenario A bounds [30, 120] (Table 1), w_N = 0.5.
+.wN_eff <- function(w, lo, hi) ifelse(w %in% c(0, 1), w,
+  (w / (hi - lo)) / ((w / (hi - lo)) + (1 - w) / (0.8 * hi - 0.3 * lo)))
+stopifnot(max(abs(c(.wN_eff(as.numeric(.crit$w_N), .crit$bounds_total_n_min, .crit$bounds_total_n_max) -
+                      as.numeric(.crit$w_N), .wN_eff(0.5, 30, 120) - 0.5))) < 0.06)
+.cw <- function(d, k) .crit[[k]][.crit$design == d]
+stopifnot(.cw("R25", "w_N") > .cw("R24", "w_N"), .cw("R25", "w_null") == 0.5, .cw("R25", "w_alt") == 0.5,
+          .cw("R24", "w_null") == 1, .cw("R24", "w_alt") == 0)
+# Supplementary Appendix D.4 balanced-weight design R28 (out of Table 4 and Section 4.2 since 2026-10-30): R28 weights E0[N] and E1[N]
+# equally; among the three primary criteria H0-Optimal has the smallest E0[N] and Minimax the smallest
+# N_max; #28 has a smaller N_max and E0[N] than Minimax, and a smaller N_max but a larger E0[N] than Admissible
+stopifnot(.cw("R28", "w_null") == 0.5, .cw("R28", "w_alt") == 0.5, .cw("R28", "w_N") < .cw("R24", "w_N"),
+          .t1d("R23")$E0N < min(.t1d("R24")$E0N, .t1d("R25")$E0N),
+          .t1d("R25")$N_max < min(.t1d("R23")$N_max, .t1d("R24")$N_max),
+          .t1d("R28")$N_max < .t1d("R25")$N_max, .t1d("R28")$E0N < .t1d("R25")$E0N,
+          .t1d("R28")$N_max < .t1d("R24")$N_max, .t1d("R28")$E0N > .t1d("R24")$E0N)
+
+
+# Comparator-paragraph objects (values only; cBO filtered, ruling 34.2).
+.cmp_dir <- "../docs/reviews/jasa_round1"
+.read_noncbo <- function(f) {
+  x <- read.csv(file.path(.cmp_dir, f), stringsAsFactors = FALSE)
+  x <- x[x$method != "cbo", , drop = FALSE]
+  stopifnot(!any(x$method == "cbo"))
+  x
+}
+# Simon benchmark: BATON, PSO, GA, SANN, random (5 methods; 15 runs each)
+simon_rg <- .read_noncbo("pilot-simon-corrected/simon_manuscript_rowgroup.csv")
+stopifnot(nrow(simon_rg) == 5,
+          setequal(simon_rg$method, c("baton", "pso", "ga", "sa", "random")))
+simon_n_recovered <- setNames(as.integer(sub("/.*", "", simon_rg$optimum_recovered)),
+                              simon_rg$method)
+simon_n_runs <- unique(as.integer(sub(".*/", "", simon_rg$optimum_recovered)))
+simon_n_feasible <- setNames(as.integer(sub("/.*", "", simon_rg$feasible_yield)),
+                             simon_rg$method)
+stopifnot(length(simon_n_runs) == 1)
+# Scenario B (P-B) E2c primary analysis: the optimizer comparison on the corrected simulator
+# (the simulation package 7565a17 with the dropout switched off, protocol analysis rule; PI ruling 2026-10-24,
+# readout e2c-primary-analysis-2026-10-24/, recovered runs PB-sa-1004 and PB-pso-1003 joined).
+# Primary selection policy P1-k10 (top-10 re-screen at R = 10,000), fixed in the pilot manifest on
+# 2026-10-17 before any certification outcome; P0 and P1-k3 are secondary (Supplementary Appendix D.6).
+# The historical-simulator comparison (E2) is reported in Supplementary Appendix D.6.5 only.
+e2c_pol <- "P1-k10"
+.e2c <- "e2c-primary-analysis-2026-10-24/"
+.m4 <- c("baton", "pso", "ga", "sa")
+e2c_summary <- .read_noncbo(paste0(.e2c, "summary.csv"))
+e2c_runpol  <- .read_noncbo(paste0(.e2c, "run_policy.csv"))
+stopifnot(nrow(e2c_summary) == 13, nrow(e2c_runpol) == 65, setequal(e2c_summary$method, .m4))
+e2c_pb_p1 <- e2c_summary[e2c_summary$problem == "P-B" & e2c_summary$policy == e2c_pol, ]
+stopifnot(nrow(e2c_pb_p1) == 4, setequal(e2c_pb_p1$method, .m4))
+e2c_pb_p1 <- e2c_pb_p1[match(.m4, e2c_pb_p1$method), ]
+e2c_yield <- setNames(as.integer(sub("/.*", "", e2c_pb_p1$yield)), .m4)
+e2c_n_runs <- unique(e2c_pb_p1$n_runs)
+# Run-level status counts (P1-k10) must equal the summary yields; unresolved and not certified kept apart
+.rp1 <- e2c_runpol[e2c_runpol$policy == e2c_pol, ]
+e2c_cert  <- sapply(.m4, function(m) sum(.rp1$method == m & .rp1$status == "certified"))
+e2c_unres <- sapply(.m4, function(m) sum(.rp1$method == m & .rp1$status == "unresolved"))
+e2c_notc  <- sapply(.m4, function(m) sum(.rp1$method == m & .rp1$status == "not certified"))
+stopifnot(length(e2c_n_runs) == 1, all(table(.rp1$method)[.m4] == e2c_n_runs),
+          all(e2c_cert == e2c_yield), all(e2c_unres == e2c_pb_p1$n_unresolved),
+          all(e2c_cert + e2c_unres + e2c_notc == e2c_n_runs))
+# Mean certified loss [range] over certified runs (per-run certified objectives), with n = certified
+# runs contributing; the range is checked against the readout's median [range] string
+.parse_mr <- function(s) as.numeric(strsplit(gsub("\\[|\\]|,", "", s), " ")[[1]])
+.cobj <- function(rp, m) rp$certified_objective[rp$method == m & rp$status == "certified"]
+e2c_mean <- sapply(.m4, function(m) mean(.cobj(.rp1, m)))
+e2c_rng <- lapply(setNames(.m4, .m4), function(m) range(.cobj(.rp1, m)))
+stopifnot(all(sapply(.m4, function(m) length(.cobj(.rp1, m))) == e2c_cert),
+          all(abs(unlist(e2c_rng) - unlist(lapply(e2c_pb_p1$certified_objective_median_range,
+                                                  function(s) .parse_mr(s)[2:3]))) < 0.01))
+# Mean loss differences (comparator minus BATON, certified runs), seed-bootstrap SE
+e2c_cmp <- .read_noncbo(paste0(.e2c, "comparisons.csv"))
+e2c_cmp_p1 <- e2c_cmp[e2c_cmp$problem == "P-B" & e2c_cmp$policy == e2c_pol, ]
+stopifnot(nrow(e2c_cmp_p1) == 3, setequal(e2c_cmp_p1$method, c("pso", "ga", "sa")))
+e2c_loss_diff    <- setNames(e2c_cmp_p1$diff_obj, e2c_cmp_p1$method)
+e2c_loss_diff_se <- setNames(e2c_cmp_p1$seed_boot_se, e2c_cmp_p1$method)
+# Matched-budget cost (search, re-screening and certification replicates on P-B) and
+# tuning-inclusive cost (adds the comparators' tuning offsets), read separately, never merged
+e2c_cost_ord <- .read_noncbo(paste0(.e2c, "cost_ordering_target_problem.csv"))
+e2c_cost_ord_p1 <- e2c_cost_ord[e2c_cost_ord$problem == "P-B" & e2c_cost_ord$policy == e2c_pol, ]
+e2c_cost_tun <- .read_noncbo(paste0(.e2c, "cost_ordering.csv"))
+e2c_cost_tun_p1 <- e2c_cost_tun[e2c_cost_tun$problem == "P-B" & e2c_cost_tun$policy == e2c_pol, ]
+stopifnot(nrow(e2c_cost_ord_p1) == 3, nrow(e2c_cost_tun_p1) == 3,
+          all(e2c_cost_ord_p1$C_A_min == e2c_cost_ord_p1$C_A_max),
+          all(e2c_cost_tun_p1$C_A_min == e2c_cost_tun_p1$C_A_max))
+e2c_cost_cmp  <- setNames(e2c_cost_ord_p1$C_A_min, e2c_cost_ord_p1$method)[c("pso", "ga", "sa")]
+e2c_cost_bat  <- c(unique(e2c_cost_ord_p1$C_BATON_min), unique(e2c_cost_ord_p1$C_BATON_max))
+e2c_cost_tcmp <- setNames(e2c_cost_tun_p1$C_A_min, e2c_cost_tun_p1$method)[c("pso", "ga", "sa")]
+stopifnot(length(e2c_cost_bat) == 2, length(unique(e2c_cost_cmp)) == 1)
+# BATON's lowest mean certified loss under every evaluated selection policy (P0, P1-k3, P1-k10),
+# means over each policy's certified runs
+e2c_pols <- c("P0", "P1-k3", "P1-k10")
+e2c_bat_first <- sapply(e2c_pols, function(p) {
+  rp <- e2c_runpol[e2c_runpol$problem == "P-B" & e2c_runpol$policy == p, ]
+  mn <- sapply(.m4, function(m) mean(.cobj(rp, m)))
+  stopifnot(!anyNA(mn))
+  names(mn)[which.min(mn)] == "baton" && sum(mn == min(mn)) == 1
+})
+# Scenario A (P-SA) comparison, Supplementary Appendix D.6.2: per-run certified designs under P1-k10 from
+# results/comparators (scripts/summarize_scenA_comparators.R). Comparators family F7d, BATON family F7.
+scA_cmp <- read.csv("../results/comparators/scenA_F7d_summary.csv", stringsAsFactors = FALSE)
+scA_bat <- read.csv("../results/comparators/scenA_F7_baton_summary.csv", stringsAsFactors = FALSE)
+scA <- rbind(scA_bat, scA_cmp)
+.m5 <- c("baton", "pso", "ga", "sa", "random")
+stopifnot(nrow(scA_bat) == 5, nrow(scA_cmp) == 20, setequal(scA$method, .m5),
+          all(table(scA$method)[.m5] == 5), all(scA$policy == e2c_pol))
+scA_cert <- sapply(.m5, function(m) sum(scA$method == m & scA$status == "certified"))
+scA_mean <- sapply(.m5, function(m) mean(scA$loss[scA$method == m & scA$status == "certified"]))
+# Worst and best certified run per method on Scenario A, and the worst certified run per method on
+# Scenario B (.rp1, primary policy); claims of the text (PI ruling 2026-11-01): BATON has the lowest
+# worst-run loss on both problems and PSO's best Scenario A run exceeds BATON's worst.
+scA_worst <- sapply(.m5, function(m) max(scA$loss[scA$method == m & scA$status == "certified"]))
+scA_best  <- sapply(.m5, function(m) min(scA$loss[scA$method == m & scA$status == "certified"]))
+e2c_worst <- sapply(.m4, function(m) max(.rp1$certified_objective[.rp1$method == m & .rp1$status == "certified"]))
+stopifnot(names(which.min(scA_worst)) == "baton", names(which.min(e2c_worst)) == "baton",
+          scA_best["pso"] > scA_worst["baton"])
+# SANN runs without a certified design across both problems, and SANN's worst certified Scenario A run
+sa_uncert_both <- sum(scA$method == "sa" & scA$status != "certified") +
+  sum(.rp1$method == "sa" & .rp1$status != "certified")
+sa_runs_both <- sum(scA$method == "sa") + sum(.rp1$method == "sa")
+# Seed-paired SANN against BATON on Scenario A (same search seed), as the supplement's f7a-data chunk:
+# SANN lower on four seeds, and its one higher-loss run is its worst certified run
+.scA_sa <- scA[scA$method == "sa", ]; .scA_sa <- .scA_sa[order(.scA_sa$seed), ]
+.scA_bt <- scA[scA$method == "baton", ]; .scA_bt <- .scA_bt[order(.scA_bt$seed), ]
+stopifnot(identical(.scA_sa$seed, .scA_bt$seed), all(.scA_sa$status == "certified"),
+          all(.scA_bt$status == "certified"))
+scA_sa_lower <- sum(.scA_sa$loss < .scA_bt$loss)
+scA_sa_n <- nrow(.scA_sa)
+stopifnot(scA_sa_lower == 4, scA_sa_n == 5,
+          .scA_sa$loss[.scA_sa$loss >= .scA_bt$loss] == scA_worst[["sa"]])
+# Certification of the Scenario A selections under simultaneous limits (Supplementary Appendices D.1 and D.6.2).
+# Column status is the stored result of the verification rule fixed before the runs (pilot/R/certify.R:
+# pointwise one-sided 95% normal bounds at the pooled counts), under which every run passed; the scA_*
+# objects above use it. status_sim applies exact one-sided Clopper-Pearson limits to the same pooled
+# counts, simultaneous over the two statements of each of the 25 selected designs (family of 50, level
+# 0.05/50). The counts are the stored estimates times the pooled replicates and must be integers.
+.scA_kp <- scA$power * scA$cert_N; .scA_kt <- scA$type1 * scA$cert_N
+stopifnot(max(abs(.scA_kp - round(.scA_kp)), abs(.scA_kt - round(.scA_kt))) < 1e-6)
+.scA_kp <- round(.scA_kp); .scA_kt <- round(.scA_kt)
+scA_fam <- 2L * nrow(scA)
+scA$lo_sim <- qbeta(0.05 / scA_fam, .scA_kp, scA$cert_N - .scA_kp + 1)
+scA$hi_sim <- qbeta(1 - 0.05 / scA_fam, .scA_kt + 1, scA$cert_N - .scA_kt)
+scA$status_sim <- ifelse(scA$lo_sim >= 0.80 & scA$hi_sim <= 0.10, "certified",
+                         ifelse(scA$power >= 0.80 & scA$type1 <= 0.10, "unresolved", "not certified"))
+.scAs <- function(f) sapply(.m5, function(m) f(scA$loss[scA$method == m & scA$status_sim == "certified"]))
+scAs_cert <- .scAs(length); scAs_mean <- .scAs(mean); scAs_worst <- .scAs(max); scAs_best <- .scAs(min)
+.scA_un <- scA[scA$status_sim != "certified", ]
+sa_uncert_both_sim <- sum(scA$method == "sa" & scA$status_sim != "certified") +
+  sum(.rp1$method == "sa" & .rp1$status != "certified")
+# Closing sentence of the comparative evaluation (Section 4.3). BATON, PSO and GA are certified in every
+# search of both survival-design problems, BATON's mean objective value among certified designs is lower
+# than PSO's and GA's by the same whole number in both problems, and SANN's mean is closer to BATON's
+# than PSO's is in both.
+cmp_gap_A <- scAs_mean[c("pso", "ga", "sa")] - scAs_mean[["baton"]]
+cmp_gap_B <- e2c_loss_diff[c("pso", "ga", "sa")]
+stopifnot(all(scAs_cert[c("baton", "pso", "ga")] == scA_sa_n),
+          all(e2c_cert[c("baton", "pso", "ga")] == e2c_n_runs),
+          all(round(cmp_gap_A[c("pso", "ga")]) == round(cmp_gap_B[c("pso", "ga")])),
+          cmp_gap_A[["sa"]] > 0, cmp_gap_B[["sa"]] > 0,
+          cmp_gap_A[["sa"]] < cmp_gap_A[["pso"]], cmp_gap_B[["sa"]] < cmp_gap_B[["pso"]])
+cmp_gap <- round(cmp_gap_B[c("pso", "ga")])
+# Claims of Section 4.3: one run is not certified under the simultaneous limits, an SANN run that is
+# unresolved and has the lowest loss of the comparison; the other methods certify every run; BATON has
+# the lowest mean and the lowest worst-run certified loss, SANN the next lowest mean; PSO's best certified
+# run exceeds BATON's worst; SANN's one higher-loss run is certified
+stopifnot(scA_fam == 50, nrow(.scA_un) == 1, .scA_un$method == "sa", .scA_un$status_sim == "unresolved",
+          .scA_un$loss == min(scA$loss), all(scAs_cert[c("baton", "pso", "ga", "random")] == 5),
+          scAs_cert[["sa"]] == 4, names(sort(scAs_mean))[1:2] == c("baton", "sa"),
+          names(which.min(scAs_worst)) == "baton", scAs_best["pso"] > scAs_worst["baton"],
+          scAs_worst[["sa"]] == scA_worst[["sa"]], sa_uncert_both_sim == sa_uncert_both + 1)
+scA_un_loss <- .scA_un$loss; scA_un_power <- .scA_un$power; scA_un_lo <- .scA_un$lo_sim
+# Section 4.3: the SANN design that did not attain certification is one of the SANN designs with a lower
+# objective value than BATON (it is below every BATON design)
+stopifnot(.scA_un$loss < min(.scA_bt$loss))
+# Tuning replicates per comparator run on both problems (BATON and random search had none)
+scA_tun <- unique(scA$tuning_offset[scA$method %in% c("pso", "ga", "sa")])
+cmp_tun_rng <- range(c(scA_tun, e2c_runpol$tuning_offset[e2c_runpol$method %in% c("pso", "ga", "sa")]))
+# W4 directory (Simon run-level summary below)
+.w4 <- "../docs/reviews/jasa_round1/rev2-now/w4/"
+# Simon benchmark, W4 run-level summary (corrected certification definition: the design selected
+# at the final checkpoint is certified; analysis_simon_corrected.R lines 3-7).
+simon_w4 <- read.csv(paste0(.w4, "f7_simon.csv"), stringsAsFactors = FALSE)
+simon_w4 <- simon_w4[simon_w4$method != "cbo", ]
+stopifnot(!any(simon_w4$method == "cbo"), nrow(simon_w4) == 15)
+
+# Reproducibility data (Table 7)
+reproducibility_df <- read_csv("../results/validation/reproducibility_10runs.csv",
+                               show_col_types = FALSE)
+
+# Simon benchmark comparison
+simon_summary <- read_csv("../results/validation/multiscenario_simon_summary.csv",
+                          show_col_types = FALSE)
+
+# Ablation study (BATON vs Random vs Grid)
+ablation_file <- "../results/ablation/ablation_summary.csv"
+if (!file.exists(ablation_file)) {
+  stop("Required data file missing: ", ablation_file)
+}
+ablation_df <- read_csv(ablation_file, show_col_types = FALSE)
+
+# NOTE: het_ablation CSV no longer loaded, heteroskedastic advantage
+# now cited from literature (Binois et al., 2018), not synthetic data.
+
+# Pareto frontier summary stats (for inline references)
+pareto_n_feasible <- nrow(read_csv("../results/validation/simon_all_feasible.csv",
+                                    show_col_types = FALSE))
+
+# Random search analysis (2,000 configurations)
+random_search_summary <- read_csv("../results/validation/random_search_summary.csv",
+                                   show_col_types = FALSE)
+
+
+# Seamless SA→BA design results
+seamless_summary <- read_csv("../results/design_philosophy/seamless_design_summary.csv",
+                              show_col_types = FALSE)
+
+# Pooled five-seed type I upper confidence limit for the seamless headline designs,
+# from the multi-seed verification that matches Table 5's point estimates (Supplementary
+# Appendix D.5). Filtered to the Table-5 seamless scenarios. We use the postfix
+# verification, which is consistent with the selected seamless designs reported
+# here (the seamless path never snapped, so the no-snap re-run added only restart
+# variance and is not used for the seamless headline). The five Table-5 seamless
+# designs are split across two summary files: the H0/Admissible/Minimax designs
+# in the seamless summary and the Fleming-balanced/H1-Optimal designs in the
+# balanced_h1 summary; both must be read so the max covers every design in Table 5.
+# 2026-10 (JASA round 1): read the re-verification that passed the full
+# calibrated parameter vector (same seeds 2025-2029; Admissible is the same
+# vector as Minimax, so it has no separate row). Values equal the June postfix
+# summaries (docs/reviews/jasa_round1/local-frozen-verification.md).
+seamless_postfix_ucb <- read_csv(
+    "../docs/reviews/jasa_round1/reconstruct/table5_seamless_CORRECTED_hrmargin_2026-10_seeds2025-2029_summary.csv",
+    show_col_types = FALSE) %>%
+  dplyr::filter(scenario_id %in% seamless_summary$scenario_id)
+stopifnot(nrow(seamless_postfix_ucb) == 4)
+seamless_ucb_max <- max(seamless_postfix_ucb$type1_mean +
+  2 * sqrt(seamless_postfix_ucb$type1_mean * (1 - seamless_postfix_ucb$type1_mean) /
+           (10000 * seamless_postfix_ucb$n_seeds)))
+
+# Pooled five-seed Type I upper confidence limit (R=50,000) for the between-arm
+# headline designs (Supplementary Appendix D.5). Reported in the Table 4 caption.
+# Filter to exactly the three Table-4 / Supplementary Table S12 headline designs (the summary
+# file also contains cohortA multi-arm and bidirectional sensitivity rows that are
+# NOT in Table 4); otherwise the max is driven by a non-headline design.
+.ma_headline_ids <- c("doublet_triplet_H0_fut",
+                      "doublet_triplet_admissible_fut",
+                      "doublet_triplet_minimax_fut")
+ma_ucb_max <- read_csv("../results/diagnostics/multiseed_headline_multiarm_summary.csv",
+                       show_col_types = FALSE) %>%
+  dplyr::filter(scenario_id %in% .ma_headline_ids) %>%
+  mutate(ucb = type1_mean + 2 * sqrt(type1_mean * (1 - type1_mean) / (10000 * n_seeds))) %>%
+  pull(ucb) %>% max()
+
+# Per-philosophy variance lookup: var_type1_between is the simulator's binomial
+# variance p(1-p)/R for BA Type I error, computed on the separate global-null between-arm
+# scenario at its own (smaller) replication count; mcse_prop(p, R_verify) would
+# apply the larger verification fidelity and understate the SE. Load
+# var_type1_between from the per-philosophy best_design files and merge it onto
+# the summary dataframe.
+.seamless_phil_dirs <- list(
+  "H0_optimal"       = "cohortB_hybrid_H0_bidir",
+  "minimax"          = "cohortB_hybrid_minimax_bidir",
+  "admissible_50_50" = "cohortB_hybrid_admissible",
+  "balanced_EN"      = "cohortB_hybrid_balanced_bidir",
+  "H1_optimal"       = "cohortB_hybrid_H1_bidir"
+)
+seamless_var_lookup <- purrr::map_dfr(names(.seamless_phil_dirs), function(phil) {
+  d <- .seamless_phil_dirs[[phil]]
+  bd <- tryCatch(
+    # Read from pipeline_v04_nosnap so all three cohorts (single-arm, between-arm,
+    # seamless) source from the no-snap tree. The seamless no-snap tree was
+    # refreshed with the selected designs (refresh_seamless_nosnap_donors.sh):
+    # seamless never snapped, so pipeline_v04 IS a valid no-snap result, and the
+    # cross-philosophy warm-start campaign confirmed June-4 (nothing robust beat
+    # it; the lower-loss alternatives were boundary-active collapses, see runbook
+    # 6.3). So this tree is byte-identical to the June-4 seamless designs.
+    read_csv(file.path("..", "results", "pipeline_v04_nosnap", "cohortB_hybrid", d,
+                       paste0(d, "_best_design.csv")),
+             show_col_types = FALSE),
+    error = function(e) NULL
+  )
+  if (is.null(bd)) return(tibble(philosophy = phil, var_type1_between = NA_real_))
+  v <- bd %>% filter(parameter == "var_type1_between") %>% pull(value)
+  tibble(philosophy = phil,
+         var_type1_between = if (length(v) == 1) as.numeric(v) else NA_real_)
+})
+seamless_summary <- seamless_summary %>%
+  left_join(seamless_var_lookup, by = "philosophy")
+
+# =============================================================================
+# FIDELITY CONFIGURATION (from globals.yml - AUTHORITATIVE SOURCE)
+# =============================================================================
+
+# Read fidelity levels from globals.yml (single source of truth)
+globals <- yaml::read_yaml("../globals.yml")
+fidelity_low <- globals$fidelity$levels$low
+fidelity_med <- globals$fidelity$levels$med
+fidelity_high <- globals$fidelity$levels$high
+
+# As-run search bounds of the reported calibrations (Table 1; JASA round 1,
+# batch 6). Stage-1 bounds from globals.yml; N_max from the production scenario
+# CSVs' total_n_min/max override (R/scenario_parser.R:392-415); single-arm
+# Minimax e_min lower bound from apply_scenario_adjustments()
+# (R/globals_loader.R:340-344). Verified equal to $bounds$stage1 of the stored
+# no-snap warmstart_result.rds files (untracked) on 2026-10-18.
+.tbl1_nrange <- function(csv, pattern) {
+  sc <- read.csv(csv)
+  r <- unique(sc[grepl(pattern, sc$scenario_id), c("total_n_min", "total_n_max")])
+  stopifnot(nrow(r) == 1, !anyNA(r))
+  c(r$total_n_min, r$total_n_max)
+}
+tbl1_sa_bounds <- globals$bounds$single_arm$stage1
+tbl1_sa_bounds$total_n <- .tbl1_nrange("../scenarios/cohortB_singlearm_production.csv", "^cohortA_")
+.gl_env <- new.env()
+sys.source("../R/globals_loader.R", envir = .gl_env)
+.ev_mmx <- .gl_env$apply_scenario_adjustments(
+  list(stage1 = list(ev = tbl1_sa_bounds$ev)), "minimax", "single_arm")$stage1$ev[1]
+stopifnot(.ev_mmx > tbl1_sa_bounds$ev[1])
+
+# Verification fidelity (for regulatory documentation)
+verify_fidelity <- fidelity_high
+
+# =============================================================================
+# MCSE COMPUTATION (Morris et al. 2019, Statistics in Medicine)
+# =============================================================================
+
+# R used for high-fidelity verification (single source of truth)
+R_verify <- fidelity_high  # Already loaded from globals.yml
+
+# =============================================================================
+# CALIBRATION PROVENANCE FOR THE HEADLINE DESIGNS (Tables 3-4)
+# =============================================================================
+# Extracted from the stored BATON run objects that produced Tables 3-4 (the
+# .rds files are gitignored) by scripts/extract_headline_provenance.R, so the
+# methods text states what ran (docs/reviews/jasa_round1/gate1-fidelity-diagnosis.md).
+hl_prov <- read.csv("../results/pipeline_v04_nosnap/headline_provenance.csv",
+                    stringsAsFactors = FALSE)
+stopifnot(nrow(hl_prov) == 10)
+# The methods text states that every reported calibration passed the gate and
+# that no medium-fidelity round ran; stop the render if the data disagree.
+stopifnot(all(hl_prov$exit == "validation_success"), all(hl_prov$n_med == 0),
+          length(unique(round(hl_prov$buffer, 10))) == 1)
+hl_buffer <- hl_prov$buffer[1]
+# Search buffer from globals.yml (base value scaled to R_low); must equal the stored run setting.
+buf_search <- globals$constraints$buffer$base_value * sqrt(globals$constraints$buffer$reference_reps / fidelity_low)
+stopifnot(isTRUE(all.equal(buf_search, hl_buffer)))
+hl_lhs <- range(hl_prov$n_lhs[hl_prov$n_lhs > 0])
+hl_n_donor_runs <- sum(hl_prov$n_lhs == 0)
+stopifnot(identical(hl_prov$run[hl_prov$n_lhs == 0], "cohortA_H0_fut"))
+hl_n_donor <- max(hl_prov$n_donor[hl_prov$n_lhs == 0])
+# Seamless gate size: the recalibrated Scenario B searches of Supplementary Appendix E.2 (results/recal_stageII)
+hl_gate_seam <- unique(read.csv("../results/recal_stageII/selected.csv")$gate_calls)
+stopifnot(length(hl_gate_seam) == 1)
+hl_budget <- unique(hl_prov$budget)
+hl_total_sa <- range(hl_prov$n_total[hl_prov$group == "cohortB_singlearm"])
+hl_total_saba <- range(hl_prov$n_total[hl_prov$group != "cohortB_hybrid"])
+# Wall-clock minutes from BATON's stored stage timers (summary_df) and the Slurm
+# allocation of the headline jobs (one value for all runs; batch 2, 2026-10-17).
+stopifnot(length(unique(hl_prov$cpus)) == 1, length(unique(hl_prov$mem_gb)) == 1)
+hl_mem_gb <- hl_prov$mem_gb[1]
+hl_rt_sa <- round(range(hl_prov$rt_total_min[hl_prov$group == "cohortB_singlearm"]))
+hl_rt_ba_h <- formatC(range(hl_prov$rt_total_min[hl_prov$group == "cohortB_multiarm"]) / 60,
+                      format = "f", digits = 1)
+hl_rt_seam <- round(range(hl_prov$rt_total_min[hl_prov$group == "cohortB_hybrid"]))
+hl_rt_sa_opt <- round(hl_prov$rt_total_min[hl_prov$run == "cohortA_H0_fut"])
+# Replaced between-arm Admissible candidate (first choice, seed 2028; batch 5): stored stage timer, via extract_headline_provenance.R.
+hl_fail_min <- read.csv("../results/pipeline_v04_nosnap/replaced_candidate_provenance.csv")$rt_total_min
+# Historical pipeline_v04_nosnap seamless runs only. Search threshold (buffer b/2) and the
+# threshold their validation gate checked (the unbuffering step added back b). The reported
+# recalibrated seamless searches gated at the original 0.10 (pilot/recal/R/recal_search.R).
+seam_t1b_search <- unique(round(hl_prov$t1b_search[hl_prov$group == "cohortB_hybrid"], 10))
+seam_t1b_gate <- seam_t1b_search + hl_buffer
+# Tier 1 certification limits meet the targets (moved here: globals is read above)
+stopifnot(all(t1_all$power_LL_sim >= globals$constraints$single_arm$power_min),
+          all(t1_all$type1_UL_sim <= globals$constraints$single_arm$type1_max))
+# Tier 1 searches (scripts/build_tier1_summary.R, from the off-cluster search records): the search
+# behind each Tables 3-4 design, its evaluations and wall time, and the five-seed acceptance check.
+t1_srch <- read.csv("../results/retune_t1/t1_search_summary.csv", stringsAsFactors = FALSE)
+stopifnot(nrow(t1_srch) == 24, all(t1_srch$status == "gate_success"),
+          all(t1_srch$selcheck_R == fidelity_high), length(unique(t1_srch$budget_s1)) == 1,
+          length(unique(t1_srch$n_gate)) == 1, length(unique(t1_srch$workers)) == 1,
+          length(unique(t1_srch$mem_gb)) == 1)
+t1_main <- t1_srch[t1_srch$design %in% c("R01", "R02", "R03", "R01p", "R02p", "R23", "R24", "R25"), ]
+# The search behind each final design (the selected Tier 1 searches; scripts/build_final_designs.R)
+.fin_srch <- read.csv("../results/retune_xphil/final_search_selected.csv", stringsAsFactors = FALSE)
+t1_sel <- .fin_srch[.fin_srch$selected_design %in% t34_designs$design, ]
+stopifnot(nrow(t1_main) == 22, nrow(t1_sel) == 6, all(t1_sel$selcheck_pass == 5),
+          setequal(t1_sel$task, t34_designs$task))
+t1_sel_sa <- t1_sel[grepl("^cohortA_", t1_sel$scenario_id), ]
+t1_sel_ba <- t1_sel[grepl("^doublet_triplet_", t1_sel$scenario_id), ]
+t1_total_saba <- range(t1_sel$n_total)
+t1_total_sa <- range(t1_sel_sa$n_total)
+t1_rt_sa <- round(range(t1_sel_sa$wall_min))
+t1_rt_ba_h <- formatC(range(t1_sel_ba$wall_min) / 60, format = "f", digits = 1)
+# Five restarts per Scenario B design: total wall time per design
+.ba_rest <- t1_srch[t1_srch$role == "restart", ]
+stopifnot(all(table(.ba_rest$design) == 5))
+t1_rt_ba_5_h <- formatC(range(tapply(.ba_rest$wall_min, .ba_rest$design, sum)) / 60, format = "f", digits = 1)
+t1_lhs <- range(t1_sel$n_init[t1_sel$n_init > 0])
+t1_n_warm <- unique(t1_sel$n_warmstart[t1_sel$n_init == 0])
+stopifnot(length(t1_n_warm) == 1, t1_n_warm > 0,
+          setequal(t1_sel$selected_design[t1_sel$n_init == 0], c("R01", "R02")))
+t1_search_n <- range(t1_sel$n_bo)
+t1_budget <- unique(t1_srch$budget_s1)
+t1_gate <- unique(t1_srch$n_gate)
+t1_cpus <- unique(t1_srch$workers); t1_mem_gb <- unique(t1_srch$mem_gb)
+# Acceptance-check seeds of every Tables 3-4 search, including #28 (Table 4's additional design)
+t1_selcheck_seeds <- range(as.integer(unlist(strsplit(
+  c(t1_main$selcheck_seeds, t1_srch$selcheck_seeds[t1_srch$design == "R28"]), "-"))))
+# #28's single search lies within the ranges Section 3.4 states for the searches of Tables 3 and 4
+.r28s <- .fin_srch[.fin_srch$selected_design == "R28", ]
+stopifnot(nrow(.r28s) == 1, .r28s$selcheck_pass == 5, .r28s$n_init %in% t1_lhs,
+          .r28s$n_bo >= t1_search_n[1], .r28s$n_bo <= t1_search_n[2],
+          .r28s$wall_min >= min(t1_sel_ba$wall_min), .r28s$wall_min <= max(t1_sel_ba$wall_min))
+# Workflow cost of the eight Tier 1 designs (Section 4.4; PI rulings 2026-10-27 item 4 and 27c item 4),
+# from results/retune_t1/workflow_cost.csv (scripts/build_workflow_cost.R; sacct records and acceptance
+# rows, WORKFLOW_COST_REPORT.md). Core-hours principal; the 16-core path is a representative serial
+# execution path; reverted warm-start probes separate. Base R.
+wc <- read.csv("../results/retune_t1/workflow_cost.csv", stringsAsFactors = FALSE)
+.wc <- function(pat, col) { v <- wc[[col]][grepl(pat, wc$item, fixed = TRUE)]; stopifnot(length(v) == 1, !is.na(v)); v }
+.wc_des <- c("Scenario A, three designs jointly", "B H0-Optimal R23", "B Admissible R24", "B Minimax R25",
+             "R28 (single search)", "R27 (single search")
+wc_des_ch <- sapply(.wc_des, .wc, col = "core_h")
+wc_sum_ch <- .wc("Component sum, all 8 designs", "core_h")
+wc_path_h <- sapply(.wc_des[1:5], .wc, col = "critical_path_h_16cores")
+wc_probe_ch <- .wc("Reverted xphil probes X03-X09, search", "core_h") + .wc("Reverted xphil probes X03-X09, checks", "core_h")
+wc_n_probe <- nrow(read.csv("../results/retune_xphil/xphil_probe_summary.csv"))
+stopifnot(abs(sum(wc_des_ch) - wc_sum_ch) < 1e-6, t1_cpus == 16, wc_n_probe == 7,
+          grepl("(7)", wc$item[grepl("probes X03-X09, search", wc$item)], fixed = TRUE),
+          wc_sum_ch < .wc("sacct total, Tier 1 ledger jobs", "core_h"),
+          abs(.wc("sacct total, Tier 1 ledger jobs", "core_h") - .wc("T1-READOUT ledger total", "core_h")) < 0.01)
+t1_rt_sa_opt <- round(t1_sel_sa$wall_min[t1_sel_sa$selected_design == "R01"])
+# Scenario B representatives: the selected restart's distance rank; nearer restarts failed the check
+.rank_sel <- setNames(t1_sel_ba$distance_rank, t1_sel_ba$selected_design)
+stopifnot(.rank_sel[["R23"]] == 1, .rank_sel[["R24"]] == 1, .rank_sel[["R25"]] > 1,
+          all(.ba_rest$selcheck_pass[.ba_rest$design == "R25" &
+                                       .ba_rest$distance_rank < .rank_sel[["R25"]]] < 5))
+t1_mmx_skipped <- .rank_sel[["R25"]] - 1L
+# Between-restart standard deviations of the gate N_max (Scenario B)
+t1_ba_sd_nmax <- tapply(.ba_rest$gate_N_max, .ba_rest$design, sd)[c("R23", "R24", "R25")]
+t1_ba_sd_e0 <- tapply(.ba_rest$gate_E0N, .ba_rest$design, sd)[c("R23", "R24", "R25")]
+# Section 4.2: primary Scenario B searches ineligible at the five-seed acceptance check (the supplement's
+# t1_rs_fail of nrow(t1_rs), Appendix C.3)
+t1_ba_inelig <- sum(.ba_rest$selcheck_pass < 5)
+stopifnot(nrow(.ba_rest) == 15, t1_ba_inelig > 0, t1_ba_inelig < nrow(.ba_rest))
+# Section 4.2 interpretation: E0[N] varies least under H0-Optimal and N_max least under Minimax,
+# both within each criterion and across the three criteria
+stopifnot(t1_ba_sd_e0[["R23"]] < t1_ba_sd_nmax[["R23"]], t1_ba_sd_nmax[["R25"]] < t1_ba_sd_e0[["R25"]],
+          which.min(t1_ba_sd_e0) == 1L, which.min(t1_ba_sd_nmax) == 3L)
+
+# Five-seed re-simulation of the calibrated seamless designs (Table 5, Scenario B;
+# Supplementary Appendix F.4, Scenario A) at seeds 2025-2029, distinct from the calibration
+# streams but used in selection (acceptance check; PI ruling 1, 2026-10-20), full
+# calibrated parameter vector (docs/reviews/jasa_round1/local-frozen-verification.md).
+.verif_dir <- "../docs/reviews/jasa_round1/reconstruct"
+seam_verif_t5 <- read.csv(file.path(.verif_dir,
+  "table5_seamless_CORRECTED_hrmargin_2026-10_seeds2025-2029.csv"))
+seam_verif_h7 <- read.csv(file.path(.verif_dir,
+  "h7_cohortA_seamless_CORRECTED_hrmargin_2026-10_seeds2025-2029.csv"))
+.pooled_ucb <- function(d, col) {
+  m <- tapply(d[[col]], d$scenario_id, mean)
+  n <- tapply(d$seed, d$scenario_id, length)
+  max(m + 2 * sqrt(m * (1 - m) / (fidelity_high * n)))
+}
+seam_t1b_ucb <- max(.pooled_ucb(seam_verif_t5, "type1_between"),
+                    .pooled_ucb(seam_verif_h7, "type1_between"))
+verif_seeds <- range(seam_verif_t5$seed)
+# Seamless designs whose first between-arm decision look is always terminal
+# (eff_ba + fut_ba <= 1; Supplementary Appendix E.3). Distinct designs only: Scenario B
+# Admissible is the same vector as Minimax.
+.seam_dirs <- c(file.path("pipeline_v04_nosnap/cohortB_hybrid",
+                          paste0("cohortB_hybrid_", c("H0", "minimax", "balanced", "H1"), "_bidir")),
+                file.path("pipeline_v04/cohortB_hybrid",
+                          paste0("cohortA_hybrid_", c("H0", "minimax", "balanced", "H1"), "_bidir")))
+.seam_sum <- vapply(.seam_dirs, function(d) {
+  bd <- read.csv(file.path("..", "results", d, paste0(basename(d), "_best_design.csv")))
+  v <- as.numeric(bd$value[bd$parameter %in% c("eff_ba", "fut_ba")])
+  stopifnot(length(v) == 2)
+  sum(v)
+}, numeric(1))
+n_seam_designs <- length(.seam_sum)
+n_seam_affected <- sum(.seam_sum <= 1)
+.num_word <- function(n) c("zero", "one", "two", "three", "four", "five", "six",
+                           "seven", "eight", "nine", "ten")[n + 1]
+# Sentence-initial count word for Section 4.2
+t1_ba_inelig_word <- .num_word(t1_ba_inelig)
+t1_ba_inelig_word <- paste0(toupper(substring(t1_ba_inelig_word, 1, 1)), substring(t1_ba_inelig_word, 2))
+
+# What verification re-simulation establishes (JASA round 1, R3.9): exact
+# Clopper-Pearson limits from the pooled five-seed verification counts
+# (R = 5 x 10,000 per design) of the 10 headline designs (the same summary
+# files and keys as Supplementary Table D.5), pointwise and Bonferroni-simultaneous over
+# the finite family of 2 x 10 primary-constraint checks (type I and power).
+.vf <- c(s = "../results/diagnostics/multiseed_headline_singlearm_summary.csv",
+         m = "../results/diagnostics/multiseed_headline_multiarm_summary.csv",
+         h = "../results/diagnostics/multiseed_postfix_seamless_summary.csv",
+         b = "../results/diagnostics/multiseed_postfix_balanced_h1_summary.csv")
+.vk <- list(s = c("cohortA_H0_fut", "cohortA_admissible_fut", "cohortA_minimax_fut"),
+            m = c("doublet_triplet_H0_fut", "doublet_triplet_admissible_fut",
+                  "doublet_triplet_minimax_fut"),
+            h = c("cohortB_hybrid_H0_bidir", "cohortB_hybrid_admissible"),
+            b = c("cohortB_hybrid_H1_bidir", "cohortB_hybrid_balanced_bidir"))
+vf_df <- do.call(rbind, lapply(names(.vf), function(n) {
+  x <- read.csv(.vf[[n]])
+  x <- x[x$scenario_id %in% .vk[[n]], c("scenario_id", "n_seeds", "power_mean", "type1_mean")]
+  stopifnot(nrow(x) == length(.vk[[n]]))
+  x
+}))
+stopifnot(nrow(vf_df) == 10, all(vf_df$n_seeds == vf_df$n_seeds[1]))
+vf_R <- vf_df$n_seeds[1] * fidelity_high
+vf_m <- 2 * nrow(vf_df)
+vf_alpha <- 0.05
+.x1 <- round(vf_df$type1_mean * vf_R); .xp <- round(vf_df$power_mean * vf_R)
+stopifnot(max(abs(.x1 / vf_R - vf_df$type1_mean)) < 1e-9,
+          max(abs(.xp / vf_R - vf_df$power_mean)) < 1e-9)
+.cp_up <- function(x, n, a) qbeta(1 - a, x + 1, n - x)
+.cp_lo <- function(x, n, a) qbeta(a, x, n - x + 1)
+vf_t1_up_pt  <- max(.cp_up(.x1, vf_R, vf_alpha))
+vf_pw_lo_pt  <- min(.cp_lo(.xp, vf_R, vf_alpha))
+vf_t1_up_sim <- max(.cp_up(.x1, vf_R, vf_alpha / vf_m))
+vf_pw_lo_sim <- min(.cp_lo(.xp, vf_R, vf_alpha / vf_m))
+stopifnot(vf_t1_up_sim <= globals$constraints$single_arm$type1_max,
+          vf_pw_lo_sim >= globals$constraints$single_arm$power_min)
+vf_n_main <- sum(!grepl("hybrid", vf_df$scenario_id))
+# The between-arm Admissible design was re-selected among calibration restarts
+# after its first choice failed five-seed verification at these seeds
+# (docs/RECAL_NOSNAP_RUNBOOK.md, "Five-seed feasibility re-selection"), so for
+# it the 2025-2029 estimates are part of selection. The 2026-10 reconstruction
+# re-verified it at seeds 3025-3029, which no selection step used.
+.ba2 <- read.csv(file.path(.verif_dir,
+  "f6_betweenarm_LOCALFROZEN_2026-10_seeds3025-3029_summary.csv"))
+.ba2 <- .ba2[.ba2$scenario_id == "doublet_triplet_admissible_fut", ]
+stopifnot(nrow(.ba2) == 1)
+.ba2_R <- .ba2$n_seeds * fidelity_high
+vf_ba2_t1_up <- .cp_up(round(.ba2$type1_mean * .ba2_R), .ba2_R, vf_alpha / vf_m)
+vf_ba2_pw_lo <- .cp_lo(round(.ba2$power_mean * .ba2_R), .ba2_R, vf_alpha / vf_m)
+.ba2_seed <- read.csv(file.path(.verif_dir,
+  "f6_betweenarm_LOCALFROZEN_2026-10_seeds3025-3029.csv"))
+vf_ba2_seeds <- range(.ba2_seed$seed[.ba2_seed$scenario_id == "doublet_triplet_admissible_fut"])
+stopifnot(sum(.ba2_seed$scenario_id == "doublet_triplet_admissible_fut") == .ba2$n_seeds)
+
+# Fresh-seed simultaneous statement (R3.9; PI sixth and seventh rulings): seeds
+# 3025-3029, used by no calibration, selection, gate, or adoption step, pooled to
+# R = 50,000 per design and scenario. Family = type I and power for the 10
+# headline designs plus between-arm type I for the four seamless designs.
+# Written by docs/reviews/jasa_round1/reconstruct/freshseed_family.R.
+fs_df <- read.csv("../results/pipeline_v04_nosnap/freshseed_simultaneous_summary.csv")
+stopifnot(length(unique(fs_df$design)) == 10, all(fs_df$m_family == nrow(fs_df)),
+          all(fs_df$R_pooled == 50000), all(fs_df$meets_simultaneous))
+fs_m <- nrow(fs_df)
+fs_seeds <- as.integer(strsplit(fs_df$seeds[1], "-")[[1]])
+fs_t1_up  <- max(fs_df$cp_simultaneous[fs_df$constraint == "type1"])
+fs_pw_lo  <- min(fs_df$cp_simultaneous[fs_df$constraint == "power"])
+fs_t1b_up <- max(fs_df$cp_simultaneous[fs_df$constraint == "type1_between"])
+fs_n_seam <- length(unique(fs_df$design[fs_df$constraint == "type1_between"]))
+
+# Measured Scenario B grid runs, evaluated and certified under the comparison protocol.
+.g040_dir <- file.path(.cmp_dir, "multistart-eval/g040_grid_results/B")
+.g040_req <- function(f) {
+  p <- file.path(.g040_dir, f)
+  if (!file.exists(p)) stop("Scenario B grid: missing ", p)
+  p
+}
+.g040_read <- function(f) read.csv(.g040_req(f), stringsAsFactors = FALSE)
+g040_runpol <- .g040_read("g040_scenB_run_policy.csv")
+g040_table <- .g040_read("g040_scenB_table_rows.csv")
+g040_verdicts <- .g040_read("g040_scenB_cp_family_verdicts.csv")
+g040_certrows <- .g040_read("g040_scenB_cert_rows.csv")
+g040_cost <- .g040_read("g040_scenB_cost_table.csv")
+g040_lattice <- .g040_read("g040_grid_lattice.csv")
+g040_sacct <- read.table(.g040_req("sacct_core_hours.psv"), sep = "|",
+                         stringsAsFactors = FALSE, header = FALSE)
+stopifnot(nrow(g040_runpol) == 18, nrow(g040_verdicts) == 18,
+          nrow(g040_cost) == 18, nrow(g040_certrows) == 180,
+          !anyDuplicated(paste(g040_runpol$run_id, g040_runpol$policy)),
+          !anyDuplicated(paste(g040_verdicts$run_id, g040_verdicts$policy)),
+          !anyDuplicated(paste(g040_cost$run_id, g040_cost$policy)),
+          all(g040_runpol$label == "production"),
+          all(g040_runpol$method == "grid"), all(g040_runpol$problem == "P-B"),
+          all(g040_runpol$n_invalid == 0),
+          all(g040_runpol$ledger_ok), !any(g040_runpol$defect),
+          all(g040_verdicts$verdict_m160 == g040_verdicts$verdict_m190),
+          all(g040_verdicts$verdict_m160 == g040_verdicts$verdict_m196),
+          all(g040_verdicts$verdict_m160 == "certified"))
+.g040_rp <- g040_runpol[g040_runpol$policy == e2c_pol, ]
+g040_matched <- .g040_rp[grepl("^PB-grid-", .g040_rp$run_id), ]
+g040_dense <- .g040_rp[grepl("^PB-grid3-", .g040_rp$run_id), ]
+g040_runs <- nrow(g040_matched)
+g040_cert <- sum(g040_matched$status == "certified")
+g040_n <- unique(g040_matched$n_search_evals)
+g040_budget <- unique(g040_matched$n_evals_budget)
+grid_example_levels <- 5L
+.grid_levels <- strsplit(g040_lattice$levels[1], ";", fixed = TRUE)[[1]]
+grid_example_dimensions <- sum(as.integer(sub(".*=", "", .grid_levels)) > 1L)
+grid_example_points <- grid_example_levels^grid_example_dimensions
+stopifnot(grid_example_dimensions == 8L)
+g040_dense_n <- unique(g040_dense$n_search_evals)
+g040_dense_runs <- nrow(g040_dense)
+g040_dense_errors <- unique(g040_dense$n_errored)
+g040_dense_valid <- g040_dense_n - g040_dense_errors
+stopifnot(g040_runs == 5, g040_cert == g040_runs,
+          all(g040_runpol$n_errored[grepl("^PB-grid-", g040_runpol$run_id)] == 0),
+          all(g040_runpol$n_errored[grepl("^PB-grid3-", g040_runpol$run_id)] == 18),
+          length(g040_dense_errors) == 1, g040_dense_errors == 18,
+          g040_dense_valid > 0,
+          setequal(g040_matched$seed, 1001:1005),
+          length(g040_n) == 1, g040_n == 256,
+          length(g040_budget) == 1, g040_budget == 282,
+          g040_dense_runs == 1, g040_dense$status == "certified",
+          length(g040_dense_n) == 1, g040_dense_n == 6561,
+          nrow(g040_lattice) == g040_runs + g040_dense_runs,
+          !anyDuplicated(g040_lattice$run_id),
+          setequal(g040_lattice$run_id, .g040_rp$run_id))
+.g040_lat <- g040_lattice[match(.g040_rp$run_id, g040_lattice$run_id), ]
+stopifnot(all(.g040_lat$lattice_size == .g040_rp$n_search_evals),
+          all(.g040_lat$n_evaluated == .g040_lat$lattice_size),
+          all(.g040_lat$n_evals_budget == .g040_rp$n_evals_budget))
+# Levels per active coordinate of the matched grids (Section 4.3): one common lattice in every matched
+# run, the same number of levels on each active coordinate, and the lattice size equal to its product
+.g040_lv <- lapply(g040_lattice$levels[g040_lattice$run_id %in% g040_matched$run_id], function(s) {
+  v <- strsplit(s, ";", fixed = TRUE)[[1]]; setNames(as.integer(sub(".*=", "", v)), sub("=.*", "", v)) })
+stopifnot(length(.g040_lv) == g040_runs, all(vapply(.g040_lv, identical, logical(1), .g040_lv[[1]])))
+.g040_lv <- .g040_lv[[1]]
+g040_active <- sum(.g040_lv > 1L)
+g040_levels2 <- unique(.g040_lv[.g040_lv > 1L])
+stopifnot(length(g040_levels2) == 1, g040_levels2 == 2L, g040_active == grid_example_dimensions,
+          g040_levels2^g040_active == g040_n, 3L^g040_active == g040_dense_n)
+g040_mean <- mean(g040_matched$certified_objective)
+g040_rng <- range(g040_matched$certified_objective)
+g040_dense_loss <- g040_dense$certified_objective
+.g040_c <- g040_cost[g040_cost$policy == e2c_pol &
+                      g040_cost$run_id %in% g040_matched$run_id, ]
+g040_reps <- unique(.g040_c$total_workflow)
+stopifnot(nrow(.g040_c) == g040_runs, length(g040_reps) == 1,
+          all(.g040_c$tuning_offset == 0),
+          all(.g040_c$total_workflow == .g040_c$search + .g040_c$selection +
+                .g040_c$certification),
+          all(.g040_c$total_workflow ==
+                g040_matched$total_workflow[match(.g040_c$run_id, g040_matched$run_id)]))
+.g040_tab <- g040_table[g040_table$policy == e2c_pol &
+                        g040_table$Method == "Grid search", ]
+stopifnot(nrow(.g040_tab) == 1,
+          "Certified.loss..mean..range...n." %in% names(.g040_tab))
+# Cross-check the recomputed loss against the committed readout, whose column names are sanitized.
+stopifnot(.g040_tab$Certified.loss..mean..range...n. ==
+            sprintf("%.2f [%.2f, %.2f] (%d)", g040_mean, g040_rng[1], g040_rng[2], g040_cert))
+.g040_cp <- g040_certrows[g040_certrows$policy == e2c_pol, ]
+stopifnot(setequal(.g040_cp$run_id, .g040_rp$run_id),
+          all(table(.g040_cp$run_id) == 10),
+          all(abs(tapply(.g040_cp$objective, .g040_cp$run_id, mean)[.g040_rp$run_id] -
+                    .g040_rp$certified_objective) < 1e-8))
+stopifnot(ncol(g040_sacct) == 8, nrow(g040_sacct) == 51,
+          !anyDuplicated(g040_sacct$V1), all(is.finite(g040_sacct$V6)),
+          all(g040_sacct$V6 >= 0))
+.g040_dense_jobs <- grepl("grid3|_P_PB", g040_sacct$V2)
+stopifnot(any(.g040_dense_jobs), any(!.g040_dense_jobs))
+g040_dense_core_h <- sum(g040_sacct$V6[.g040_dense_jobs]) / 3600
+g040_total_core_h <- sum(g040_sacct$V6) / 3600
+.g040_bat_file <- file.path(.cmp_dir, .e2c, "core_hours.csv")
+if (!file.exists(.g040_bat_file)) stop("Scenario B comparison: missing ", .g040_bat_file)
+.g040_bat <- read.csv(.g040_bat_file, stringsAsFactors = FALSE)
+.g040_bat <- .g040_bat[grepl("^PB-baton-", .g040_bat$run_id), ]
+stopifnot(nrow(.g040_bat) == e2c_n_runs,
+          !anyDuplicated(.g040_bat$run_id),
+          all(is.finite(.g040_bat$search_core_h + .g040_bat$cert_core_h)))
+g040_baton_core_h <- median(.g040_bat$search_core_h + .g040_bat$cert_core_h)
+.fmtn <- function(x) format(x, big.mark = ",", scientific = FALSE, trim = TRUE)
+
+# WP3 prose objects (JASA round 1 revision, rulings 31-39). Derived from objects
+# above.
+# (i) P6 simultaneous limits for the six Tables 3-4 designs (family m = 24, the
+# same family as the historical fresh-seed statement fs_df).
+p6_t34 <- p6_designs[p6_designs$sid %in% c(singlearm_results$scenario_id,
+                                           multiarm_results$scenario_id), ]
+stopifnot(nrow(p6_t34) == 6, all(p6_t34$m_family == fs_m), all(p6_t34$certified),
+          length(unique(p6_t34$seeds)) == 1)
+p6_t34_seeds <- range(as.integer(strsplit(p6_t34$seeds[1], ",")[[1]]))
+p6_t34_t1_up <- max(p6_t34$type1_UL_sim)
+p6_t34_pw_lo <- min(p6_t34$power_LL_sim)
+stopifnot(p6_t34_t1_up <= globals$constraints$single_arm$type1_max,
+          p6_t34_pw_lo >= globals$constraints$single_arm$power_min)
+# Historical (422eb40) fresh-seed limits for the seamless designs only
+.fs_seam <- fs_df[grepl("hybrid", fs_df$design), ]
+stopifnot(length(unique(.fs_seam$design)) == fs_n_seam,
+          nrow(fs_df) - nrow(.fs_seam) == 2 * nrow(p6_t34))
+fs_seam_t1_up <- max(.fs_seam$cp_simultaneous[.fs_seam$constraint == "type1"])
+fs_seam_pw_lo <- min(.fs_seam$cp_simultaneous[.fs_seam$constraint == "power"])
+# (ii) Seamless search stops (Section 6: shorter run time reflects early stopping)
+hl_search_seam <- range(hl_prov$n_search[hl_prov$group == "cohortB_hybrid"])
+stopifnot(length(hl_budget) == 1, hl_search_seam[2] < hl_budget)
+# E2c (Scenario B, corrected simulator) claims of Section 4.3 (PI ruling 2026-10-24): BATON has the
+# lowest mean certified loss under every evaluated selection policy; certified yields of BATON, PSO
+# and GA are equal and SANN's is lower (one unresolved, one not certified); yield differences within
+# noise; the mean loss difference from SANN is within seed noise; matched-budget cost overlapping and
+# tuning-inclusive cost higher for every comparator.
+stopifnot(all(e2c_bat_first), all(e2c_loss_diff > 0), all(e2c_cmp_p1$yield_within_noise),
+          e2c_cmp_p1$obj_within_noise[e2c_cmp_p1$method == "sa"],
+          e2c_yield["baton"] == e2c_yield["pso"], e2c_yield["baton"] == e2c_yield["ga"],
+          e2c_yield["sa"] < e2c_yield["baton"], e2c_unres["sa"] == 1, e2c_notc["sa"] == 1,
+          e2c_yield["baton"] == e2c_n_runs, e2c_cert["sa"] == 3, e2c_cert["pso"] == e2c_cert["ga"],
+          all(e2c_cost_ord_p1$ordering == "overlapping"),
+          all(e2c_cost_tun_p1$ordering == "A costs more"))
+# Section 4.3 states that the BATON and SANN mean difference is smaller than its bootstrap standard error
+stopifnot(e2c_loss_diff[["sa"]] < e2c_loss_diff_se[["sa"]])
+# Scenario A sentence of Section 4.3: every method certified every run; BATON has the lowest mean
+# certified loss and SANN the next lowest; BATON certified every run on both problems (P1-k10) and has
+# no tuning cost; the comparators' tuning costs fall in the stated range
+stopifnot(all(scA_cert == 5), names(sort(scA_mean))[1:2] == c("baton", "sa"),
+          sum(scA_mean == min(scA_mean)) == 1, e2c_cert["baton"] == e2c_n_runs,
+          all(scA$tuning_offset[scA$method %in% c("baton", "random")] == 0),
+          all(e2c_runpol$tuning_offset[e2c_runpol$method == "baton"] == 0),
+          all(scA_tun > 0), length(cmp_tun_rng) == 2)
+# E2u (PSO, GA and SANN on the raw loss, no constraint handling; Supplementary Appendix D.6.3, same readout the
+# supplement's f7-e2u-data chunk reads). Section 4.3 states: no certified design, every completed
+# run's selected design fails power.
+e2u_m_sum <- read.csv("../docs/reviews/jasa_round1/e2u-analysis-2026-10-25d/e2u_summary.csv",
+                      stringsAsFactors = FALSE)
+e2u_m_ok <- sum(e2u_m_sum$n_complete)
+e2u_m_rp <- read.csv("../docs/reviews/jasa_round1/e2u-analysis-2026-10-25d/e2u_run_policy.csv",
+                     stringsAsFactors = FALSE)
+e2u_m_rp <- e2u_m_rp[e2u_m_rp$status == "complete", ]
+e2u_m_k <- round(e2u_m_rp$cert_power * e2u_m_rp$cert_N)
+e2u_m_pwmax <- max(e2u_m_rp$cert_power)
+# The shortfall is in the estimates themselves: every exact 95% upper limit is below 0.80
+stopifnot(setequal(e2u_m_sum$method, c("pso", "ga", "sa")), sum(e2u_m_sum$n_certified) == 0,
+          sum(e2u_m_sum$n_power_below_0.80) == e2u_m_ok, e2u_m_ok == 15, nrow(e2u_m_rp) == e2u_m_ok,
+          max(qbeta(0.975, e2u_m_k + 1, e2u_m_rp$cert_N - e2u_m_k)) < 0.80)
+# Section 4.3: range of the estimated power of the selected E2u designs
+e2u_m_pwmin <- min(e2u_m_rp$cert_power)
+# Section 4.3 "substantially lower objective values": every unconstrained run has a lower objective than
+# every certified constrained run of BATON, PSO, GA and SANN on Scenario B (27 to 35 against 48 to 64).
+# "Substantially" is encoded as the factor 0.75: the largest unconstrained objective must be below 0.75
+# times the smallest certified constrained objective (35.44 against 36.13, a narrow pass by design).
+stopifnot(max(e2u_m_rp$cert_loss) < 0.75 * min(unlist(e2c_rng)))
+# Section 4.3: SANN mean objective on Scenario A over all five searches, including its unresolved design
+scA_sa_mean_all <- mean(scA$loss[scA$method == "sa"])
+stopifnot(sum(scA$method == "sa") == scA_sa_n, sum(scA$method == "sa" & scA$status_sim != "certified") == 1)
+# Section 4.3: Scenario B certified yields (BATON, PSO, GA and grid search certify every search, SANN fewer)
+stopifnot(all(e2c_cert[c("baton", "pso", "ga")] == e2c_n_runs), g040_cert == g040_runs, g040_runs == e2c_n_runs,
+          e2c_cert[["sa"]] < e2c_n_runs, all(scAs_cert[c("baton", "pso", "ga", "random")] == scA_sa_n))
+# Table 5 and Section 4.4: total preliminary tuning per comparator (simulated trials per hypothesis). The run
+# ledgers carry the per-run share (total divided by the five comparison runs, pilot/R/campaign.R
+# tuning_offset_compute; tuning_offsets_B.json total_undivided), so the total is the share times five.
+.tun_share <- sapply(c("pso", "ga", "sa"), function(m) unique(e2c_runpol$tuning_offset[e2c_runpol$method == m]))
+stopifnot(is.numeric(.tun_share), length(.tun_share) == 3,
+          isTRUE(all.equal(unname(.tun_share), unname(e2c_cost_tcmp - e2c_cost_cmp))))
+e2c_tun_total <- .tun_share * e2c_n_runs
+
+# MCSE for a proportion estimated from R replications: sqrt(p(1-p)/R)
+mcse_prop <- function(p, R) sqrt(p * (1 - p) / R)
+
+# Format value with MCSE in parentheses
+fmt_mcse <- function(value, mcse, digits_val = 3, digits_mcse = 3) {
+  paste0(
+    formatC(value, digits = digits_val, format = "f"),
+    " (",
+    ifelse(round(mcse, digits_mcse) == 0, paste0("<", formatC(10^-digits_mcse, digits = digits_mcse, format = "f")),
+           formatC(mcse, digits = digits_mcse, format = "f")),
+    ")"
+  )
+}
+
+# =============================================================================
+# COMPUTE KEY METRICS FOR INLINE REFERENCES
+# =============================================================================
+
+# --- Compute efficiency for single-arm designs ---
+# Efficiency = 1 - (EN_null / n_max) measures capacity saved when stopping ineffective treatments
+singlearm_results <- singlearm_results %>%
+  mutate(efficiency = 1 - (EN_null / n_max))
+
+# --- Single-arm metrics (3 canonical philosophies in main text) ---
+sa_optimal    <- singlearm_results %>% filter(philosophy == "optimal")
+stopifnot(sa_optimal$scenario_id[1] == "cohortA_H0_fut")  # timing t1_rt_sa_opt refers to this run
+sa_minimax    <- singlearm_results %>% filter(philosophy == "minimax")
+sa_admissible <- singlearm_results %>% filter(philosophy == "admissible")
+# Section 4.1 closing sentence: under the null, the reported H0-Optimal and Admissible single-arm designs
+# enroll on average fewer than half of their maximum sample sizes
+stopifnot(sa_optimal$EN_null < 0.5 * sa_optimal$n_max, sa_admissible$EN_null < 0.5 * sa_admissible$n_max)
+
+# --- Multi-arm metrics (3 canonical philosophies in main text) ---
+ma_optimal    <- multiarm_results %>% filter(philosophy == "optimal")
+ma_minimax    <- multiarm_results %>% filter(philosophy == "minimax")
+ma_admissible <- multiarm_results %>% filter(philosophy == "admissible")
+# Section 4.1: Minimax has the highest E0[N] and power of the three Scenario A designs.
+# Section 4.2: H0-Optimal against Minimax, larger N_max and smaller E0[N] (differences computed inline).
+stopifnot(sa_minimax$EN_null > max(sa_optimal$EN_null, sa_admissible$EN_null),
+          sa_minimax$power > max(sa_optimal$power, sa_admissible$power),
+          ma_optimal$n_max > ma_minimax$n_max, ma_optimal$EN_null < ma_minimax$EN_null)
+# Section 5 statements on the Tables 3-4 designs (Tier 1): Scenario A Admissible and Minimax at the
+# lower N_max bound, H0-Optimal at the smallest e_min its bounds allow; Minimax has the higher power.
+stopifnot(sa_admissible$n_max == tbl1_sa_bounds$total_n[1], sa_minimax$n_max == tbl1_sa_bounds$total_n[1],
+          sa_optimal$n_max > sa_admissible$n_max, sa_optimal$ev_t1 == tbl1_sa_bounds$ev[1],
+          sa_optimal$EN_null < sa_admissible$EN_null, sa_admissible$EN_null < sa_minimax$EN_null,
+          sa_minimax$power > sa_admissible$power,
+          ma_minimax$n_max < ma_admissible$n_max, ma_admissible$n_max < ma_optimal$n_max,
+          ma_optimal$EN_null < ma_admissible$EN_null, ma_admissible$EN_null < ma_minimax$EN_null)
+
+# --- Reproducibility metrics ---
+repro_stats <- reproducibility_df %>%
+  summarise(
+    mean_EN = mean(EN_null),
+    sd_EN = sd(EN_null),
+    min_EN = min(EN_null),
+    max_EN = max(EN_null),
+    cv_EN = sd(EN_null) / mean(EN_null) * 100,
+    mean_power = mean(power),
+    sd_power = sd(power),
+    mean_type1 = mean(type1),
+    sd_type1 = sd(type1),
+    cv_type1 = sd(type1) / mean(type1) * 100,
+    n_feasible = sum(feasible)
+  )
+
+# --- Simon benchmark metrics ---
+simon_stats <- simon_summary %>%
+  summarise(
+    mean_ratio = mean(EN_ratio),
+    sd_ratio = sd(EN_ratio),
+    max_ratio = max(EN_ratio),
+    n_scenarios = n(),
+    n_matches = sum(matches_simon)
+  )
+# Section 4.3: error-rate requirements of the 12 Simon scenarios (Supplementary Table S5), two groups only
+.ucf <- function(x) paste0(toupper(substr(x, 1, 1)), substr(x, 2, nchar(x)))
+simon_n_a10 <- sum(simon_summary$alpha == 0.10 & simon_summary$beta == 0.20)
+simon_n_a05 <- sum(simon_summary$alpha == 0.05 & simon_summary$beta == 0.10)
+stopifnot(simon_n_a10 + simon_n_a05 == nrow(simon_summary))
+# Reproducibility runs (p0 = 0.20, p1 = 0.40): runs that recovered the
+# enumerated Simon-optimal E0[N] exactly (R1.5).
+.repro_simon_EN <- simon_summary$simon_EN_null[simon_summary$p0 == 0.20 & simon_summary$p1 == 0.40]
+stopifnot(length(.repro_simon_EN) == 1)
+repro_n_exact <- sum(abs(reproducibility_df$EN_null - .repro_simon_EN) < 0.005)
+# Section 4.3 states all 10 runs are within 1% of the Simon-optimal E0[N] with CV < 1% (checked 2026-10-30: CV 0.34%)
+stopifnot(nrow(reproducibility_df) == 10, all(reproducibility_df$feasible),
+          all(abs(reproducibility_df$EN_null / .repro_simon_EN - 1) < 0.01),
+          sd(reproducibility_df$EN_null) / mean(reproducibility_df$EN_null) < 0.01)
+
+# BATON result for the program scenario (p0=0.20, p1=0.40)
+baton_adapt <- simon_summary %>% filter(scenario_name == "Cytotoxic (the program)")
+
+# --- Ablation metrics ---
+baton_full <- ablation_df %>% filter(variant == "BATON_Full")
+baton_nobatch <- ablation_df %>% filter(variant == "BATON_NoBatch")
+baton_mf <- ablation_df %>% filter(variant == "BATON_MultiFidelity")
+random_search <- ablation_df %>% filter(variant == "Random_Search")
+grid_search <- ablation_df %>% filter(variant == "Grid_Search")
+
+# Computed ablation comparison values
+ablation_baton_best_en <- min(baton_full$best_EN, baton_nobatch$best_EN, na.rm = TRUE)
+ablation_grid_en <- grid_search$best_EN
+ablation_en_improvement <- round((1 - ablation_baton_best_en / ablation_grid_en) * 100, 1)
+ablation_feasibility_ratio <- round(baton_full$n_feasible / grid_search$n_feasible, 1)
+
+# NOTE: het_result/hom_result/het_improvement removed, heteroskedastic
+# advantage now cited from literature, not computed from synthetic data.
+
+# --- Random search metrics (for abstract/intro) ---
+random_n_configs <- if(exists("random_search_summary") && nrow(random_search_summary) > 0) {
+  random_search_summary$n_total_configs[1]
+} else { stop("random_search_summary not loaded or empty - cannot extract n_total_configs") }
+random_n_feasible <- if(exists("random_search_summary") && nrow(random_search_summary) > 0) {
+  random_search_summary$n_feasible[1]
+} else { stop("random_search_summary not loaded or empty - cannot extract n_feasible") }
+random_pct_feasible <- if(exists("random_search_summary") && nrow(random_search_summary) > 0) {
+  random_search_summary$pct_feasible[1]
+} else { stop("random_search_summary not loaded or empty - cannot extract pct_feasible") }
+
+# --- the program primary calibration results ---
+# (Evaluation-count read removed: the representative "150-200 evaluations" figure
+# is stated in prose; the legacy results/pipeline summary is not part of the
+# no-snap pipeline and the computed value was unused.)
+
+adapt_power <- if(exists("sa_optimal") && nrow(sa_optimal) > 0) sa_optimal$power[1] else { stop("sa_optimal not available - cannot extract power") }
+adapt_type1 <- if(exists("sa_optimal") && nrow(sa_optimal) > 0) sa_optimal$type1[1] else { stop("sa_optimal not available - cannot extract type1") }
+adapt_EN <- if(exists("sa_optimal") && nrow(sa_optimal) > 0) sa_optimal$EN_null[1] else { stop("sa_optimal not available - cannot extract EN_null") }
+
+# Efficiency gain vs conservative alternative
+conservative_EN <- if(exists("sa_minimax") && nrow(sa_minimax) > 0) sa_minimax$EN_null[1] else { stop("sa_minimax not available - cannot extract EN_null for conservative comparison") }
+efficiency_gain_pct <- (conservative_EN - adapt_EN) / conservative_EN * 100
+
+# --- Multi-arm frontier metrics ---
+ma_optimal_EN <- if(exists("ma_optimal") && nrow(ma_optimal) > 0) ma_optimal$EN_null[1] else { stop("ma_optimal not available - cannot extract EN_null") }
+ma_minimax_nmax <- if(exists("ma_minimax") && nrow(ma_minimax) > 0) ma_minimax$n_max[1] else { stop("ma_minimax not available - cannot extract n_max") }
+
+# --- Seamless SA→BA design metrics ---
+seamless_adm_intro <- if(exists("seamless_summary") && nrow(seamless_summary) > 0) {
+  seamless_summary %>% filter(philosophy == "admissible_50_50", feasible == TRUE)
+} else {
+  stop("seamless_summary CSV not loaded or empty")
+}
+# Screening efficiency: % stopped before randomization under null = 1 - P(convert|H0)
+seamless_screening_pct <- round((1 - seamless_adm_intro$P_convert_null[1]) * 100)
+# Sensitivity: % effective treatments that convert = P(convert|H1)
+seamless_sensitivity_pct <- round(seamless_adm_intro$P_convert_alt[1] * 100)
+
+# NOTE: het_EN_improvement and het_feasible_improvement removed.
+# Heteroskedastic advantage now cited from literature (Binois et al., 2018)
+# rather than from synthetic rnorm() data. See Section 3.3 text.
+
+# =============================================================================
+# DGM PARAMETERS (from globals.yml - for explicit reporting per ADEMP)
+# =============================================================================
+
+cohA <- globals$cohorts$cohortA
+cohB <- globals$cohorts$cohortB
+
+# =============================================================================
+# HELPER FUNCTIONS
+# =============================================================================
+
+# Format number with specified decimals
+fmt <- function(x, digits = 1) {
+  formatC(x, digits = digits, format = "f")
+}
+
+# Format percentage (x on 0-1 scale, e.g. power=0.83 → "83.0%")
+fmt_pct <- function(x, digits = 1) {
+  paste0(formatC(x * 100, digits = digits, format = "f"), "%")
+}
+
+# Simultaneous-limit objects for Section 3.4: the one family of the eight Tier 1 designs at 0.05/28
+# (c2, read in the Tables 3-4 block above; t1_cert_seed_txt is built there too)
+f1_m <- c2_m
+stopifnot(f1_m >= nrow(c2), unique(t1_all$n_pooled[t1_all$design %in% c("R27", "R28")]) ==
+            unique(multiarm_results$n_p6))
+f1_R_txt <- paste0(format(unique(singlearm_results$n_p6), big.mark = ","), " (Scenario A) or ",
+                   format(unique(multiarm_results$n_p6), big.mark = ","), " (Scenario B)")
+# Seeds pooled in the Tables 3-4 verification (each seed contributes R_high trials per hypothesis)
+f1_seed_txt <- paste0(.num_word(unique(singlearm_results$n_seeds_t1)), " (Scenario A) or ",
+                      .num_word(unique(multiarm_results$n_seeds_t1)), " (Scenario B)")
+stopifnot(unique(singlearm_results$n_p6) == unique(singlearm_results$n_seeds_t1) * fidelity_high,
+          unique(multiarm_results$n_p6) == unique(multiarm_results$n_seeds_t1) * fidelity_high)
+.c2_main <- c2$design %in% c("R01", "R02", "R03", "R23", "R24", "R25")  # Tables 3-4 designs (Section 3.4 extremes)
+stopifnot(sum(.c2_main) == 12)
+f1_t1_up <- max(c2$limit_m28[.c2_t1 & .c2_main])
+f1_pw_lo <- min(c2$limit_m28[.c2_pw & .c2_main])
+f1_t1_up_lab <- c(R01 = "Scenario A $H_0$-Optimal", R02 = "Scenario A Admissible", R03 = "Scenario A Minimax",
+                  R23 = "Scenario B $H_0$-Optimal", R24 = "Scenario B Admissible",
+                  R25 = "Scenario B Minimax", R27 = "Scenario B Admissible-N",
+                  R28 = "Scenario B balanced-weight design")
+f1_t1_up_des <- f1_t1_up_lab[[c2$design[.c2_t1 & .c2_main][which.max(c2$limit_m28[.c2_t1 & .c2_main])]]]
+f1_pw_lo_des <- f1_t1_up_lab[[c2$design[.c2_pw & .c2_main][which.min(c2$limit_m28[.c2_pw & .c2_main])]]]
+f1_t1_margin <- globals$constraints$single_arm$type1_max - f1_t1_up
+f1_pw_margin <- f1_pw_lo - globals$constraints$single_arm$power_min
+stopifnot(f1_t1_margin > 0, f1_pw_margin > 0)
+# Stage II recalibrated seamless designs (Scenario B, Weibull model). Copied with provenance into
+# results/recal_stageII (README there: harness 6d6fa5bf, family F4-R 86a14e9a, md5 of each file).
+# Family F4-R: five constraints per design, exact one-sided Clopper-Pearson limits on pooled counts
+# at alpha 0.05/m, m fixed before certification.
+.rc_dir <- "../results/recal_stageII"
+rc_f4  <- read.csv(file.path(.rc_dir, "f4_recal.csv"), stringsAsFactors = FALSE)
+rc_sel <- read.csv(file.path(.rc_dir, "selected.csv"), stringsAsFactors = FALSE)
+rc_rows <- do.call(rbind, lapply(1:4, function(i)
+  read.csv(file.path(.rc_dir, sprintf("certify_%d_rows.csv", i)), stringsAsFactors = FALSE)))
+rc_srch <- do.call(rbind, lapply(1:4, function(i) {
+  f <- list.files(.rc_dir, sprintf("^search_%d_.*_summary\\.csv$", i), full.names = TRUE)
+  stopifnot(length(f) == 1)
+  x <- read.csv(f, stringsAsFactors = FALSE)
+  data.frame(task = i, rt_min = x$runtime_min[x$stage == "TOTAL"],
+             skipped_23 = all(grepl("SKIPPED", x$stage[grepl("^Stage [23]", x$stage)])))
+}))
+rc <- merge(rc_sel, rc_f4, by = c("philosophy", "N_max"))
+stopifnot(nrow(rc) == 4, nrow(rc_f4) == 4, all(rc$verdict == "certified"),
+          all(rc$N_max == 2 * (rc$nmax_sa + trunc(rc$n_add_ba))),
+          nrow(rc_rows) == 5 * nrow(rc), all(rc_rows$status == "ok"),
+          all(rc_rows$engine_echo == "weibull"), all(rc_srch$skipped_23))
+f4_m <- 5L * nrow(rc)
+.x <- round(rc$type1 * rc$n)
+stopifnot(all(abs(qbeta(1 - 0.05 / f4_m, .x + 1, rc$n - .x) - rc$type1_UL) < 1e-8))
+f4_seeds <- range(rc_rows$seed)
+f4_R <- unique(rc_rows$R); stopifnot(length(f4_R) == 1, all(rc$n == f4_R * length(unique(rc_rows$seed))))
+f4_R_txt <- format(f4_R, big.mark = ",")
+f4_t1_up <- max(rc$type1_UL); f4_pw_lo <- min(rc$power_LL)
+s1_n_screen <- unique(rc$n_history - rc$bo_calls)
+stopifnot(length(s1_n_screen) == 1,
+          s1_n_screen == nrow(read.csv("../pilot/recal/staged/warm_start.csv")))
+.rc_man <- readLines(file.path(.rc_dir, "search_1_manifest.txt"))
+rc_workers <- as.integer(sub(".* workers ([0-9]+).*", "\\1", .rc_man[1]))
+rc_bo <- range(rc$bo_calls)
+rc_gate <- unique(rc$gate_calls); stopifnot(length(rc_gate) == 1)
+rc_rt <- round(range(rc_srch$rt_min))
+s2_build <- with(unique(rc_rows[, c("et_version", "m1_patch_md5")]),
+                 { stopifnot(length(et_version) == 1)
+                   paste0("version ", et_version, ", patch md5 ", substr(m1_patch_md5, 1, 8)) })
+```
+
+
+# Introduction
+
+An estimated 169,000 women in the United States are living with metastatic breast cancer [@gallicchio2022prevalence], yet treatment selection beyond first-line therapy remains largely empirical. Standard practice typically cycles patients through sequential regimens guided by clinical judgment, while biomarker-driven selection remains concentrated in a limited set of established alterations [@cardoso2020]. A recent federally funded adaptive trial program addresses this gap by integrating multimodal data, interpretable AI, and an evolutionary clinical trial platform to discover biomarkers predictive of response to common and experimental therapies. Its breast cancer component, the ADVANCE trial^[ADVANCE is an illustrative name used in place of the actual trial name to preserve anonymity during peer review and simplify references to the trial throughout the blinded manuscript.], follows a Bayesian adaptive design enrolling approximately 700 patients across molecularly defined cohorts, with progression-free survival (PFS) as the primary endpoint. Each cohort is evaluated as an independent subtrial, and longitudinal data are fed back to the program’s biomarker discovery teams, whose findings can prompt the addition of new cohorts.
+
+This architecture enables continuous learning, but it also created an immediate trial-activation calibration problem. ADVANCE required many Bayesian adaptive subtrials to be calibrated on a compressed timeline before launch, with each subtrial involving 8–13 interacting design parameters and 10–15 subtrials expected across the platform’s lifetime. Here, calibration refers to selecting design parameter values that satisfy preselected statistical requirements and optimize sample-size objectives based on simulated operating characteristics, such as type I error, power, and expected sample size. Although individual trial decisions are based on Bayesian posterior probabilities, type I error and power are evaluated as frequentist operating characteristics by repeatedly simulating trials under the null and targeted alternative hypotheses, respectively [@thall1994; @berryAdaptive2010; @saville2014; @ventz2015; @FDA2026Bayesian]. A design is defined as feasible if its operating characteristics satisfy all preselected statistical requirements under the calibration scenarios. Complex Bayesian adaptive trials generally lack closed-form operating characteristics, requiring computationally expensive Monte Carlo simulation to estimate these quantities for each candidate design, and the resulting estimates are noisy. Simulation-based evaluation alone, however, does not provide a search strategy for identifying and optimizing feasible designs.
+
+This search problem is challenging because the feasible region may be narrow, irregular, and sensitive to interactions among design parameters. Posterior-probability thresholds cannot generally be tuned in isolation, since their effects on type I error, power, and expected sample size depend on other design features, such as the maximum sample size and timing of interim analyses [@granholm2025]. Consequently, manual calibration can become trial-and-error, while fine grid searches over multiple design parameters can become computationally burdensome. Because trial budgets and accrual capacity are finite, minimizing expected sample size and minimizing maximum sample size are important but potentially competing objectives. For example, one design may achieve lower expected sample size under the null by stopping early for futility, but require a larger maximum sample size to preserve power. Another may reduce the maximum sample size at the cost of higher expected sample size under the null.
+
+Weighted sample-size objectives provide a way to make these trade-offs explicit and interpretable. Established criteria for frequentist two-stage designs include $H_0$-Optimal and Minimax designs [@simon1989], $H_1$-Optimal designs [@mander2010], and Admissible designs [@jung2004]. Weighted combinations of expected and maximum sample size unify these criteria [@mander2012]. In that setting, the discrete design space and closed-form operating characteristics make exhaustive enumeration possible, including for larger stratified problems through parallel computation and pruning [@parashar2016]. In contrast, complex Bayesian adaptive designs such as those used in ADVANCE rely on simulation-based operating characteristics, making it difficult to identify feasible designs that optimize these sample-size criteria.
+
+Existing methods address different parts of the calibration problem. @wilson2021 consider resource allocation under simulated power and type I error constraints, noting that extensions to adaptive designs would require surrogate models for the objective functions as well as the constraints. For low-dimensional Bayesian optimal phase II (BOP2) stopping-rule families, grid search [@zhou2017bop2; @zhouyuan2020; @zhao2023bop2dc] or particle swarm optimization [@gbop2] selects design parameters to control type I error while maximizing power or minimizing sample size. @golchi2022 accelerates operating-characteristic estimation without optimizing design parameters, and @richter2022 apply Bayesian optimization to maximize power in seamless designs with fixed total sample size. Joint calibration of interacting design parameters remains challenging when both the objective and statistical constraints depend on simulation-estimated operating characteristics.
+
+To address this problem, we propose BATON (Bayesian Adaptive Trial OptimizatioN), a constrained Bayesian optimization framework for simulation-based calibration of adaptive trial designs. BATON evaluates each design using an investigator-supplied trial simulator and an operating-characteristics evaluator that aggregates simulated outcomes to estimate the objective and constraints. This modular architecture accommodates different statistical analysis models and adaptive decision rules. Gaussian process surrogates fitted to initial evaluations predict objective and constraint values for unevaluated designs, accounting for Monte Carlo variance in the constraint estimates [@wilson2021]. The expected constrained-improvement criterion [@gardner2014bayesopt; @gelbart2014] guides subsequent evaluations by scoring each candidate according to its expected improvement in the weighted objective multiplied by its predicted probability of satisfying the constraints. BATON updates the surrogates as new designs are evaluated, focusing costly simulations on promising regions of the design space. Using different prespecified objective weights across searches, BATON enables reproducible comparisons of feasible designs under analogues of classical sample-size optimality criteria, making statistical and operational trade-offs explicit. Selected designs undergo independent statistical verification and are certified when simultaneous one-sided confidence limits accounting for Monte Carlo uncertainty satisfy the statistical requirements (@sec-algorithm).
+
+`\looseness=-1`{=latex}We evaluate BATON against exact optima for Simon two-stage designs and against established optimization methods in two adaptive survival design applications. In both survival-design comparisons, BATON achieves the lowest observed mean sample-size objective among certified designs at comparable simulation budgets. An additional seamless design application illustrates joint calibration of parameters governing multiple stages and adaptive decision rules (Supplementary Appendix E). In ADVANCE, the initial design comparisons informed the steering committee’s selection of the first subtrial design (@sec-operational). By separating trial simulation and operating-characteristic evaluation from optimization, BATON is not restricted to a prespecified family of adaptive designs.
+
+
+
+# Motivating Case Study: The ADVANCE Trial {#sec-evolve}
+
+## Trial Designs and Decision Rules {#sec-design}
+
+ADVANCE enrolls approximately 700 patients with ER+/HER2− or triple-negative (TNBC) metastatic breast cancer after progression on first-line therapy. Over its six-year duration, the master protocol may evaluate experimental therapies across 10–15 biomarker-defined cohorts. Subtrials assess treatment efficacy against a historical benchmark, a randomized reference arm, or both. Single-arm (SA) designs compare each experimental arm independently with a prespecified historical-control median PFS, whereas between-arm (BA) designs randomize patients between experimental and reference arms and base inference on the posterior distribution of the hazard ratio. Seamless (SA–BA) designs integrate these approaches by transitioning from historical-control screening to randomized between-arm evaluation. All three designs use a Bayesian piecewise exponential survival model [@qing2023bayesian], fitted to the accumulated data at interim and final analyses. In the SA and BA designs reported in the main text, posterior probabilities govern trial decisions, with interim stopping permitted only for futility.
+
+For SA designs, futility is assessed at interim analyses scheduled every $\Delta t$ months, provided the minimum event requirement $e_{\min}$ is met. An arm is stopped if the posterior probability that its median PFS is no greater than the historical-control median, plus a futility margin $\delta$, is at least the futility threshold $p_F$. At the final analysis, efficacy is declared if the posterior probability that the arm's median PFS is no less than the historical-control median is at least the efficacy threshold $p_E$. BA designs apply analogous decision rules based on the posterior hazard ratio for the experimental arm relative to the reference arm. The efficacy threshold $p_E$, futility threshold $p_F$, and futility margin ($\delta$ for SA designs and $\delta_{\mathrm{HR}}$ on the hazard-ratio scale for BA designs) are among the design parameters calibrated by BATON (@tbl-calibration-inputs and Supplementary Appendix A). For both SA and BA designs, the simulated final analysis occurs six months after the last enrollment or at the `r globals$time_parameters$max_trial_time`-month cutoff, whichever comes first (Supplementary Appendix A.2.4).
+
+For SA designs, each of the $K$ interval hazards in the piecewise exponential model has an independent $\text{Gamma}(\psi, \psi)$ prior, parameterized by shape and rate, with mean 1 per month and variance $1/\psi$. The prior is not centered on the historical-control hazard. BATON calibrates both the prior concentration $\psi$ and the number of intervals $K$ (@tbl-calibration-inputs). Interval-specific event counts and exposure times yield conjugate Gamma posteriors, from which posterior draws of median PFS are obtained (Supplementary Appendix A.2). BA designs use the same Gamma priors for the reference-arm hazards and a $N(0, 1)$ prior on the log hazard ratio. After integrating out the reference-arm hazards, we obtain the marginal posterior of the log hazard ratio by a Laplace (normal) approximation at its mode (Supplementary Appendix A.3.3).
+
+The seamless design is inspired by the seamless single-arm-to-double-arm transition approach of @shiyin2018 and @shiyin2020. Patients are randomized 1:1 at enrollment. The experimental arm is initially screened against a historical benchmark, and a predictive probability of success in the subsequent randomized comparison governs the transition to between-arm evaluation. The calibration involves 13 design parameters governing decision thresholds, stage-specific enrollment caps, the conversion rule, and the analysis model. Supplementary Appendix A.4 provides the complete SA–BA design specification, and Supplementary Appendix E presents its calibration.
+
+## Calibration Problem {#sec-calibration}
+
+@tbl-calibration-inputs summarizes the eight SA design parameters governing decision rules $(p_E, p_F, \delta)$, interim analyses and enrollment $(e_{\min}, \Delta t, N_{\max})$, and the statistical analysis model $(\psi, K)$. BA designs replace the median-scale futility margin $\delta$ with a hazard-ratio futility margin $\delta_{\mathrm{HR}}$, retaining eight calibrated parameters (Supplementary Appendix A.3). For SA designs, $N_{\max}$ denotes the per-arm maximum sample size. For BA and SA–BA designs, sample-size objectives are expressed in total enrollment under 1:1 randomization. Any parameter may be fixed at a clinically specified value, reducing the search dimension.
+
+```{r}
+#| label: tbl-calibration-inputs
+#| tbl-cap: !expr paste0("Design parameters and search bounds for ADVANCE SA subtrials. Minimax calibrations used a lower search bound of ", .ev_mmx, " for $e_{\\min}$. BA and SA–BA parameters and bounds are provided in Supplementary Appendices A.3.5 and E.1, with fixed simulation parameters in Supplementary Appendices B and E.1.")
+#| echo: false
+# Rendered as a kable table float (not a markdown longtable) so it never splits
+# across a page break. Bounds are the as-run single-arm search bounds:
+# globals.yml stage-1 bounds, with N_max overridden by the total_n_min/max
+# columns of the production scenario CSV (R/scenario_parser.R:392-415); the
+# single-arm Minimax e_min lower bound raised by apply_scenario_adjustments()
+# (R/globals_loader.R:340-344) is stated in the caption.
+.fb <- function(x, d = 0) paste0("$[", formatC(x[1], format = "f", digits = d), ", ",
+                                 formatC(x[2], format = "f", digits = d), "]$")
+.sa_b <- tbl1_sa_bounds
+tibble::tribble(
+  ~Symbol,       ~Description,                                                ~Bounds,
+  "$p_E$",       "Posterior probability threshold for declaring efficacy at the final analysis",     .fb(.sa_b$eff, 2),
+  "$p_F$",       "Posterior probability threshold for futility stopping",     .fb(.sa_b$fut, 2),
+  "$\\delta$",   "Futility margin above the historical-control median (months)",  .fb(.sa_b$margin, 1),
+  "$e_{\\min}$", "Minimum events required for an interim decision",            .fb(.sa_b$ev),
+  "$\\Delta t$", "Time between scheduled interim analyses (months)",               .fb(.sa_b$beat, 1),
+  "$N_{\\max}$", "Maximum sample size per arm",                               .fb(.sa_b$total_n),
+  "$\\psi$",     "Gamma prior concentration for interval-specific hazards",   .fb(.sa_b$prior_strength, 2),
+  "$K$",         "Number of piecewise exponential intervals",                 .fb(.sa_b$n_intervals)
+) %>%
+  kable(format = "latex", booktabs = TRUE, linesep = "",
+        col.names = c("Symbol", "Description", "Bounds"),
+        align = c("l", "l", "c"), escape = FALSE) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position") %>%
+  kableExtra::column_spec(2, width = "9cm")
+```
+
+Given the Phase II screening context, the ADVANCE protocol specifies a one-sided type I error rate of at most `r sprintf("%.2f", globals$constraints$single_arm$type1_max)` and power of at least `r sprintf("%.2f", globals$constraints$single_arm$power_min)`. The calibration objective is to identify designs satisfying these statistical constraints while minimizing a weighted combination of expected and maximum sample size (@sec-optimality). SA–BA designs additionally impose constraints on between-arm type I error and the probability of conversion to the randomized comparison. The corresponding statistical requirements and decision rules are specified in Supplementary Appendices A and B.
+
+## Simulation Design and Calibration Challenge {#sec-simulation}
+
+Survival times are generated from a Weibull distribution with shape $\kappa = `r cohA$weibull_shape`$ and scale $m/(\log 2)^{1/\kappa}$, where $m$ is the assumed median PFS. The simulated data are analyzed using the Bayesian piecewise exponential model described in @sec-design, which intentionally differs from the generating model. We consider two calibration problems, denoted Scenarios A and B. Scenario A represents TNBC, with null and alternative median PFS values of $m_0 = `r cohA$null_median`$ and $m_1 = `r cohA$alt_median`$ months, respectively. Scenario B represents ER+/HER2− disease, with $m_0 = `r cohB$null_median`$ and $m_1 = `r cohB$alt_median`$ months. Both scenarios assume an overall accrual rate of `r .num_word(cohA$accrual_rate)` patients per month, a `r globals$time_parameters$max_trial_time`-month administrative calendar cutoff, and a maximum per-patient follow-up of `r globals$time_parameters$fu_time` months. Supplementary Appendix A describes design-specific enrollment and allocation procedures. Complete simulation specifications and their sources are provided in Supplementary Appendix B.
+
+Type I error and power are estimated as the proportions of simulated trials declaring efficacy under the null and targeted alternative scenarios, respectively, with all interim and final decision rules applied. Under the null, all arms have the null median PFS. Under the targeted alternative, the experimental arm has the alternative median PFS, while any reference arm keeps the null median. For SA–BA designs, efficacy declarations from either stage contribute to these operating characteristics (Supplementary Appendix A.4.5). The hazard prior (@sec-design) affects these operating characteristics only through the posterior probabilities governing trial decisions.
+
+Manual calibration of these designs is challenging because the design parameters interact. For example, reducing the minimum event requirement or shortening the time between interim analyses can increase opportunities for early futility stopping, potentially reducing both power and type I error. A futility threshold that preserves power under one analysis schedule may therefore lead to excessive stopping under another. Similarly, the efficacy threshold required to control type I error depends on the probability of reaching the final analysis, which is influenced by the maximum sample size and interim stopping rules. These interactions motivate joint calibration of the design parameters. Even a grid with `r .num_word(grid_example_levels)` values for each of `r .num_word(grid_example_dimensions)` parameters would require `r format(grid_example_points, big.mark = ",", scientific = FALSE)` candidate design evaluations, each involving Monte Carlo simulation (@sec-computational-cost).
+
+
+# Methods {#sec-methods}
+
+This section formalizes BATON as a constrained Bayesian optimization (BO) framework that pairs Gaussian process (GP) surrogate models with a constraint-aware acquisition function to select candidate designs. Supplementary Appendix C provides the full mathematical specification, and Supplementary Figure S1 illustrates the calibration workflow.
+
+## Problem Formulation {#sec-formulation}
+
+Let $\boldsymbol{\theta} \in \Theta \subset \mathbb{R}^{d}$ denote a design vector of $d$ searched coordinates, with design space $\Theta$ defined by their search bounds (@tbl-calibration-inputs). For each candidate design, let $\Psi_m(\boldsymbol{\theta})$ denote the true value of the $m$-th operating characteristic under the specified simulation model, and let $\widehat{\Psi}_m(\boldsymbol{\theta}; R)$ denote its Monte Carlo estimate from $R$ simulated trials. The operating-characteristics evaluator
+$$
+\widehat{\Psi}(\boldsymbol{\theta}; R) =
+\left(\widehat{\Psi}_1(\boldsymbol{\theta}; R), \ldots, \widehat{\Psi}_M(\boldsymbol{\theta}; R)\right)^\top
+\in \mathbb{R}^M
+$$
+maps a design vector $\boldsymbol{\theta}$ and replication count $R$ to $M$ Monte Carlo estimates. The investigator-supplied trial simulator implements the simulation model, comprising the data-generating process, statistical analysis model, and adaptive decision rules, and the evaluator aggregates outcomes across simulated trials to estimate the operating characteristics (Supplementary Appendix C.4). BATON interacts with the evaluator only through its inputs and outputs. The evaluator may also return estimated Monte Carlo variances for use in fitting the GP surrogates (@sec-surrogate). Replication counts are specified per calibration scenario. For the SA and BA designs, the calibration scenarios correspond to the null hypothesis $H_0$ and the targeted alternative $H_1$, whereas SA–BA designs include an additional null scenario for evaluating the between-arm type I error (Supplementary Appendix A.4.5). In the present work, $\Psi_1(\boldsymbol{\theta})$ and $\Psi_2(\boldsymbol{\theta})$ are power and type I error, while $\Psi_3(\boldsymbol{\theta}) = E_0[N(\boldsymbol{\theta})]$ and $\Psi_4(\boldsymbol{\theta}) = E_1[N(\boldsymbol{\theta})]$ are the expectations under $H_0$ and $H_1$ of the realized sample size $N(\boldsymbol{\theta})$, abbreviated $E_0[N]$ and $E_1[N]$. For the SA and BA applications, the calibration task is
+$$
+\begin{aligned}
+\min_{\boldsymbol{\theta} \in \Theta} \quad & L(\mathbf{w};\, \boldsymbol{\theta}) \\
+\text{subject to} \quad & c_1(\boldsymbol{\theta}) = (1 - \beta) - \Psi_1(\boldsymbol{\theta}) \le 0 \quad \text{(power)} \\
+& c_2(\boldsymbol{\theta}) = \Psi_2(\boldsymbol{\theta}) - \alpha \le 0 \quad \text{(type I error)}
+\end{aligned}
+$$
+
+The weighted sample-size objective $L$ combines the maximum sample size $N_{\max}$ with the expected sample sizes $\Psi_3(\boldsymbol{\theta})$ and $\Psi_4(\boldsymbol{\theta})$, while investigator-specified weights $\mathbf{w}=(w_0,w_1,w_N)$ determine their relative importance (@sec-optimality). The constraints $c_1$ and $c_2$ require power of at least $1 - \beta$ and type I error of at most the one-sided significance level $\alpha$. The constraints and the expected-sample-size components of the objective are defined in terms of the true operating characteristics $\Psi_m(\boldsymbol{\theta})$. However, BATON observes only their Monte Carlo estimates,
+$$
+\widehat{\Psi}_m(\boldsymbol{\theta}; R) = \Psi_m(\boldsymbol{\theta}) + \varepsilon_m(\boldsymbol{\theta}; R),
+$$
+where $\varepsilon_m(\boldsymbol{\theta}; R)$ denotes the Monte Carlo estimation error. For the operating characteristics considered here, each Monte Carlo estimate is an average over $R$ independent simulated trials and is unbiased for $\Psi_m(\boldsymbol{\theta})$ [@morrisSS2019]. Its Monte Carlo variance depends on the design parameters $\boldsymbol{\theta}$ and decreases with the replication count $R$. Constraints on additional operating characteristics, such as expected trial duration or probability of early stopping, can be incorporated without modifying the optimization framework.
+
+## Sample-Size Optimality Criteria {#sec-optimality}
+
+The objective $L$ builds on classical sample-size optimality criteria (hereafter, sample-size criteria) for two-stage binary designs [@simon1989; @jung2004], such as minimizing the maximum sample size (Minimax) or the expected sample size under the null hypothesis ($H_0$-Optimal). The two represent competing operational priorities in ADVANCE (@sec-operational). @mander2010 extended these criteria to include alternative-optimal designs, @kwakjung2014 extended them to time-to-event endpoints, and @mander2012 generalized them through a weighted loss function over $E_0[N]$, $E_1[N]$, and $N_{\max}$. We also consider a balanced criterion, constructed by analogy with @fleming1982, that gives equal weight to expected sample size under the null and alternative hypotheses. We use the weighted loss function as the objective in @eq-weighted-en,
+$$
+L(\mathbf{w};\, \boldsymbol{\theta}) =
+w_N\, N_{\max}(\boldsymbol{\theta})
++ (1 - w_N)\big\{w_0\,E_0[N(\boldsymbol{\theta})] + w_1\,E_1[N(\boldsymbol{\theta})]\big\},
+$$ {#eq-weighted-en}
+where $N_{\max}(\boldsymbol{\theta})$ is the design-specified maximum sample size. The weights satisfy $w_N, w_0, w_1 \in [0,1]$ and $w_0 + w_1 = 1$ when $w_N < 1$. @tbl-philosophy-weights summarizes the weight configurations corresponding to the classical sample-size criteria. Each weight configuration defines a separate constrained optimization problem. Different weight configurations may yield the same selected design.
+
+For the SA and BA designs, setting $w_N$ to 0 or 1 leaves maximum or expected sample size unpenalized, respectively. For these designs, $w_N$ is therefore restricted to $[0.01, 0.99]$ to distinguish designs with similar values of the primary criterion. The two terms of @eq-weighted-en are normalized to account for their different scales and clipped to $[0, 1]$ before weighting. The weighted sum is then rescaled to patient units, yielding the implemented objective $L_{\mathrm{impl}}(\mathbf{w};\, \boldsymbol{\theta})$ that BATON minimizes (Supplementary Appendix C.2). The criterion names identify the objectives used during calibration and do not imply optimality, which can be assessed directly when the exact optimum is known, as in @sec-validation. @sec-results reports three primary criteria ($H_0$-Optimal, Admissible with $w_N = 0.5$, Minimax), and designs under the balanced ($w_0 = w_1 = 0.5$) and Admissible-N ($w_N = 0.75$) weight configurations appear in Supplementary Appendix D.4, with $H_1$-Optimal seamless designs in Supplementary Appendix E.
+
+
+```{r}
+#| label: tbl-philosophy-weights
+#| tbl-cap: "Weight configurations and sample-size criteria for the objective function in @eq-weighted-en."
+#| echo: false
+# Rendered as a kable table float (not a markdown longtable) so it never splits
+# across a page break.
+tibble::tribble(
+  ~Philosophy,              ~Weights,                                  ~Objective,
+  "$H_0$-Optimal",          "$w_N = 0,\\ w_0 = 1,\\ w_1 = 0$",         "Minimize $E_0[N]$",
+  "$H_1$-Optimal",          "$w_N = 0,\\ w_0 = 0,\\ w_1 = 1$",         "Minimize $E_1[N]$",
+  "Minimax",                "$w_N = 1$",                               "Minimize $N_{\\max}$",
+  "Admissible",             "$w_N \\in (0,1),\\ w_0 = 1,\\ w_1 = 0$",  "Balance $E_0[N]$ and $N_{\\max}$",
+  "Fleming-style balanced", "$w_N = 0,\\ w_0 = w_1 = 0.5$",            "Minimize $(E_0[N] + E_1[N])/2$"
+) %>%
+  kable(format = "latex", booktabs = TRUE, linesep = "",
+        col.names = c("Criterion", "Weights", "Objective"),
+        align = c("l", "l", "l"), escape = FALSE) %>%
+  kableExtra::kable_styling(latex_options = "HOLD_position")
+```
+
+## Surrogate-Guided Constrained Search {#sec-surrogate}
+
+BATON uses independent GP surrogates for the $J$ constraint functions $c_j$, $j = 1, \ldots, J$, and the implemented objective $L_{\mathrm{impl}}(\mathbf{w};\, \boldsymbol{\theta})$ (Supplementary Appendices C.1 and C.2). BATON initializes the search with a space-filling Latin-hypercube sample [@mckay1979] or previously evaluated designs, such as those from a search under another sample-size criterion. At iteration $t = 1, \ldots, T$, where $T$ is the iteration at which the search stops, the surrogates are fitted to the accumulated evaluations
+$$
+\mathcal{D}_t = \{(\boldsymbol{\theta}_i, \widehat{\Psi}(\boldsymbol{\theta}_i; R_i), R_i)\}_{i=1}^{n_t},
+$$
+where $n_t$ is the number of designs evaluated before iteration $t$, including the initial designs, and $R_i$ is the replication count used to evaluate design $\boldsymbol{\theta}_i$. The estimated objective values $\widehat{L}_{\mathrm{impl}}(\mathbf{w};\, \boldsymbol{\theta}_i; R_i)$ and the estimated constraint values $\widehat{c}_j(\boldsymbol{\theta}_i; R_i)$ are computed from the estimated operating characteristics $\widehat{\Psi}(\boldsymbol{\theta}_i; R_i)$ (Supplementary Appendix C.3). BATON then approximates acquisition-function optimization by scoring a newly sampled Latin-hypercube candidate pool, evaluates the proposed batch of designs, and appends these evaluations $\mathcal{B}_t$ to form $\mathcal{D}_{t+1} = \mathcal{D}_t \cup \mathcal{B}_t$, to which the surrogates are refitted (Supplementary Appendix C.4). As discussed in @sec-formulation, the Monte Carlo variance of $\widehat{\Psi}_m(\boldsymbol{\theta}; R)$ depends on the design parameters and replication count,
+$$
+\operatorname{Var}\{\widehat{\Psi}_m(\boldsymbol{\theta}; R)\} = \frac{\tau_m^2(\boldsymbol{\theta})}{R},
+$$
+`\looseness=-1`{=latex}where $\tau_m^2(\boldsymbol{\theta})$ is the unknown variance of the trial-level quantity averaged to obtain $\widehat{\Psi}_m(\boldsymbol{\theta}; R)$. Assuming that the Monte Carlo variance of $\widehat{\Psi}_m(\boldsymbol{\theta}_i; R_i)$ is constant across the evaluated designs in $\mathcal{D}_t$ can therefore misrepresent uncertainty near feasibility boundaries. For the SA and BA calibrations, BATON fits the GP surrogates for power and type I error using the estimated Monte Carlo variances $\widehat{\Psi}_m(\boldsymbol{\theta}_i; R_i)\{1-\widehat{\Psi}_m(\boldsymbol{\theta}_i; R_i)\}/R_i$, $m = 1, 2$, bounded below by $10^{-6}$. These variance estimates are held fixed during each GP fit. The objective GP uses a fixed nugget of $10^{-6}$, yielding near-interpolation of the estimated objective values (Supplementary Appendix C.1).
+
+During search, BATON replaces each original statistical constraint $c_j(\boldsymbol{\theta}) \leq 0$ (@sec-formulation) with the tightened search constraint $c_j(\boldsymbol{\theta}) \leq -b_j$, where the buffer $b_j$ reduces the likelihood of selecting designs that appear to satisfy the original constraints due to Monte Carlo error (@sec-algorithm). An evaluated design $\boldsymbol{\theta}_i$ meets the tightened search constraints when its estimated constraint values satisfy $\widehat{c}_j(\boldsymbol{\theta}_i; R_i) \leq -b_j$ for every $j$. When the index set $\mathcal{I}_t$ defined below is nonempty, BATON scores candidate designs using the expected constrained-improvement (ECI) acquisition function [@schonlau1998; @gardner2014bayesopt; @gelbart2014],
+$$
+\alpha_{\mathrm{ECI}}(\boldsymbol{\theta}) = EI(\boldsymbol{\theta}) \times \Pi(\boldsymbol{\theta}),
+$$
+where $EI(\boldsymbol{\theta})$ is the expected improvement [@jones1998] and $\Pi(\boldsymbol{\theta})$ is the probability of satisfying the tightened search constraints, both computed under the GP posterior distributions given $\mathcal{D}_t$ with the candidate design $\boldsymbol{\theta}$ and the weights $\mathbf{w}$ held fixed. This probability is approximated by
+$$
+\Pi(\boldsymbol{\theta}) = \prod_{j=1}^{J} \Pr\{c_j(\boldsymbol{\theta}) \leq -b_j \mid \mathcal{D}_t\},
+$$
+which assumes conditional independence of the constraint GP predictions. The expected improvement is
+$$
+EI(\boldsymbol{\theta}) = \mathbb{E}[\max\{0, L^{*} - L_{\mathrm{impl}}(\mathbf{w};\, \boldsymbol{\theta})\} \mid \mathcal{D}_t],
+\qquad
+L^{*} = \min_{i \in \mathcal{I}_t} \mathbb{E}\{L_{\mathrm{impl}}(\mathbf{w};\, \boldsymbol{\theta}_i) \mid \mathcal{D}_t\},
+$$
+where the expectation is taken over the posterior distribution of the unknown objective value $L_{\mathrm{impl}}(\mathbf{w};\, \boldsymbol{\theta})$ at the candidate design, and $\mathcal{I}_t$ indexes the evaluated designs that meet the tightened search constraints, restricted to those evaluated at the highest configured replication count when any are present (Supplementary Appendix C.5). Defining the reference value $L^{*}$ from posterior means, not from the estimated objective values, is the plug-in formulation of @picheny2013benchmark and is closely related to the Monte Carlo noisy-EI formulation of @letham2019. For the SA and BA designs, separate null and alternative simulations yield independent Monte Carlo errors in the power and type I error estimates for a fixed design, although the underlying constraint surfaces may be dependent. Prior work finds that explicit modeling of constraint dependence is most useful when the feasible region is very small or the optimum lies on its boundary [@zhang2024dependence]. The independence approximation affects only the search and does not affect the statistical guarantee provided by certification (@sec-algorithm). When $\mathcal{I}_t$ is empty, BATON scores candidate designs using a pre-feasibility acquisition score (Supplementary Appendix C.4).
+
+In the SA and BA calibrations, three design parameters are integers ($N_{\max}$, $e_{\min}$, $K$). BATON 0.4.0 uses a continuous relaxation of these parameters, evaluates the acquisition function at continuous parameter values, and rounds them before each design evaluation (Supplementary Appendix C.4). Consequently, the operating characteristics are piecewise constant with respect to the relaxed integer-valued parameters, and the GP surrogates smooth over the resulting discontinuities [@jung2004].
+
+## Search, Selection, and Verification {#sec-algorithm}
+
+`\looseness=-1`{=latex}Calibration proceeds in three stages, namely *search*, *candidate selection*, and *independent statistical verification*, whose final step is *certification* (Supplementary Figure S1). Selection based on noisy Monte Carlo estimates can favor designs with underestimated objective values or overly favorable constraint estimates, a manifestation of the winner’s curse [@smith2006optimizer; @andrews2024inference]. We therefore use higher replication counts for candidate selection and independent simulations for verification. During search, each newly proposed design is evaluated using a configurable replication count $R_i$, set to $R_{\text{low}} = `r format(fidelity_low, big.mark="{,}")`$ simulated trials per calibration scenario in the reported calibrations. The SA and BA calibrations use a common buffer $b_j = b = `r fmt(buf_search, 4)`$, computed at $R_{\text{low}}$ and held fixed throughout search, which increases the power requirement to $1-\beta+b$ and reduces the type I error limit to $\alpha-b$. To reduce computational burden, BATON employs convergence criteria based on negligible improvement in the best objective value or persistently small maximum acquisition function values among sampled candidate designs. The search terminates when either convergence criterion is satisfied or the evaluation cap (the maximum number of design evaluations) is reached (Supplementary Appendix C.5).
+
+To improve the precision of the estimates for promising designs, candidate selection begins with the *validation gate*. Up to `r .num_word(if (t1_gate == hl_gate_seam) t1_gate else stop("gate sizes differ"))` designs with the smallest estimated objective values among those meeting the tightened search constraints during search are re-evaluated using $R_{\text{high}} = `r format(fidelity_high, big.mark="{,}")`$ simulated trials per calibration scenario. The validation gate passes if the Monte Carlo estimates for at least 30% of the re-evaluated designs satisfy the original statistical constraints (Supplementary Appendix C.3). If the gate passes, we select the re-evaluated design with the smallest estimated objective value among those meeting the original statistical constraints [@boesel2003], subject to a tie-breaking rule (Supplementary Appendix C.3). To avoid basing selection on small differences in estimated objective values, designs with estimates within `r fmt(20 / sqrt(fidelity_high), 1)` patient units of the smallest are treated as tied. For the SA and BA designs, the tie is resolved in favor of the smallest $N_{\max}$. If the gate fails, or if no evaluated design meets the tightened search constraints, the workflow can continue the search at higher replication counts. Neither case occurred in the searches for the reported designs.
+
+For the SA and BA calibrations, the *selected design* then undergoes a five-seed *acceptance check* to assess whether its estimated operating characteristics consistently satisfy the original statistical constraints across independent simulations. We evaluate the selected design at five additional independent random-number seeds, using $R_{\text{high}}$ simulated trials per calibration scenario at each seed, and require its estimated operating characteristics to satisfy the original statistical constraints at each seed separately. For the primary SA and BA calibrations, only designs passing the acceptance check were eligible for final design selection across searches (Supplementary Appendix C.3). The validation gate and the acceptance check compare Monte Carlo point estimates of the operating characteristics with the original statistical constraints, without constructing confidence limits.
+
+Independent statistical verification mitigates selection bias by re-evaluating selected designs at random-number seeds withheld from search and candidate selection. Each design’s parameter values are fixed before its own verification simulations are conducted. To account for Monte Carlo uncertainty in the resulting estimates, we construct exact one-sided Clopper–Pearson confidence limits for probability-valued operating characteristics, such as power $\Psi_1(\boldsymbol{\theta})$ and type I error $\Psi_2(\boldsymbol{\theta})$. A certification family comprises the confidence statements used to assess constraint satisfaction for a specified collection of designs. For example, evaluating three designs against the power and type I error constraints produces six confidence statements, each at level $1 - 0.05/6$ under equal allocation. The confidence levels are chosen so that the noncoverage probabilities of the statements in a family sum to at most 0.05. By the Bonferroni inequality, the statements then hold simultaneously with probability at least 0.95. When verification results inform selection among multiple designs, the certification family must account for all designs evaluated for that selection (Supplementary Appendix D.5).
+
+Certification uses the verification estimates and their Monte Carlo uncertainty to determine whether there is sufficient statistical evidence that a selected design satisfies the original statistical constraints. A design is certified when all of its simultaneous confidence limits satisfy the original statistical constraints, which for the SA and BA designs requires a lower confidence limit for power of at least $1-\beta$ and an upper confidence limit for type I error of at most $\alpha$. The certification procedure bounds by 0.05 the probability of falsely certifying any design within a certification family (Supplementary Appendix D.5). Certification guarantees apply under the specified simulation model and scenarios. Extending these guarantees to unsimulated parameter values requires additional methods [@sklar2021thesis; @yang2022guarantees]. Tables 3 and 4 report the estimates from independent statistical verification rather than the candidate-selection estimates.
+
+BATON is implemented as an R package [@R-base], with version 0.4.0 used for the primary calibrations and optimizer comparisons, `DiceKriging` [@DiceKriging] for GP fitting, and a separate R package for the ADVANCE trial simulator. Supplementary Appendix C.4 provides implementation details and Algorithm S1, Supplementary Appendix D.2 describes the exact Simon benchmark using `clinfun` [@clinfun], and Supplementary Appendix F provides software provenance and code.
+
+# Results {#sec-results}
+
+We applied BATON to representative SA and BA subtrial designs motivated by ADVANCE. All designs in Tables 3 and 4 were certified (@sec-algorithm), and their design parameters are reported in Supplementary Appendix D.5. All `r .num_word(nrow(rc))` SA–BA designs were also certified, with calibration results reported in Supplementary Appendix E.
+
+## Single-Arm Design Calibration
+
+`\looseness=-1`{=latex}For Scenario A, the searches that produced the three reported designs used `r t1_total_sa[1]` to `r t1_total_sa[2]` design evaluations in total, including the validation gate. Among the reported designs, $H_0$-Optimal achieves the smallest $E_0[N] = `r fmt(sa_optimal$EN_null, 1)`$ at the largest $N_{\max} = `r sa_optimal$n_max`$. Admissible and Minimax both have $N_{\max} = `r sa_admissible$n_max`$, but $E_0[N]$ is approximately `r .num_word(round(sa_minimax$EN_null - sa_admissible$EN_null))` patients lower for Admissible (@tbl-singlearm-philosophy, @fig-case-study(A), and Supplementary Appendix D.4). Estimated power ranged from `r fmt(min(singlearm_results$power), 3)` to `r fmt(max(singlearm_results$power), 3)`, with type I error of at most `r fmt(max(singlearm_results$type1), 3)`. Power and type I error are statistical constraints, so neither must equal its specified limit. Both the Admissible and Minimax designs attained the smallest permitted maximum sample size of `r sa_admissible$n_max` patients, while the $H_0$-Optimal design attained the lowest permitted minimum event requirement (@tbl-calibration-inputs). Wider bounds may admit designs with smaller sample sizes. Under the assumed null scenario, the reported $H_0$-Optimal and Admissible designs for ADVANCE would enroll, on average, fewer than half their respective maximum sample sizes.
+
+```{r}
+#| label: t34-criterion-ordering
+#| echo: false
+# Tables 3-4 notes: the ordering of the three reported designs on (N_max, E0[N]) that the criteria imply.
+# Minimax: smallest N_max, largest E0[N]; H0-Optimal: the reverse; Admissible between on both (<=, >=).
+.ord_ok <- function(h, a, m) {
+  m$n_max <= a$n_max && m$n_max <= h$n_max && m$EN_null >= a$EN_null && m$EN_null >= h$EN_null &&
+    h$n_max >= a$n_max && h$EN_null <= a$EN_null &&
+    a$n_max <= h$n_max && a$n_max >= m$n_max && a$EN_null >= h$EN_null && a$EN_null <= m$EN_null
+}
+stopifnot(nrow(sa_optimal) == 1, nrow(sa_admissible) == 1, nrow(sa_minimax) == 1,
+          nrow(ma_optimal) == 1, nrow(ma_admissible) == 1, nrow(ma_minimax) == 1,
+          .ord_ok(sa_optimal, sa_admissible, sa_minimax), .ord_ok(ma_optimal, ma_admissible, ma_minimax),
+          # Scenario A: Minimax tied with Admissible at the lower N_max bound; Scenario B: no tie
+          sa_minimax$n_max == sa_admissible$n_max, sa_minimax$n_max == tbl1_sa_bounds$total_n[1],
+          ma_minimax$n_max < ma_admissible$n_max)
+t34_ord_txt <- function(tie) paste0("Among the three designs shown, Minimax has the smallest $N_{\\max}$",
+  tie, " and accepts the largest $E_0[N]$, $H_0$-Optimal has the largest $N_{\\max}$ and the smallest ",
+  "$E_0[N]$, and Admissible lies between on both.")
+```
+
+```{r}
+#| label: tbl-singlearm-philosophy
+#| tbl-cap: !expr paste0("Operating characteristics for Scenario A (TNBC) SA designs by sample-size criterion ($m_0 = ", cohA$null_median, "$ months, $m_1 = ", cohA$alt_median, "$ months). $E_0[N]$ and $E_1[N]$ denote expected sample size under the null and alternative hypotheses, respectively. Estimates are from independent statistical verification (", format(unique(singlearm_results$n_p6), big.mark = ","), " simulated trials per hypothesis, pooled over ", .num_word(unique(singlearm_results$n_seeds_t1)), " withheld seeds). Values in parentheses are Monte Carlo standard errors (MCSE). Efficiency is defined as $1 - E_0[N]/N_{\\max}$.")
+
+singlearm_display <- singlearm_results %>%
+  mutate(
+    efficiency = 1 - (EN_null / n_max),
+    philosophy = str_to_title(philosophy),
+    philosophy = case_when(
+      philosophy == "Alt_optimal" ~ "$H_1$-Optimal",
+      philosophy == "Optimal" ~ "$H_0$-Optimal",
+      TRUE ~ philosophy
+    ),
+    philosophy = factor(philosophy,
+      levels = c("$H_0$-Optimal", "Admissible", "Minimax")),
+    Power_display = fmt_mcse(power, mcse_prop(power, n_p6)),
+    Type1_display = fmt_mcse(type1, mcse_prop(type1, n_p6))
+  ) %>%
+  select(philosophy, n_max, EN_null, EN_alt, Power_display, Type1_display, efficiency) %>%
+  arrange(philosophy)
+
+singlearm_display %>%
+  kable(
+    format = "latex", booktabs = TRUE,
+    col.names = c("Criterion", "$N_{\\max}$", "$E_0[N]$", "$E_1[N]$",
+                   "Power (MCSE)", "Type I error (MCSE)", "Efficiency"),
+    digits = c(0, 0, 1, 1, 0, 0, 2),
+    align = c("l", "c", "c", "c", "c", "c", "c"),
+    escape = FALSE
+  ) %>%
+  # table float (not longtable) so the table never splits across a page break
+  kableExtra::kable_styling(latex_options = "HOLD_position")
+```
+
+## Between-Arm Design Calibration
+
+For the BA comparison in Scenario B, the assumed median PFS values correspond to a data-generating hazard ratio of $(m_0/m_1)^\kappa \approx `r round((cohB$null_median/cohB$alt_median)^cohB$weibull_shape, 2)`$ under the common Weibull shape. In contrast to Scenario A, the three calibrated designs for Scenario B had distinct values of both $E_0[N]$ and $N_{\max}$ (@fig-case-study(B)). $H_0$-Optimal achieves the smallest $E_0[N]$ (`r fmt(ma_optimal$EN_null, 1)` patients) at the largest $N_{\max}$ (`r ma_optimal$n_max` patients), whereas Minimax limits $N_{\max}$ to `r ma_minimax$n_max` patients at the cost of a higher $E_0[N]$ (`r fmt(ma_minimax$EN_null, 1)` patients). The Admissible design has intermediate values of $N_{\max}$ (`r ma_admissible$n_max` patients) and $E_0[N]$ (`r fmt(ma_admissible$EN_null, 1)` patients). This ordering is consistent with the sample-size priorities of the three criteria and parallels the relation among optimal, minimax, and admissible two-stage designs [@simon1989; @jung2004]. Relative to Minimax, the $H_0$-Optimal design reduces $E_0[N]$ by approximately `r round(ma_minimax$EN_null - ma_optimal$EN_null)` patients at the cost of increasing $N_{\max}$ by `r ma_optimal$n_max - ma_minimax$n_max` patients (@tbl-multiarm-philosophy). Across the five independent searches from which each reported design was chosen (Supplementary Appendix C.3), the standard deviations of $N_{\max}$ were `r fmt(t1_ba_sd_nmax[["R23"]], 1)`, `r fmt(t1_ba_sd_nmax[["R24"]], 1)`, and `r fmt(t1_ba_sd_nmax[["R25"]], 1)` patients for the $H_0$-Optimal, Admissible, and Minimax criteria, respectively, with corresponding standard deviations of $E_0[N]$ of `r fmt(t1_ba_sd_e0[["R23"]], 1)`, `r fmt(t1_ba_sd_e0[["R24"]], 1)`, and `r fmt(t1_ba_sd_e0[["R25"]], 1)` patients. The $H_0$-Optimal searches had the smallest variability in $E_0[N]$, whereas the Minimax searches had the smallest variability in $N_{\max}$, consistent with the respective sample-size priorities of these criteria. `r t1_ba_inelig_word` of the `r nrow(.ba_rest)` primary Scenario B searches were ineligible at the acceptance check (Supplementary Appendix C.3). Supplementary Appendix D.4 provides additional results across searches and designs calibrated under the balanced and Admissible-N criteria. For ADVANCE, the choice among the three reported designs therefore depends on whether lower expected enrollment under the null justifies reserving additional enrollment capacity.
+
+```{r}
+#| label: tbl-multiarm-philosophy
+#| tbl-cap: !expr paste0("Operating characteristics for Scenario B (ER+/HER2$-$) BA designs by sample-size criterion ($m_0 = ", cohB$null_median, "$ months, $m_1 = ", cohB$alt_median, "$ months). $N_{\\max}$, $E_0[N]$, and $E_1[N]$ denote total sample size (both arms combined, 1:1 randomization). Efficiency is defined as $1 - E_0[N]/N_{\\max}$. Estimates are from independent statistical verification (", format(unique(multiarm_results$n_p6), big.mark = ","), " simulated trials per hypothesis, pooled over ", .num_word(unique(multiarm_results$n_seeds_t1)), " withheld seeds). Values in parentheses are Monte Carlo standard errors (MCSE).")
+
+multiarm_display <- multiarm_results %>%
+  mutate(
+    n_max_total = n_max,
+    EN_null_total = EN_null,
+    EN_alt_total = EN_alt,
+    efficiency = 1 - (EN_null / n_max),
+    philosophy = str_to_title(philosophy),
+    philosophy = case_when(
+      philosophy == "Alt_optimal" ~ "$H_1$-Optimal",
+      philosophy == "Optimal" ~ "$H_0$-Optimal",
+      TRUE ~ philosophy
+    ),
+    philosophy = factor(philosophy,
+      levels = c("$H_0$-Optimal", "Admissible", "Minimax")),
+    Power_display = fmt_mcse(power, mcse_prop(power, n_p6)),
+    Type1_display = fmt_mcse(type1, mcse_prop(type1, n_p6))
+  ) %>%
+  select(philosophy, n_max_total, EN_null_total, EN_alt_total, Power_display, Type1_display, efficiency) %>%
+  arrange(philosophy)
+# Three primary criteria only (the balanced-weight design R28 is reported in Supplementary Appendix D.4; ruling 2026-10-30)
+stopifnot(nrow(multiarm_display) == 3,
+          identical(as.character(multiarm_display$philosophy), c("$H_0$-Optimal", "Admissible", "Minimax")))
+
+multiarm_display %>%
+  kable(
+    format = "latex", booktabs = TRUE, linesep = "",
+    col.names = c("Criterion", "$N_{\\max}$", "$E_0[N]$", "$E_1[N]$",
+                   "Power (MCSE)", "Type I error (MCSE)", "Efficiency"),
+    digits = c(0, 0, 1, 1, 0, 0, 2),
+    align = c("l", "c", "c", "c", "c", "c", "c"),
+    escape = FALSE
+  ) %>%
+  # table float (not longtable) so the table never splits across a page break
+  kableExtra::kable_styling(latex_options = "HOLD_position")
+```
+
+
+![Sample-size trade-offs for representative ADVANCE designs. **(A)** SA Scenario A (TNBC), expected sample size under the null versus maximum sample size (@tbl-singlearm-philosophy). **(B)** BA Scenario B (ER+/HER2−), corresponding total sample sizes across both arms (@tbl-multiarm-philosophy). Dashed lines are visual guides connecting the reported designs.](../figures/fig4_combined.pdf){#fig-case-study width="100%" fig-pos="htb" fig-alt="Two-panel figure showing sample-size trade-offs for representative ADVANCE designs. Panels (a) and (b) are scatter plots of expected sample size under the null versus maximum sample size for SA and BA designs across sample-size criteria, with dashed lines connecting the three designs."}
+
+## Comparative Evaluation {#sec-validation}
+
+To assess BATON’s optimization performance relative to known optima, we benchmarked it on `r simon_stats$n_scenarios` binary Phase II trial scenarios with null response rates $p_0 \in [0.05, 0.30]$ and absolute response-rate differences of 0.15 and 0.20. `r .ucf(.num_word(simon_n_a10))` scenarios specified type I error and power requirements of 0.10 and 0.80, respectively, and `r .num_word(simon_n_a05)` specified 0.05 and 0.90 (Supplementary Table S5). BATON achieved a mean $E_0[N]$ ratio (BATON/Simon) of `r fmt(simon_stats$mean_ratio, 3)` (SD: `r fmt(simon_stats$sd_ratio, 3)`, maximum: `r fmt(simon_stats$max_ratio, 3)`), recovering the Simon-optimal design exactly in `r .num_word(simon_stats$n_matches)` scenarios. All `r simon_stats$n_scenarios` designs satisfied their respective power and type I error requirements by exact binomial calculation. Differences from the Simon optima reflect the optimization search rather than the statistical model, as BATON optimizes a continuous reparameterization of the same frequentist Simon two-stage design (Supplementary Appendix D.2).
+
+To assess variability across independent searches, we additionally conducted 10 searches under one Simon benchmark scenario with search bounds containing the known optimum [@simon1989, Supplementary Appendices D.2 and D.3]. The searches stopped after `r min(reproducibility_df$converged_iter)`–`r max(reproducibility_df$converged_iter)` design evaluations. All 10 searches identified designs with $E_0[N]$ within 1% of the enumerated optimum, with `r .num_word(repro_n_exact)` attaining the optimum exactly. The operating characteristics of every Simon design are computed exactly, so the reported values have no Monte Carlo estimation error. Simulation is used during these benchmark searches to supply Monte Carlo variance estimates to the GP surrogates (Supplementary Appendix D.2). When the design space is small and discrete and the operating characteristics can be calculated exactly, exhaustive enumeration identifies the optimum and should be preferred. BATON is intended for applications such as the ADVANCE subtrials, where evaluating each candidate design requires Monte Carlo simulation and enumeration at sufficient resolution is computationally burdensome (@sec-computational-cost).
+
+We compared BATON 0.4.0 with particle swarm optimization (PSO) [@kennedy1995pso], a genetic algorithm (GA) [@holland1975], simulated annealing (SANN) [@kirkpatrick1983], and random search, as well as grid search for Scenario B (@tbl-optimizer-comparison). Within each comparison problem, all methods used the same objective, parameter bounds, and statistical constraints, with comparable simulation budgets for the survival-design comparisons. We adapted PSO, GA, and SANN using feasibility rules based on @deb2000 that prioritize designs satisfying the constraints. Simulated annealing used GenSA [@xiang2013gensa] for the Simon benchmarks and the SANN method of `optim` [@R-base; @belisle1992] for the survival-design comparisons. On the Simon benchmark with exact operating characteristics, BATON identified designs within 0.01 patients of the enumerated minimum expected sample size under the null in `r simon_n_recovered["baton"]` of `r simon_n_runs` independent searches, more frequently than any competing method, and had the smallest median ratio of $E_0[N]$ to the enumerated optimum (@tbl-optimizer-comparison).
+
+For both survival-design problems, we applied the same candidate-selection procedure to every method. From each search, we re-evaluated up to ten designs with the smallest estimated objective values among those satisfying the tightened search constraints, using $R_{\text{high}}$ simulated trials per hypothesis. We selected the design with the smallest re-estimated objective value among those satisfying the original constraints, subject to a tie rule (Supplementary Appendix D.1), and independently verified its operating characteristics (@sec-algorithm). This primary candidate-selection procedure was specified before verification results were available. Supplementary Appendices D.1 and D.6 describe the selection procedure and optimizer configurations.
+
+For Scenario A, BATON, PSO, GA, and random search each produced certified designs in all `r .num_word(scA_sa_n)` independent searches, whereas SANN did so in `r .num_word(scAs_cert[["sa"]])`. All `r nrow(scA)` selected designs satisfied the constraints under the pointwise one-sided 95% normal-approximation confidence limits specified before these runs. Certification applies exact simultaneous confidence limits across all `r nrow(scA)` designs to the same verification results (Supplementary Appendices D.5 and D.6.2). BATON attained the lowest observed mean objective value among certified designs (`r sprintf("%.2f", scAs_mean["baton"])`), compared with SANN (`r sprintf("%.2f", scAs_mean["sa"])`), PSO (`r sprintf("%.2f", scAs_mean["pso"])`), random search (`r sprintf("%.2f", scAs_mean["random"])`), and GA (`r sprintf("%.2f", scAs_mean["ga"])`). SANN selected designs with lower objective values than BATON at `r .num_word(scA_sa_lower)` of the `r .num_word(scA_sa_n)` search seeds, although one of these designs did not attain certification. Its remaining search yielded an objective value of `r sprintf("%.2f", scAs_worst["sa"])`.
+
+For Scenario B, BATON, PSO, GA, and grid search each produced certified designs in all `r .num_word(e2c_n_runs)` independent searches, whereas SANN did so in `r .num_word(e2c_cert[["sa"]])`. BATON attained the lowest observed mean objective value among certified designs at comparable simulation budgets, `r fmt(e2c_mean["baton"], 2)` compared with `r fmt(e2c_mean["sa"], 2)` for SANN, `r fmt(e2c_mean["pso"], 2)` for PSO, and `r fmt(e2c_mean["ga"], 2)` for GA. Grid search yielded a mean objective value of `r fmt(g040_mean, 2)` (@tbl-optimizer-comparison). The mean objective-value differences favoring BATON over PSO, GA, and SANN were `r fmt(e2c_loss_diff[["pso"]], 2)`, `r fmt(e2c_loss_diff[["ga"]], 2)`, and `r fmt(e2c_loss_diff[["sa"]], 2)`, with bootstrap standard errors across search seeds of `r fmt(e2c_loss_diff_se[["pso"]], 2)`, `r fmt(e2c_loss_diff_se[["ga"]], 2)`, and `r fmt(e2c_loss_diff_se[["sa"]], 2)`, respectively. The difference between BATON and SANN was smaller than its bootstrap standard error. Across both survival-design problems, BATON, PSO, and GA produced certified designs in every search under the primary candidate-selection procedure. BATON's mean objective values were approximately `r cmp_gap[["pso"]]` lower than those of PSO and `r cmp_gap[["ga"]]` lower than those of GA in each scenario. SANN achieved mean objective values closer to BATON's among certified designs, although `r .num_word(sa_uncert_both_sim)` of its `r .num_word(scA_sa_n + e2c_n_runs)` searches did not yield a certified design.
+
+We also applied PSO, GA, and SANN to Scenario B without constraints in optimization or candidate selection. Although unconstrained optimization attained substantially lower objective values, none of the `r e2u_m_ok` selected designs met the power requirement, illustrating the importance of incorporating statistical constraints into the search. Estimated power ranged from `r sprintf("%.2f", e2u_m_pwmin)` to `r sprintf("%.2f", e2u_m_pwmax)` (Supplementary Appendix D.6.3).
+
+```{r}
+#| label: tbl-optimizer-comparison
+#| tbl-cap: "BATON 0.4.0 and alternative optimizers on Scenario B (BA Admissible problem, five search seeds per method) and on the exact Simon benchmark (three scenarios, five seeds). Certification outcomes are the numbers of certified/unresolved/not certified runs, where unresolved means both point estimates meet the constraints but at least one simultaneous confidence limit does not. Objective value is the mean [range] over the n certified runs of the implemented objective (Supplementary Appendix C.2, lower is better), after up to ten leading designs from each run whose estimates satisfy the tightened search constraints were re-evaluated at $R_{\\text{high}} = 10{,}000$ simulated trials per hypothesis (@sec-validation). The grid-search designs were added after the Scenario B certification family of 160 statements was specified, and their certification holds under the expanded families that include them (Supplementary Appendix D.6.3). Cost per run counts millions of simulated trials per hypothesis for search, candidate selection and verification. Simulated annealing used the SANN method of `optim` for Scenario B and GenSA for the Simon benchmark (Supplementary Appendix D.6.4). Simon columns give the number of searches within 0.01 of the enumerated minimum $E_0[N]$ and the median ratio to it. A dash means not run or not applicable."
+#| echo: false
+.oc_m <- c("baton", "pso", "ga", "sa", "random")
+.sx <- simon_w4[simon_w4$mode == "exact" & simon_w4$policy == "P0", ][match(.oc_m, simon_w4$method[simon_w4$mode == "exact" & simon_w4$policy == "P0"]), ]
+stopifnot(!anyNA(.sx$method),
+          all(as.integer(sub("/.*", "", .sx$recovered)) == simon_n_recovered[.oc_m]))
+.mil <- function(x) sprintf("%.3f", x / 1e6)
+# Mean [range] over certified runs, two decimals, from the per-run certified objectives (setup chunk)
+.fmt_mr <- function(m) sprintf("%.2f [%.2f, %.2f]", e2c_mean[[m]], e2c_rng[[m]][1], e2c_rng[[m]][2])
+.b_mat <- c(paste0(.mil(e2c_cost_bat[1]), "--", .mil(e2c_cost_bat[2])), .mil(e2c_cost_cmp[c("pso", "ga", "sa")]))
+data.frame(
+  Method = c("BATON", "PSO", "GA", "Simulated annealing", "Random search", "Grid search"),
+  b_runs = c(paste(e2c_cert, e2c_unres, e2c_notc, sep = "/"), "--",
+             paste(g040_cert, sum(g040_matched$status == "unresolved"),
+                   sum(g040_matched$status == "not certified"), sep = "/")),
+  b_loss = c(paste0(sapply(.m4, .fmt_mr), " (", e2c_cert, ")"), "--",
+             sprintf("%.2f [%.2f, %.2f] (%d)", g040_mean, g040_rng[1], g040_rng[2], g040_cert)),
+  b_mat = c(.b_mat, "--", .mil(g040_reps)),  # random search not run on Scenario B
+  s_rec = c(.sx$recovered, "--"),
+  s_ratio = c(sub(" .*", "", .sx$ratio_cert), "--")
+) %>%
+  kable(format = "latex", booktabs = TRUE, linesep = "", escape = FALSE,
+        col.names = kableExtra::linebreak(c("Method", "Certification\noutcomes", "Objective value (n)", "Cost per run",
+                      "Within 0.01\nof optimum", "Median ratio"), align = "c"),
+        align = c("l", rep("c", 5))) %>%
+  kableExtra::add_header_above(c(" " = 1, "Scenario B" = 3, "Simon, exact" = 2)) %>%
+  kableExtra::kable_styling(latex_options = c("HOLD_position", "scale_down"), font_size = 10)
+```
+
+## Computational Cost {#sec-computational-cost}
+
+`\looseness=-1`{=latex}For the ADVANCE calibrations reported here, SA searches completed in `r t1_rt_sa[1]` to `r t1_rt_sa[2]` minutes and BA searches in `r t1_rt_ba_h[1]` to `r t1_rt_ba_h[2]` hours on a `r t1_cpus`-core node with `r t1_mem_gb` GB of memory. For each primary Scenario B criterion, the wall-clock times of the five independent search jobs totaled `r t1_rt_ba_5_h[1]` to `r t1_rt_ba_5_h[2]` hours. The searches, acceptance checks, and independent verification of the eight evaluated SA and BA designs used `r format(round(wc_sum_ch), big.mark = ",")` allocated core-hours (Supplementary Appendix C.3).
+
+Supplementary Appendices D.6.1 and D.6.4 provide the optimizer configurations and computational cost accounting for the comparative evaluation. The grid search at comparable simulation budgets evaluated `r .num_word(g040_levels2)` values for each of the `r .num_word(g040_active)` calibrated design parameters, yielding `r .fmtn(g040_n)` candidate designs per search. A finer grid for Scenario B with three values per parameter yielded `r .fmtn(g040_dense_n)` attempted design evaluations, with `r g040_dense_errors` failed evaluations excluded from candidate selection. The selected design was certified with an objective value of `r fmt(g040_dense_loss, 2)`, compared with BATON’s mean of `r fmt(e2c_mean["baton"], 2)`. The finer grid search required `r .fmtn(round(g040_dense_core_h, 1))` allocated core-hours, approximately `r round(g040_dense_core_h / g040_baton_core_h)` times the median of `r fmt(g040_baton_core_h, 1)` core-hours per BATON comparison run (Supplementary Appendices D.6.3 and D.6.4). These results illustrate how increasing grid resolution can rapidly increase computational cost when each design requires simulation.
+
+# Operational Impact in ADVANCE {#sec-operational}
+
+```{r}
+#| label: load-ma-optimal-ev
+#| echo: false
+#| message: false
+# Tier 1 design R23 (theta from results/retune_t1/t1_summary_designs.csv)
+ma_optimal_ev <- ma_optimal$ev_t1
+stopifnot(length(ma_optimal_ev) == 1, !is.na(ma_optimal_ev))
+```
+
+```{r}
+#| label: gp-initialization-main-data
+#| include: false
+source("../docs/reviews/jasa_round1/gp-fit-sensitivity-20261115/read_evolve.R", local = TRUE)
+```
+
+BATON was applied during the development of ADVANCE, where its calibration outputs informed four aspects of trial design and operational planning, including decisions that had to be made well before first patient enrollment. These outputs address practical barriers that commonly arise in launching master-protocol trials [@masterprotocols2018]. First, the maximum sample size for each design had to be finalized approximately three months before first patient enrollment. The steering committee considered BATON-generated candidate designs and their sample-size trade-offs when selecting the design for the first subtrial. @fig-case-study(B) illustrates the types of comparisons presented to the committee, highlighting the trade-off between a lower $N_{\max}$ of `r ma_minimax$n_max` total patients under Minimax and a lower $E_0[N]$ under the $H_0$-Optimal criterion, which required a higher $N_{\max}$ of `r ma_optimal$n_max` patients. These comparisons quantified a trade-off that had previously been considered informally. The operating characteristics reported here are for representative designs calibrated after the committee’s decision.
+
+Second, the calibrated design parameters specify the timing of interim analyses and the requirements for making interim decisions. For example, the simulated $H_0$-Optimal BA design in Scenario B requires at least `r ma_optimal_ev` events in each arm before an interim decision, together with a fixed requirement of at least three months of median follow-up in each arm (Supplementary Appendix A.3.4). These parameters inform monitoring plans under which the reported operating characteristics hold. We have not evaluated sensitivity to departures from the calibrated schedule, and material deviations warrant re-evaluation. Third, with 10–15 subtrials launching sequentially, scenario-specific expected sample sizes and timeline projections helped the program office anticipate resource conflicts and plan site capacity. Finally, when a program partner requested an SA–BA design during ADVANCE's development, BATON accommodated the new design within the same calibration workflow, allowing its operational implications to be evaluated (Supplementary Appendix E).
+
+# Discussion {#sec-discussion}
+
+BATON addresses the challenge of jointly calibrating interacting design parameters in complex adaptive trials when the objective and statistical constraints require Monte Carlo simulation. In the SA and BA calibration problems motivated by ADVANCE, BATON attained the lowest observed mean objective value among certified designs at comparable simulation budgets and produced a certified design in every search under the primary candidate-selection procedure (@sec-validation). BATON also applies established sample-size optimality criteria [@simon1989; @jung2004; @mander2012] from frequentist two-stage designs to multi-parameter Bayesian adaptive designs with simulation-based operating characteristics [see also @wathen2008], allowing investigators to compare clinically and operationally meaningful trade-offs among feasible designs. Independent statistical verification addresses the winner’s curse arising from optimization of noisy Monte Carlo estimates. Certification using simultaneous confidence limits bounds the probability of falsely certifying designs within specified certification families without relying on the accuracy of the GP surrogates. Unlike the PSO, GA, and SANN implementations in the survival-design comparisons, BATON uses surrogate predictions of the objective and statistical constraints, together with their uncertainty, to guide the selection of designs to evaluate. This may be advantageous when evaluations are expensive and design parameters interact.
+
+Beyond ADVANCE, this calibration challenge arises across Bayesian adaptive designs, including basket, umbrella, response-adaptive, and enrichment designs [@berryAdaptive2010; @masterprotocols2018]. Existing simulation frameworks facilitate operating-characteristic estimation for complex adaptive designs [@hagar2025platform; @batss2024], and Bayesian optimization has guided within-trial dose allocation [@takahashi2021a; @willard2025]. BATON complements this work by automating the search for feasible designs under competing objectives. For designs with analytically tractable operating characteristics, software such as `gsDesign` [@anderson2022] and `rpact` [@wassmer2024] provides alternative approaches to calibration. BATON targets designs requiring simulation-based calibration, for which investigators must specify a valid trial simulator, clinically meaningful design parameter bounds, and statistical requirements.
+
+The ADVANCE application suggests two practical lessons for similar calibration problems. First, when clinical and operational priorities compete, calibrate designs under multiple sample-size criteria and present their estimated trade-offs rather than prespecifying a single criterion. Second, separate search from candidate selection and independent statistical verification, and document these procedures to support reproducible calibration.
+
+Several limitations warrant consideration. First, the ADVANCE designs depend on clinical and simulation assumptions that require domain expertise. Delayed treatment effects, such as those observed with some immunotherapy combinations, may increase the risk of premature futility stopping. Operating characteristics may also be sensitive to assumed accrual rates and departures from the planned timing of interim analyses. For SA cohorts, type I error may inflate if the historical-control median PFS becomes unrepresentative because of changes in standards of care or patient mix. We have not systematically evaluated sensitivity to departures from these assumptions in the present applications.
+
+Second, BATON inherits the limitations of surrogate-guided constrained optimization. The ECI criterion approximates joint feasibility using marginal feasibility probabilities, which may be inaccurate when constraints are dependent. BATON does not guarantee global optimality and may leave feasible regions unexplored in high-dimensional design spaces. In Scenario B, the certified balanced-weight design had smaller values of both $N_{\max}$ and $E_0[N]$ than the reported Minimax design (Supplementary Appendix D.4). Sensitivity analyses indicate that GP lengthscale initialization and covariance kernel specification can influence optimization performance. Matérn-3/2 attained a lower mean objective value than BATON's default Matérn-5/2 kernel in all three calibration problems, although relative kernel performance varied across individual searches. All selected survival designs were certified (Supplementary Appendix D.3). Monte Carlo error and the conservative search buffer can exclude feasible designs near constraint boundaries. We have not systematically evaluated how often the buffer excludes feasible designs with more favorable objective values. GP surrogate accuracy further depends on the smoothness of the relationship between design parameters and operating characteristics, and pronounced non-smoothness near constraint boundaries may require local refinement. The comparative results support BATON’s utility in the settings evaluated but do not establish superiority across all calibration problems.
+
+BATON's modular architecture allows alternative trial assumptions to be incorporated into the trial simulator to assess sensitivity or calibrate designs subject to statistical constraints across multiple scenarios. Additional adaptations, including sample-size re-estimation, arm dropping, and response-adaptive allocation, could also be incorporated into the simulator, with their associated design parameters calibrated by BATON.
+
+`\looseness=-1`{=latex}In ADVANCE, cohorts are evaluated independently because they are defined by different biomarkers and therapies. Borrowing information across cohorts could improve precision in small cohorts but may inflate cohort-specific type I error when treatment effects differ across cohorts. A hierarchical analysis model could be incorporated into the trial simulator, with the evaluator estimating cohort-level and platform-level operating characteristics under different patterns of treatment-effect heterogeneity. BATON could then calibrate designs subject to constraints on these quantities, including familywise error rate or false discovery rate. Similarly, alternative survival estimands, such as landmark survival rates or restricted mean survival time, could be accommodated by modifying the simulator's analysis model and decision rules. Although our applications focus on the testing properties of adaptive decision rules, estimation bias and interval coverage could also be incorporated as statistical constraints, either unconditionally or conditional on selection events such as declaring efficacy. We have not evaluated these extensions.
+
+Future methodological developments include calibration of Phase I dose-finding designs under joint safety and efficacy requirements and acquisition functions that account for dependence among statistical constraints. More broadly, BATON enables investigators to jointly calibrate interacting design parameters, compare designs under competing clinical and operational objectives, and independently assess whether the selected designs satisfy preselected statistical requirements.
+
+# Disclosure Statement {.unnumbered}
+
+The authors report there are no competing interests to declare. During the preparation of this work, the authors used Anthropic Claude (via Claude Code) for coding assistance with the simulation and analysis software and for language editing of author-written text; the authors reviewed and verified all code outputs, numerical results, and text, and take full responsibility for the content of the manuscript.
+
+# Data Availability Statement {.unnumbered}
+
+No patient-level data were used in this study. All results are based on simulated trial data generated under the design scenarios and operating-characteristic targets specified in @sec-evolve. The BATON R package is available at https://anonymous.4open.science/r/BATON-5F70, with a companion simulation package providing the simulation infrastructure. Simulation code and scenario configurations for regenerating the reported summaries, figures and tables from archived records, and for rerunning the analyses with the computational resources described in Supplementary Appendix F.3 are available at https://anonymous.4open.science/r/baton-jasa-repro-76E8. Supplementary Appendix F documents full reproducibility details.
+
+## Supplementary Material {.supplementary}
+
+Supplementary Materials:
+
+:   Supplementary Appendices A--F. (PDF file)
+

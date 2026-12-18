@@ -1,0 +1,125 @@
+% figS_baton_workflow.tex: Supplementary Figure S1, minimalist two-panel conceptual diagram (v3).
+% Panel A: BATON calibration framework (five stages). Panel B: investigator-supplied evaluator.
+% Design approved by the PI 2026-12-11. Schematic only, no result numbers, no caption.
+% Build: Rscript scripts/create_figS_baton_workflow.R
+% Connector between the panels: \connectortrue (default) or compile with \def\noconnector{} first.
+\documentclass[border=1bp]{standalone}
+\usepackage{tikz}
+\usepackage{helvet}
+\usepackage{amsmath}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta}
+\newif\ifconnector
+\connectortrue
+\ifdefined\noconnector\connectorfalse\fi
+% accents (bars) and near-white tints
+\definecolor{accblue}{HTML}{4A75A8}
+\definecolor{accgreen}{HTML}{5A9466}
+\definecolor{accgold}{HTML}{BE9441}
+\definecolor{accgray}{HTML}{8D949C}
+\definecolor{tintblue}{HTML}{F6F8FB}
+\definecolor{tintgreen}{HTML}{F6F9F6}
+\definecolor{tintgold}{HTML}{FBF9F4}
+\definecolor{tintgray}{HTML}{F7F7F8}
+\definecolor{edge}{HTML}{B4BCC5}
+\definecolor{dashedge}{HTML}{8E99A6}
+\definecolor{arrowgray}{HTML}{5A5F66}
+\definecolor{conngray}{HTML}{A9AFB6}
+\newcommand{\titlefont}{\fontsize{11}{13}\selectfont\bfseries}
+\newcommand{\headfont}{\fontsize{9.8}{12}\selectfont\bfseries}
+\newcommand{\bodyfont}{\fontsize{8.8}{11}\selectfont}
+\newcommand{\labelfont}{\fontsize{7.8}{9}\selectfont\itshape}
+\tikzset{
+  flow/.style={-{Stealth[length=3.6bp,width=3.2bp]},line width=.6bp,draw=arrowgray},
+  conn/.style={line width=.6bp,draw=arrowgray},
+  boxline/.style={line width=.5bp,draw=edge,rounded corners=3bp}}
+% panel A stage box: x, ytop, height, accent, tint (width fixed)
+\newcommand{\stagebox}[5]{%
+  \path[boxline,fill=#5] (#1,-#2) rectangle ++(\boxw,-#3);
+  \fill[#4,rounded corners=.8bp] ({#1+2},{-#2-5}) rectangle ++(2.5,{-#3+10});}
+% plain box: x, ytop, width, height, tint
+\newcommand{\plainbox}[5]{\path[boxline,fill=#5] (#1,-#2) rectangle ++(#3,-#4);}
+\newcommand{\dashedregion}[4]{\path[line width=.6bp,draw=dashedge,dash pattern=on 2.6bp off 2bp,rounded corners=4bp,fill=white] (#1,-#2) rectangle ++(#3,-#4);}
+% text placed by baseline: x center, baseline y, text
+\newcommand{\headtext}[3]{\node[anchor=base,inner sep=0,font=\headfont] at (#1,-#2) {#3};}
+\newcommand{\bodytext}[3]{\node[anchor=base,inner sep=0,font=\bodyfont] at (#1,-#2) {#3};}
+\newcommand{\legendtext}[3]{\node[anchor=center,fill=white,inner xsep=4bp,inner ysep=1.5bp,font=\labelfont] at (#1,{-#2+0.4}) {#3};}
+\newcommand{\flowarrow}[3]{\draw[flow] (#1,-#2)--(#1,-#3);}
+\newcommand{\flowarrowto}[3]{\draw[flow] (#1,-#2)--(#1,-#3);}
+\begin{document}
+\begin{tikzpicture}[x=1bp,y=1bp]
+\def\boxw{209}
+% fix the horizontal extent so the page width matches earlier versions (468.645 bp)
+\path (-0.325,-30) -- (466.325,-30);
+\node[anchor=base west,inner sep=0,font=\titlefont] at (0,-8) {A\quad BATON calibration framework};
+\node[anchor=base west,inner sep=0,font=\titlefont] at (257,-8) {B\quad Investigator-supplied evaluator};
+% Panel A: five stages
+\stagebox{0}{22}{62.04}{accblue}{tintblue}
+\headtext{104.5}{38.54}{Calibration problem}
+\bodytext{104.5}{52.04}{Design parameters and bounds}
+\bodytext{104.5}{63.04}{Calibration scenarios}
+\bodytext{104.5}{74.04}{Objective and statistical constraints}
+\flowarrow{104.5}{84.04}{98.04}
+\stagebox{0}{98.04}{73.04}{accgreen}{tintgreen}
+\headtext{104.5}{114.58}{Search}
+\bodytext{104.5}{128.08}{Initialize search}
+\bodytext{104.5}{139.08}{Fit Gaussian process surrogates}
+\bodytext{104.5}{150.08}{Propose and evaluate designs}
+\bodytext{104.5}{161.08}{Repeat until convergence or evaluation cap}
+\flowarrow{104.5}{171.08}{185.08}
+\stagebox{0}{185.08}{73.04}{accgold}{tintgold}
+\headtext{104.5}{201.62}{Candidate selection}
+\bodytext{104.5}{215.12}{Validation gate}
+\bodytext{104.5}{226.12}{Select candidate design}
+\bodytext{104.5}{237.12}{Acceptance check}
+\bodytext{104.5}{248.12}{Across-search selection}
+\flowarrow{104.5}{258.12}{272.12}
+\stagebox{0}{272.12}{62.04}{accgold}{tintgold}
+\headtext{104.5}{288.66}{Independent statistical verification}
+\bodytext{104.5}{302.16}{Withheld simulation seeds}
+\bodytext{104.5}{313.16}{Simultaneous confidence limits}
+\bodytext{104.5}{324.16}{Certification}
+\flowarrow{104.5}{334.16}{348.16}
+\stagebox{0}{348.16}{51.04}{accgray}{tintgray}
+\headtext{104.5}{364.7}{Calibration outputs}
+\bodytext{104.5}{378.2}{Selected design and certification status}
+\bodytext{104.5}{389.2}{Operating characteristics}
+% Panel B: investigator-supplied evaluator
+\plainbox{257}{22}{209}{62.04}{tintblue}
+\headtext{361.5}{38.54}{Evaluator inputs}
+\bodytext{361.5}{52.04}{\textit{BATON:} $\boldsymbol{\theta}$, replication level, seed}
+\bodytext{361.5}{63.04}{\textit{Investigator:} scenarios, fixed parameters}
+\bodytext{361.5}{74.04}{Replication level determines $R$}
+\dashedregion{257}{98.04}{209}{195.58}
+\legendtext{361.5}{98.04}{For each scenario: $R$ independent trials}
+\flowarrowto{361.5}{84.04}{92.84}
+\headtext{351}{124.08}{One simulated trial}
+\plainbox{278}{135.08}{146}{24}{tintblue}
+\bodytext{351}{150.54}{Data-generating process}
+\flowarrow{351}{159.08}{174.69}
+\plainbox{278}{174.69}{146}{24}{tintblue}
+\bodytext{351}{190.15}{Statistical analysis model}
+\flowarrow{351}{198.69}{214.3}
+\plainbox{278}{214.3}{146}{24}{tintblue}
+\bodytext{351}{229.76}{Adaptive decision rules}
+\flowarrowto{351}{238.3}{255.3}
+\node[anchor=base west,inner sep=0,font=\labelfont] at (355.5,-251.08) {if trial terminates};
+\bodytext{351}{264.62}{Trial decisions and}
+\bodytext{351}{275.62}{realized sample size}
+\draw[flow,rounded corners=2bp] (424,-226.3)--(445,-226.3)--(445,-147.08)--(424,-147.08);
+\node[rotate=90,anchor=center,inner sep=0,font=\labelfont] at (434.5,-186.69) {if trial continues};
+\flowarrow{361.5}{293.62}{307.62}
+\plainbox{257}{307.62}{209}{26.54}{tintgray}
+\headtext{361.5}{324.16}{Aggregate trial-level outcomes}
+\flowarrow{361.5}{334.16}{348.16}
+\plainbox{257}{348.16}{209}{51.04}{tintgray}
+\headtext{361.5}{364.7}{Returned to BATON}
+\bodytext{361.5}{378.2}{Named estimates for objective and constraints}
+\bodytext{361.5}{389.2}{Monte Carlo variances, when available}
+\ifconnector
+\draw[conn] (212.5,-98.04)--(216,-98.04)--(216,-334.16)--(212.5,-334.16);
+\draw[conn] (253.5,-22)--(250,-22)--(250,-399.2)--(253.5,-399.2);
+\draw[conn,{Stealth[length=3.6bp,width=3.2bp]}-{Stealth[length=3.6bp,width=3.2bp]}] (216.6,-216.1)--(249.4,-216.1);
+\fi
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,690 @@
+{
+  "rule": "min over configs of median_{seeds 8001-8003} certified-by-exact E0[N]; ties -> lower simplicity rank",
+  "policy_read": "P1-k10",
+  "value_definition": "exact E0[N] of the final-checkpoint P1-k10 selection if its exact OCs meet nominal, else +Inf",
+  "n_evals": 111,
+  "timestamp": "2026-10-18T21:36:57-0400",
+  "methods": {
+    "ga": {
+      "chosen": "ga-4",
+      "best_median": 29.4451859986619,
+      "n_tied": 1,
+      "all_inf": false,
+      "summary": {
+        "1": {
+          "config_id": "ga-4",
+          "simplicity": 4,
+          "n_seeds": 3,
+          "median": 29.4451859986619,
+          "n_inf": 0,
+          "chosen": true
+        },
+        "2": {
+          "config_id": "ga-2",
+          "simplicity": 2,
+          "n_seeds": 3,
+          "median": 30.0693850476563,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "3": {
+          "config_id": "ga-8",
+          "simplicity": 8,
+          "n_seeds": 3,
+          "median": 30.3706176911526,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "4": {
+          "config_id": "ga-7",
+          "simplicity": 7,
+          "n_seeds": 3,
+          "median": 33.9465744200802,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "5": {
+          "config_id": "ga-1",
+          "simplicity": 1,
+          "n_seeds": 3,
+          "median": 34.6185684859442,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "6": {
+          "config_id": "ga-3",
+          "simplicity": 3,
+          "n_seeds": 3,
+          "median": 34.7385221573265,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "7": {
+          "config_id": "ga-6",
+          "simplicity": 6,
+          "n_seeds": 3,
+          "median": 34.7955426854185,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "8": {
+          "config_id": "ga-5",
+          "simplicity": 5,
+          "n_seeds": 3,
+          "median": 34.9669801900204,
+          "n_inf": 0,
+          "chosen": false
+        }
+      },
+      "runs": {
+        "1": {
+          "method": "ga",
+          "config_id": "ga-1",
+          "simplicity": 1,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-1-8001",
+          "value": 33.9465744200802,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "2": {
+          "method": "ga",
+          "config_id": "ga-1",
+          "simplicity": 1,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-1-8002",
+          "value": 34.6185684859442,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "3": {
+          "method": "ga",
+          "config_id": "ga-1",
+          "simplicity": 1,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-1-8003",
+          "value": 38.8692240433155,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "4": {
+          "method": "ga",
+          "config_id": "ga-2",
+          "simplicity": 2,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-2-8001",
+          "value": 30.0693850476563,
+          "reason": "exactly feasible (MC certification: unresolved)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "5": {
+          "method": "ga",
+          "config_id": "ga-2",
+          "simplicity": 2,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-2-8002",
+          "value": 35.3746969773459,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "6": {
+          "method": "ga",
+          "config_id": "ga-2",
+          "simplicity": 2,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-2-8003",
+          "value": 27.8438137597854,
+          "reason": "exactly feasible (MC certification: unresolved)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "7": {
+          "method": "ga",
+          "config_id": "ga-3",
+          "simplicity": 3,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-3-8001",
+          "value": 36.0038943200796,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "8": {
+          "method": "ga",
+          "config_id": "ga-3",
+          "simplicity": 3,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-3-8002",
+          "value": 34.7385221573265,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "9": {
+          "method": "ga",
+          "config_id": "ga-3",
+          "simplicity": 3,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-3-8003",
+          "value": 31.1061781669079,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "10": {
+          "method": "ga",
+          "config_id": "ga-4",
+          "simplicity": 4,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-4-8001",
+          "value": 34.6620308806738,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "11": {
+          "method": "ga",
+          "config_id": "ga-4",
+          "simplicity": 4,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-4-8002",
+          "value": 29.1429254361221,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "12": {
+          "method": "ga",
+          "config_id": "ga-4",
+          "simplicity": 4,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-4-8003",
+          "value": 29.4451859986619,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "13": {
+          "method": "ga",
+          "config_id": "ga-5",
+          "simplicity": 5,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-5-8001",
+          "value": 34.9669801900204,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "14": {
+          "method": "ga",
+          "config_id": "ga-5",
+          "simplicity": 5,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-5-8002",
+          "value": 31.849625914114,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "15": {
+          "method": "ga",
+          "config_id": "ga-5",
+          "simplicity": 5,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-5-8003",
+          "value": 36.6522825207046,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "16": {
+          "method": "ga",
+          "config_id": "ga-6",
+          "simplicity": 6,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-6-8001",
+          "value": 35.0636303334164,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "17": {
+          "method": "ga",
+          "config_id": "ga-6",
+          "simplicity": 6,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-6-8002",
+          "value": 34.17691646875,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "18": {
+          "method": "ga",
+          "config_id": "ga-6",
+          "simplicity": 6,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-6-8003",
+          "value": 34.7955426854185,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "19": {
+          "method": "ga",
+          "config_id": "ga-7",
+          "simplicity": 7,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-7-8001",
+          "value": 33.9465744200802,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "20": {
+          "method": "ga",
+          "config_id": "ga-7",
+          "simplicity": 7,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-7-8002",
+          "value": 34.6185684859442,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "21": {
+          "method": "ga",
+          "config_id": "ga-7",
+          "simplicity": 7,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-7-8003",
+          "value": 32.9822538336985,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "22": {
+          "method": "ga",
+          "config_id": "ga-8",
+          "simplicity": 8,
+          "seed": 8001,
+          "run_id": "TUNE-ga-ga-8-8001",
+          "value": 31.3465446796932,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "23": {
+          "method": "ga",
+          "config_id": "ga-8",
+          "simplicity": 8,
+          "seed": 8002,
+          "run_id": "TUNE-ga-ga-8-8002",
+          "value": 30.3706176911526,
+          "reason": "exactly feasible (MC certification: unresolved)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "24": {
+          "method": "ga",
+          "config_id": "ga-8",
+          "simplicity": 8,
+          "seed": 8003,
+          "run_id": "TUNE-ga-ga-8-8003",
+          "value": 29.281303609335,
+          "reason": "exactly feasible (MC certification: unresolved)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        }
+      }
+    },
+    "sa": {
+      "chosen": "sa-s3",
+      "best_median": 27.0850903232986,
+      "n_tied": 1,
+      "all_inf": false,
+      "summary": {
+        "1": {
+          "config_id": "sa-s3",
+          "simplicity": 3,
+          "n_seeds": 3,
+          "median": 27.0850903232986,
+          "n_inf": 0,
+          "chosen": true
+        },
+        "2": {
+          "config_id": "sa-s6",
+          "simplicity": 6,
+          "n_seeds": 3,
+          "median": 28.7971193370863,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "3": {
+          "config_id": "sa-s2",
+          "simplicity": 2,
+          "n_seeds": 3,
+          "median": 30.3706176911526,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "4": {
+          "config_id": "sa-s1",
+          "simplicity": 1,
+          "n_seeds": 3,
+          "median": 30.9212191299257,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "5": {
+          "config_id": "sa-s7",
+          "simplicity": 7,
+          "n_seeds": 3,
+          "median": 32.6565350254504,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "6": {
+          "config_id": "sa-s4",
+          "simplicity": 4,
+          "n_seeds": 3,
+          "median": 33.3988819048297,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "7": {
+          "config_id": "sa-s8",
+          "simplicity": 8,
+          "n_seeds": 3,
+          "median": 34.7483807543391,
+          "n_inf": 0,
+          "chosen": false
+        },
+        "8": {
+          "config_id": "sa-s5",
+          "simplicity": 5,
+          "n_seeds": 3,
+          "median": "Inf",
+          "n_inf": 2,
+          "chosen": false
+        }
+      },
+      "runs": {
+        "1": {
+          "method": "sa",
+          "config_id": "sa-s1",
+          "simplicity": 1,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s1-8001",
+          "value": 37.8382110477275,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "2": {
+          "method": "sa",
+          "config_id": "sa-s1",
+          "simplicity": 1,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s1-8002",
+          "value": 30.9212191299257,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "3": {
+          "method": "sa",
+          "config_id": "sa-s1",
+          "simplicity": 1,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s1-8003",
+          "value": 26.9524628323258,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "4": {
+          "method": "sa",
+          "config_id": "sa-s2",
+          "simplicity": 2,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s2-8001",
+          "value": 38.5311555381874,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "5": {
+          "method": "sa",
+          "config_id": "sa-s2",
+          "simplicity": 2,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s2-8002",
+          "value": 27.7500461685525,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "6": {
+          "method": "sa",
+          "config_id": "sa-s2",
+          "simplicity": 2,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s2-8003",
+          "value": 30.3706176911526,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "7": {
+          "method": "sa",
+          "config_id": "sa-s3",
+          "simplicity": 3,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s3-8001",
+          "value": 34.4766740796244,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "8": {
+          "method": "sa",
+          "config_id": "sa-s3",
+          "simplicity": 3,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s3-8002",
+          "value": 27.0850903232986,
+          "reason": "exactly feasible (MC certification: unresolved)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "9": {
+          "method": "sa",
+          "config_id": "sa-s3",
+          "simplicity": 3,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s3-8003",
+          "value": 25.649654964126,
+          "reason": "exactly feasible (MC certification: unresolved)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "10": {
+          "method": "sa",
+          "config_id": "sa-s4",
+          "simplicity": 4,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s4-8001",
+          "value": 33.3988819048297,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "11": {
+          "method": "sa",
+          "config_id": "sa-s4",
+          "simplicity": 4,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s4-8002",
+          "value": 33.5900896456075,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "12": {
+          "method": "sa",
+          "config_id": "sa-s4",
+          "simplicity": 4,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s4-8003",
+          "value": 31.0084495728757,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "13": {
+          "method": "sa",
+          "config_id": "sa-s5",
+          "simplicity": 5,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s5-8001",
+          "value": "Inf",
+          "reason": "selected design exactly infeasible",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "14": {
+          "method": "sa",
+          "config_id": "sa-s5",
+          "simplicity": 5,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s5-8002",
+          "value": 26.9524628323258,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "15": {
+          "method": "sa",
+          "config_id": "sa-s5",
+          "simplicity": 5,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s5-8003",
+          "value": "Inf",
+          "reason": "selected design exactly infeasible",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "16": {
+          "method": "sa",
+          "config_id": "sa-s6",
+          "simplicity": 6,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s6-8001",
+          "value": 39.261166328435,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "17": {
+          "method": "sa",
+          "config_id": "sa-s6",
+          "simplicity": 6,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s6-8002",
+          "value": 28.7971193370863,
+          "reason": "exactly feasible (MC certification: not certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "18": {
+          "method": "sa",
+          "config_id": "sa-s6",
+          "simplicity": 6,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s6-8003",
+          "value": 28.4755147426272,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "19": {
+          "method": "sa",
+          "config_id": "sa-s7",
+          "simplicity": 7,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s7-8001",
+          "value": 34.7573228165988,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "20": {
+          "method": "sa",
+          "config_id": "sa-s7",
+          "simplicity": 7,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s7-8002",
+          "value": 32.6565350254504,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "21": {
+          "method": "sa",
+          "config_id": "sa-s7",
+          "simplicity": 7,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s7-8003",
+          "value": 27.7578616418904,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "22": {
+          "method": "sa",
+          "config_id": "sa-s8",
+          "simplicity": 8,
+          "seed": 8001,
+          "run_id": "TUNE-sa-sa-s8-8001",
+          "value": 35.795489642252,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "23": {
+          "method": "sa",
+          "config_id": "sa-s8",
+          "simplicity": 8,
+          "seed": 8002,
+          "run_id": "TUNE-sa-sa-s8-8002",
+          "value": 30.4881115899606,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        },
+        "24": {
+          "method": "sa",
+          "config_id": "sa-s8",
+          "simplicity": 8,
+          "seed": 8003,
+          "run_id": "TUNE-sa-sa-s8-8003",
+          "value": 34.7483807543391,
+          "reason": "exactly feasible (MC certification: certified)",
+          "n_evals": 111,
+          "problem": "P-TUNE-SIM"
+        }
+      }
+    }
+  },
+  "grid_sources": {
+    "ga": "tuning_grids.yml:ga",
+    "sa": "tuning_grids_ext.yml:sa_sann"
+  },
+  "manifest": "docs/reviews/jasa_round1/e2-scenB-manifest.md Section 4"
+}
